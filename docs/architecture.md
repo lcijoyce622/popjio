@@ -11,7 +11,7 @@
 | 組合函式 | 讀資料檔、瀏覽器儲存、統計、離站提醒 | `app/composables/`、`app/plugins/` | 規則、常數、型別 |
 | 打包時資料 | 讀試算表、產生資料檔(只在打包時執行) | `server/` | 規則、常數、型別 |
 | 規則 | 純函式:解析、檢查、篩選、日期、連結組裝 | `shared/rules/` | 常數、型別 |
-| 常數與型別 | 類型、類別、縣市、上限、儲存鍵名、型別 | `shared/constants/`、`shared/types/` | 無 |
+| 常數與型別 | 類型、類別、縣市、上限、儲存鍵名、型別 | `shared/constants/`、`shared/types/` | 同層互相引用(型別檔只引用常數推導出的型別) |
 | 本機工具 | 營運工具、收資料工具 | `tools/` | 規則、常數、型別 |
 | 打包腳本 | 打包後處理(例如補 CSP 雜湊) | `scripts/` | 不引用其他層 |
 
@@ -36,6 +36,9 @@
 | 讀寫瀏覽器或外部服務的邏輯 | `app/composables/` | `useXxx.ts` |
 | 新判斷、計算 | `shared/rules/` | 動詞開頭的 `camelCase` 函式 |
 | 新類型、類別、上限 | `shared/constants/` | 大寫常數 |
+| 打包時讀外部資料、寫執行摘要 | `server/services/` | 小寫連字號檔名 |
+| 打包產生的資料檔(只接設定、呼叫服務與規則、回傳) | `server/routes/` | 輸出的路徑 |
+| 打包用的範例資料 | `server/sample/` | 小寫檔名 |
 | 營運指令 | `tools/ops/` | 指令名 |
 
 ## 共用的寫法
