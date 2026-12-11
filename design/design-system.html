@@ -197,7 +197,7 @@
       <p class="note">左邊固定篩選欄、中間卡片兩到三欄、詳情在右邊把卡片推窄。內容最寬 1440,再寬就置中留白。</p></div>
   </div>
   <div class="panel" style="margin-top:18px"><h3>不管多寬都一樣的規則</h3>
-    <p style="margin:0">手機優先:先做手機的排法,再往寬的加。可以按的東西至少 40 高;內文最小 14、次要資訊最小 12,不隨寬度縮小。首頁泡泡在手機和平板放在標語下面,電腦才移到標語右邊。卡片一律是「貼文開頭一小段」,只有欄數會變。</p></div>
+    <p style="margin:0">手機優先:先做手機的排法,再往寬的加。可以按的東西至少 40 高;字用 rem,手機只把 20 以上的大字縮一級(見「字」),內文最小 14、次要資訊最小 12,不縮。首頁泡泡在手機和平板放在標語下面,電腦才移到標語右邊。卡片一律是「貼文開頭一小段」,只有欄數會變。</p></div>
 
   <h2>顏色</h2>
   <div class="cols">
@@ -210,15 +210,16 @@
   <h2>字</h2>
   <div class="cols c2">
     <div class="panel"><h3>字體</h3>
-      <p style="font:700 28px var(--font-head);margin:0">標題用圓體 揪學 Popjio</p><code>標題、按鈕、標籤:圓體(設計圖用 Yuanti TC;正式要載入網路字型,例如 jf open 粉圓)</code>
+      <p style="font:700 1.875rem var(--font-head);margin:0">標題用圓體 揪學 Popjio</p><code>標題、按鈕、標籤:圓體(設計圖用 Yuanti TC;正式要載入網路字型,例如 jf open 粉圓)</code>
       <p style="font-size:16px;margin:14px 0 0">內文用黑體,閱讀比較不累。</p><code>內文:系統黑體(PingFang TC/Noto Sans TC)</code></div>
-    <div class="panel type"><h3>字級</h3>
-      <div><code>46 / 粗 首頁大標(手機 23)</code><b style="font-size:38px;line-height:1.2">想學一門手藝</b></div>
-      <div><code>22 / 粗 頁面標題</code><b style="font-size:22px">我想學</b></div>
-      <div><code>18 / 粗 對話框標題</code><b style="font-size:18px">檢舉或申請下架</b></div>
-      <div><code>15 / 粗 按鈕、小標</code><b style="font-size:15px">看原貼文,在 Threads 聯絡對方</b></div>
-      <div><code>14 / 行高 1.6 內文</code><span>美睫一對一小班,零基礎可。</span></div>
-      <div><code>12 次要資訊、標籤</code><span class="tiny">台中市西屯區・1 天前收錄</span></div></div>
+    <div class="panel type"><h3>字級(電腦 → 手機)</h3>
+      <div><code>首頁大標 36 → 30・粗<br>2.25rem → 1.875rem</code><b style="font-size:2.25rem;line-height:1.25">想學一門手藝</b></div>
+      <div><code>頁面標題 24 → 20・粗<br>1.5rem → 1.25rem</code><b style="font-size:1.5rem">我想學</b></div>
+      <div><code>對話框標題 18・粗(不縮)<br>1.125rem</code><b style="font-size:1.125rem">檢舉或申請下架</b></div>
+      <div><code>按鈕、小標 16・粗(不縮)<br>1rem</code><b style="font-size:1rem">看原貼文,在 Threads 聯絡對方</b></div>
+      <div><code>內文 14・行高 1.6(不縮)<br>0.875rem</code><span style="font-size:.875rem">美睫一對一小班,零基礎可。</span></div>
+      <div><code>次要資訊、標籤 12(不縮)<br>0.75rem</code><span style="font-size:.75rem;color:var(--sub)">台中市西屯區・1 天前收錄</span></div>
+      <p class="note">字一律寫 rem(以 16px 換算),使用者把瀏覽器的字調大,網站的字會跟著變大。手機(767 以下)只有 20 以上的大字往下縮一級,其他不縮;768 以上用電腦版大小。大小只用 12、14、16、18、20、24、30、36 這幾種。</p></div>
   </div>
 
   <h2>形狀、間距、陰影</h2>
