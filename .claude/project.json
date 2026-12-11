@@ -53,6 +53,7 @@
   },
   "knowledge": {
     "checkedAt": "2026-12-11",
-    "architecture": "docs/architecture.md"
+    "architecture": "docs/architecture.md",
+    "pitfalls": "docs/pitfalls.md"
   }
 }

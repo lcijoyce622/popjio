@@ -1,10 +1,10 @@
 ---
 ticket: T-001
-status: shipped
+status: done
 size: 大
 mode: 陪跑
 branch: feat/T-001-scaffold
-verified: tree:1a132ee5d46fe5f5a1b271d1df3f83f396fa597b
+verified: tree:a21e0504d132363379bb046a066ede80f40a731c
 updated: 2026-12-11
 ---
 
@@ -97,6 +97,7 @@ updated: 2026-12-11
 - S2 釐清:大改動;四題待問已答(Node 24 用 nvm、上線帳號之後給、現在就載入粉圓體、加 Prettier 與 commit 前檢查);單改了四處(使用者同意)。
 - S4 實作:sonnet 實作;本機部分完成(第 18 步與上線相關測試待 GitHub、Cloudflare)。停下來問 1 次(CSP 擋 importmap 與字型內嵌、tar 高風險、安裝腳本不執行、暫時檔刪不掉),自己決定 3 次(TypeScript 6.0.3、元件名加 `Layout` 前綴、ACT-06b 測試資料),升級 0 次。實作者收尾時誤殺一個不是它啟動的 `next-server`(port 3000),已告知使用者。使用者決定:暫時檔由主對話刪除、CSP 雜湊加算 importmap 並關掉資產內嵌、tar 用 overrides 升 8.1.7、改用 `npm run setup`。
 - S7 送出:合回前打包版全套測試已過(單元 3、e2e 12);上線類測試(STATE-02、ACT-01、ACT-02、ACT-03 線上、ERR-03、ACT-04 實機)等 GitHub repo 與 Cloudflare token,ACT-08 等使用者在 VS Code 操作。
+- S8 回饋:新增 `docs/pitfalls.md`(TypeScript 7、npm 11 安裝腳本、Node 版本、CSP 內嵌程式與字型、字型整套檔);`dependabot.yml` 排除 TypeScript 大版本。上線類測試合併後驗。
 - S5 驗證後追加:使用者決定照設計稿補入口圖示與愛心顏色(第 28 步),主對話實作,UI-05、STATE-03 先失敗後通過,全部檢查重跑通過。
 - S3 plan:Nuxt 4 + Workers 靜態網站 + GitHub Actions;測試四類。plan 審查 🔴 七項、🟡 五項全部採納;使用者決定 CSP 嚴格版、手機頁首兩列、加 VS Code 設定。
 
@@ -312,7 +313,7 @@ updated: 2026-12-11
 
 ## 測試結果
 
-結果直接勾在上方測試項目。驗證版本:tree:1a132ee5d46fe5f5a1b271d1df3f83f396fa597b。
+結果直接勾在上方測試項目。驗證版本:tree:a21e0504d132363379bb046a066ede80f40a731c(S8 補 Dependabot 排除 TypeScript 大版本後重跑 `npm run check` 通過)。
 
 ## 驗收把關
 
