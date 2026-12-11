@@ -10,7 +10,7 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 
 | 排序 | 品質 | 情境(可以檢查) | 怎麼做到 | 刻意不做 |
 |---|---|---|---|---|
-| 1 | 下架不用開電腦 | 營運者在手機上把某列改成「已下架」並按「更新網站」,10 分鐘內網站的列表、詳情、收藏都看不到它 | 打包時只放「上架、未到期、不在排除名單」的列;「更新網站」是 GitHub Actions 的手動觸發 | 不做即時同步、不做後台 |
+| 1 | 下架不用開電腦 | 營運者在手機上把某列改成「已下架」並按「更新網站」,10 分鐘內網站的列表、詳情、收藏都看不到它 | 打包時只放「上架、不在排除名單」的列;「更新網站」是 GitHub Actions 的手動觸發 | 不做即時同步、不做後台 |
 | 2 | 安全 | 自助刊登的說明寫了 `<script>`、網址或電話,那則不會上網站;就算漏過,畫面也只當純文字顯示 | 打包時逐欄檢查,不合格的列不放;畫面一律文字插值,lint 禁用 `v-html`;外部連結只由檢查過的帳號名稱與貼文網址組出 | 不做內容自動審查(營運者人工審) |
 | 3 | 搜尋引擎看得到 | 不執行 JavaScript 抓首頁和四個入口的列表頁,HTML 裡就有卡片內容、標題和描述 | 靜態產生;每頁有自己的標題與描述 | 詳情頁不給搜尋引擎收錄(內容是別人的貼文、會下架) |
 
@@ -28,7 +28,7 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 縣市、行政區 | `county`、`district` | 縣市為全台 22 縣市或「未提」;行政區選填 |
 | 開頭一小段 | `excerpt` | 整理的貼文:原文開頭;自助刊登:本人寫的說明 |
 | 原貼文 | `permalink` | 只有整理的貼文有 |
-| 收錄日、到期日 | `listedAt`、`expiresAt` | 到期日 = 收錄日 + 30 天;自助刊登的收錄日是營運者勾選通過的日期 |
+| 收錄日 | `listedAt` | 自助刊登的收錄日是營運者勾選通過的日期;內容不自動到期 |
 | 機構 | `isOrg` | 補習班或學校 |
 | 狀態 | `status` | 只在試算表:待審、上架、退回、已下架、失效 |
 | 排除名單 | — | 確認可疑的帳號;打包時排除 |
@@ -37,21 +37,21 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 不變的規則:
 
 - `id` 建了就不改;收藏和分享連結靠它。整理的貼文用貼文網址最後一段的代碼;自助刊登用 `S-` 加表單送出時間(`S-20261211-153045`),不用列號。
-- 日期一律以台北時間計算,格式 `YYYY-MM-DD`;到期日當天仍顯示,隔天起不顯示。
-- 網站上只放「狀態為上架、未到期、帳號不在排除名單」的內容;內部欄位(備註、退回原因、按讚數、留言數)不會出現在打包結果裡。
+- 日期一律以台北時間計算,格式 `YYYY-MM-DD`。
+- 網站上只放「狀態為上架、帳號不在排除名單」的內容;內部欄位(備註、退回原因、按讚數、留言數)不會出現在打包結果裡。
 - 網站上可點的外部連結只有三種:原貼文(`https://www.threads.com/@<帳號>/post/<代碼>` 或同格式的 `threads.net`)、`https://www.threads.com/@<帳號>`、`https://www.instagram.com/<帳號>/`。帳號只能有英文小寫、數字、底線、點,最多 30 字,不能用點開頭或結尾。
 
 ## 領域事件
 
-不做。狀態的變化(送出、審核、上架、下架、到期)全部發生在試算表裡;網站只在打包時讀一次,沒有要在模組之間傳遞的事件。
+不做。狀態的變化(送出、審核、上架、下架、失效)全部發生在試算表裡;網站只在打包時讀一次,沒有要在模組之間傳遞的事件。
 
 ## 模組
 
 | 模組 | 做什麼 | 對應故事地圖的活動 | 位置 | 新增／沿用／要改 |
 |---|---|---|---|---|
-| 試算表讀取 | 用唯讀的服務帳號讀總表、待審清單、排除名單,依欄位標題取值 | 共用(打包時) | `server/services/sheet-source.ts` | 新增 |
+| 試算表讀取 | 用服務帳號、只要唯讀範圍讀總表、待審清單、排除名單,依欄位標題取值 | 共用(打包時) | `server/services/sheet-source.ts` | 新增 |
 | 刊登資料檔 | 打包時呼叫試算表讀取與規則,輸出 `/data/listings.json`,並列出被跳過的列 | 共用(打包時) | `server/routes/data/listings.json.ts` | 新增 |
-| 規則 | 純函式:列解析與檢查、可上架判斷(狀態、到期、排除名單)、篩選、「新」標記、帳號正規化、連結組裝、日期 | 共用 | `shared/rules/` | 新增 |
+| 規則 | 純函式:列解析與檢查、可上架判斷(狀態、排除名單)、篩選、「新」標記、帳號正規化、連結組裝、日期 | 共用 | `shared/rules/` | 新增 |
 | 常數與型別 | 類型、細項、類別、縣市、上限、逾時、儲存鍵名 | 共用 | `shared/constants/`、`shared/types/` | 新增 |
 | 首頁與列表 | 入口、依類別逛、本週新收錄;篩選、搜尋、只看本週新增、沒結果 | 選入口、篩選 | `app/pages/index.vue`、`app/pages/[type]/index.vue` | 新增 |
 | 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語 | 看內容、聯絡 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
@@ -92,7 +92,7 @@ flowchart LR
 //   { code: 'seeking', label: '有人想學' }, { code: 'space', label: '找空間' }] as const
 // type ListingType = (typeof LISTING_TYPES)[number]['code']
 
-// shared/types/listing.ts
+// shared/types/listing.ts(T-002 建立;實際欄位以檔案為準)
 type Source = 'curated' | 'self'
 
 interface Listing {
@@ -110,25 +110,43 @@ interface Listing {
   fee: string | null
   isOrg: boolean
   listedAt: string              // YYYY-MM-DD,台北時間
-  expiresAt: string
 }
 
 // /data/listings.json(打包產生,畫面唯一的資料來源)
 interface ListingsFile {
   items: Listing[]
-  updatedOn: string             // 最近一次收錄日(整理的貼文收錄日最大值),畫面顯示「本週更新」用
+  updatedOn: string | null      // 放進資料檔的列中收錄日最大值,畫面顯示「本週更新」用;沒有任何一則時為 null
   builtAt: string
 }
 
-// server/services/sheet-source.ts
 type SheetResult =
   | { ok: true; rows: SheetRows }
   | { ok: false; error: BuildError }
 
-// shared/rules/parse.ts:逐列檢查
 type RowResult =
   | { ok: true; listing: Listing }
   | { ok: false; skipped: { sheet: string; row: number; id: string | null; reason: string } }
+
+// server/services/sheet-source.ts:source 為 'sample' 讀 server/sample/sheet.json,其他讀 Google 試算表
+interface SheetSourceConfig { source: string; sheetId: string; credentialsJson: string; now: Date }
+function readSheet(config: SheetSourceConfig): Promise<SheetResult>
+
+// server/services/build-summary.ts:印到打包輸出;summaryPath(runtimeConfig.buildSummaryPath)有值時追加寫進 Actions 執行摘要
+function writeBuildSummary(text: string, summaryPath: string): Promise<void>
+
+// shared/rules/sheet.ts:第一列當標題、依標題取值;缺必要欄位回 SHEET_FORMAT
+function mapSheetTable(values: string[][], columns: readonly SheetColumn[], sheetName: string):
+  { ok: true; rows: SheetRecord[] } | { ok: false; error: BuildError }
+
+// shared/rules/parse.ts:逐列檢查(不檢查狀態)
+function parseMainRow(record: SheetRecord, sheet: string, today: string): RowResult
+
+// shared/rules/publish.ts:狀態、排除名單、id 重複;函式不讀系統時間,now 由呼叫端傳入
+function buildListingsFile(input: { rows: SheetRows; now: Date }): { file: ListingsFile; summary: BuildSummary }
+
+// shared/rules/summary.ts:執行摘要的 markdown 文字
+function formatSummary(summary: BuildSummary): string
+function formatBuildError(error: BuildError): string
 
 interface BuildError {
   code: 'SHEET_UNREACHABLE' | 'SHEET_FORMAT'   // 讀不到、缺必要欄位
@@ -144,7 +162,6 @@ interface BuildError {
 ## 狀態
 
 - 資料檔讀取(畫面):`loading → ready | empty | error`。`error` 顯示出錯版 logo 加「重新整理」。
-- 過期:打包時排除;畫面讀資料時再用今天的台北日期過濾一次(每天打包前的空窗)。
 - Threads 嵌入:`loading → shown | failed`。8 秒內沒顯示就算失敗,換成說明 + 開頭一小段 + 「重新載入」「前往原貼文」。
 - 離站提醒:`closed → open → (confirmed → 前往) | (cancelled → closed)`;今天確認過就直接前往。嵌入框裡的連結攔不到,所以嵌入框上方固定顯示一行警語。
 - cookie 同意:`unknown → granted | denied`;只有 `granted` 才載入 GTM。
@@ -154,10 +171,10 @@ interface BuildError {
 
 試算表(範本由 T-002 建立):
 
-- **總表**(不公開):公開欄位 + `status`、`reason`、`likes`、`comments`、`note`。`expiresAt` 由程式算,不放公式。
+- **總表**(不公開):公開欄位 + 狀態、退回原因、按讚數、留言數、備註(試算表標題與內容用中文,打包時轉成程式代碼)。
 - **排除名單**(不公開):帳號、原因、日期。
 - **待審清單**(接 Google 表單回覆,不公開):表單欄位 + 營運者勾選的 `通過`、`退回原因`、`通過日期`。打包時讀「勾選通過」的列,`id` 由送出時間產生。
-- 試算表不發佈到網路。打包用的服務帳號只有「檢視」權限;營運工具用另一個有「編輯」權限的服務帳號,只放本機。
+- 試算表不發佈到網路。打包與營運工具共用一個服務帳號,試算表權限是「編輯者」;打包時程式只向 Google 要唯讀範圍(`spreadsheets.readonly`),只有營運工具寫入時才要寫入範圍(`spreadsheets`)。
 
 欄位用標題名稱對應;多的欄位忽略;缺必要欄位就是 `SHEET_FORMAT`。打包只取公開欄位,內部欄位不會被帶出去。
 
@@ -175,16 +192,16 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 
 ## 效能
 
-- 資料量估計:每週新增約 100～200 則,30 天到期,同時在架約 400～900 則;`listings.json` 壓縮後約 100 KB。
+- 資料量估計:每週新增約 100～200 則,內容不自動到期,在架數量會一直累積;`listings.json` 起初壓縮後約 100 KB,超過 5,000 則另開單拆檔。
 - 目標:手機 4G 首屏 2.5 秒內;篩選 100 毫秒內反應;按「更新網站」到上線 5 分鐘內。
-- 會變慢的地方:篩選在瀏覽器跑全部資料 → 900 則量級沒問題;超過 5,000 則時改成依入口拆檔。
+- 會變慢的地方:篩選在瀏覽器跑全部資料 → 900 則量級沒問題;超過 5,000 則時另開單改成依入口拆檔。
 
 ## 常數與設定
 
-- `shared/constants/`:類型、細項、類別、縣市與行政區、到期天數(30)、一頁顯示筆數、說明字數(10～100)、帳號格式、嵌入逾時(8 秒)、儲存鍵名、時區(`Asia/Taipei`)。
-- GitHub Actions 祕密:`GOOGLE_SA_READONLY_JSON`(唯讀服務帳號)、`SHEET_ID`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
+- `shared/constants/`:類型、細項、類別、縣市與行政區、一頁顯示筆數、說明字數(10～100)、帳號格式、嵌入逾時(8 秒)、儲存鍵名、時區(`Asia/Taipei`)。
+- GitHub Actions 祕密:`GOOGLE_SA_READONLY_JSON`(服務帳號金鑰,名稱沿用;打包與「匯入 Muse CSV」共用)、`SHEET_ID`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
 - 公開設定:`NUXT_PUBLIC_GTM_ID`、`NUXT_PUBLIC_FORM_URL_*`(下架、檢舉、自助刊登)。
-- 只放本機:營運工具的編輯服務帳號金鑰路徑、`THREADS_ACCESS_TOKEN`。
+- 只放本機:`THREADS_ACCESS_TOKEN`。
 
 ## 出錯的情況
 
@@ -193,11 +210,10 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 | 打包時試算表讀不到、缺必要欄位 | 打包失敗,舊版網站照常;Actions 發失敗通知 |
 | 某一列不合格(類型不在清單、帳號格式錯、日期壞、貼文網址不對、說明含網址電話角括號或超過字數) | 跳過那一列,列在執行摘要 |
 | `id` 重複 | 保留第一筆,列在執行摘要 |
-| 過了到期日 | 打包排除;畫面再過濾一次 |
 | 帳號在排除名單 | 打包排除(包含已經上架的) |
 | 原作者刪文 | `check-links` 每週把打不開的改成失效 |
-| 收藏的 `id` 已不在 | 收藏頁顯示灰色「這則已下架或到期」 |
-| 詳情網址的 `id` 已不在 | 404 頁(出錯版 logo +「這則已下架或到期」) |
+| 收藏的 `id` 已不在 | 收藏頁顯示灰色「這則已下架」 |
+| 詳情網址的 `id` 已不在 | 404 頁(出錯版 logo +「這則已下架」) |
 | Threads 嵌入載不出來 | 見「狀態」 |
 | GTM 被擋 | 網站功能不受影響 |
 | 兩次更新網站同時觸發 | Actions 設同一時間只跑一次,後到的排隊 |
@@ -210,7 +226,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 - 網址參數:類型、細項、類別、縣市只接受常數表裡的值;關鍵字最多 30 字,只當文字比對。
 - 顯示一律文字插值,lint 禁用 `v-html`;外部連結加 `rel="noopener noreferrer"`。
 - 內容安全政策:只允許自己、Threads 嵌入(兩個網域)、同意後的 GTM／GA4。GTM 帳號只給營運者並開兩步驟驗證。
-- 金鑰:唯讀服務帳號放 GitHub 祕密;編輯服務帳號與 Threads token 只放本機,不進 repo。
+- 金鑰:服務帳號金鑰放 GitHub 祕密(試算表權限是編輯者,打包只要唯讀範圍);Threads token 只放本機,不進 repo。
 - 自助刊登擋機器人:Google 表單沒有次數限制,由人工審核把關。
 - CI:workflow 寫最小 `permissions`、外掛鎖雜湊值;lock 檔鎖版本、開自動更新檢查。
 
@@ -248,7 +264,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 |---|---|---|
 | T-001 建骨架 | git 與 GitHub repo、Nuxt + TypeScript、型別檢查、lint(禁用 `v-html`、架構邊界)、Vitest、Playwright、打包與部署 workflow(三種觸發)、CSP、套件鎖定、設計規範轉成 CSS 變數、版面外框 | — |
 | T-002 試算表與資料讀取 | 試算表範本、服務帳號、試算表讀取、列解析與可上架判斷、`listings.json`、執行摘要;試做 1 | T-001 |
-| T-003 首頁與列表 | 入口、依類別逛、本週新收錄、篩選放網址、只看本週新增、卡片、沒結果 | T-002 |
+| T-003 首頁與列表 | 文字樣式(字級用 rem、手機 767px 以下 20px 以上的大字縮一級,照設計規範的字級表)、入口、依類別逛、本週新收錄、篩選放網址、只看本週新增、卡片、沒結果 | T-002 |
 | T-004 詳情與聯絡 | 詳情頁、嵌入元件(試做 2)、聯絡區、警語、離站提醒、404 | T-002 |
 | T-005 收藏與分享 | 收藏、灰色失效列、分享連結 | T-003、T-004 |
 | T-006 說明頁與 SEO | 收錄與下架、免責、表單入口、每頁標題描述、分享預覽圖、固定的 sitemap、詳情頁不收錄 | T-001 |
@@ -269,3 +285,9 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 - 2026-12-11:統計用 GTM + GA4,使用者同意 cookie 後才載入。不採用:GoatCounter(報表較陽春)。產品規劃「不追蹤個人的流量統計」改為「同意後才啟用的流量統計」。
 - 2026-12-11:自助刊登用 Google 表單,表單做不到的檢查由打包檢查與人工審核補上。不採用:自己寫表單(要多一個寫入接口與防機器人)。重新考慮的時機:垃圾送出多到人工審不完。
 - 2026-12-11:詳情頁不給搜尋引擎收錄。重新考慮的時機:做「類別 × 地區」固定頁時一併檢討。
+- 2026-12-12(T-002):試算表的標題與內容用中文(「類型」欄填「我想學」、「狀態」欄填「已下架」),打包時轉成程式代碼。不採用:試算表填英文代碼(營運者在手機上填不方便)。
+- 2026-12-12(T-002):讀試算表用 Google 官方登入小套件 `google-auth-library` 換通行證,再直接打試算表 API。不採用:`googleapis`(約 250 MB,安裝與上線變慢)、自己簽通行證(簽章寫錯會讀不到或有安全風險)。
+- 2026-12-12(T-002):範例資料要明確指定才用(`NUXT_LISTINGS_SOURCE=sample`),沒設定又讀不到試算表就打包失敗。不採用:讀不到自動改用範例資料(試算表壞掉時網站會靜靜換成範例內容上線)。
+- 2026-12-12(T-002):內容不自動到期,舊內容靠失效檢查與下架收起(使用者決定)。不採用:30 天到期。
+- 2026-12-12(T-002):正式站與測試站先共用同一組 `SHEET_ID` 祕密;正式上線前另開單拆開。
+- 2026-12-12:打包與營運工具共用一個服務帳號,試算表權限改成編輯者,金鑰放 GitHub 祕密 `GOOGLE_SA_READONLY_JSON`(名稱沿用);打包程式維持只要唯讀範圍,「匯入 Muse CSV」寫入時才要寫入範圍(專案負責人決定)。不採用:另建只放本機的編輯服務帳號(匯入要在 GitHub Actions 執行)。代價:這把金鑰外流時對方能改試算表。

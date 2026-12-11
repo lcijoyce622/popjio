@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { font: 14px/1.6 "PingFang TC", -apple-system, sans-serif; color: #3B2030; background: #FFF3EA; }
+  body { font: .875rem/1.6 "PingFang TC", -apple-system, sans-serif; color: #3B2030; background: #FFF3EA; }
   button, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
   [hidden] { display: none !important; }
@@ -32,27 +32,27 @@
   /* 頁首 */
   .hd { height: 76px; display: flex; align-items: center; gap: 10px; }
   .logo { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; padding: 0; margin-right: 22px; }
-  .logo b { font-size: 26px; letter-spacing: 1px; }
-  .logo i { font-style: normal; font-size: 14px; font-weight: 700; color: #BD2859; font-family: "Yuanti TC", sans-serif; }
+  .logo b { font-size: 1.5rem; letter-spacing: 1px; }
+  .logo i { font-style: normal; font-size: .875rem; font-weight: 700; color: #BD2859; font-family: "Yuanti TC", sans-serif; }
   .hd nav { display: flex; gap: 4px; }
-  .hd nav button { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 15px; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+  .hd nav button { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 1rem; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 6px; }
   .hd nav button:hover { background: rgba(255,255,255,.6); color: var(--ink); }
   .hd nav button[aria-current="page"] { background: #fff; color: #BD2859; box-shadow: 0 4px 10px rgba(240,80,127,.15); }
   .hd nav svg { width: 18px; height: 18px; }
   .push { margin-left: auto; }
-  .btn { height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn { height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); font-weight: 700; font-size: .875rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .btn:hover { background: #fff; }
   .btn.primary { background: linear-gradient(90deg, #F0507F, #FF8A3D); color: #fff; box-shadow: 0 8px 18px rgba(240,80,127,.30); }
   .btn.primary:hover { filter: brightness(1.05); }
   .linkbtn { border: 0; background: none; padding: 0; color: #BD2859; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .tiny { font-size: 12px; color: var(--sub); }
+  .tiny { font-size: .75rem; color: var(--sub); }
 
   /* 首頁 */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) 540px; gap: 40px; align-items: center; padding: 28px 0 24px; }
-  .hero h1 { font-size: 46px; line-height: 1.3; margin: 0 0 14px; letter-spacing: 1px; }
-  .hero p { font-size: 17px; color: var(--sub); margin: 0 0 20px; max-width: 30em; text-wrap: balance; }
-  .updated { display: inline-block; background: rgba(255,255,255,.7); border-radius: 999px; padding: 4px 14px; color: var(--sub); font-size: 13px; margin-bottom: 28px; }
-  .hero h2 { font-size: 15px; margin: 0 0 10px; }
+  .hero h1 { font-size: 2.25rem; line-height: 1.3; margin: 0 0 14px; letter-spacing: 1px; }
+  .hero p { font-size: 1.125rem; color: var(--sub); margin: 0 0 20px; max-width: 30em; text-wrap: balance; }
+  .updated { display: inline-block; background: rgba(255,255,255,.7); border-radius: 999px; padding: 4px 14px; color: var(--sub); font-size: .75rem; margin-bottom: 28px; }
+  .hero h2 { font-size: 1rem; margin: 0 0 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
   .chip:hover { background: #fff; }
@@ -66,11 +66,11 @@
   .entry::before { content: ""; position: absolute; top: 12%; left: 18%; width: 26%; height: 15%; border-radius: 50%; background: rgba(255,255,255,.55); transform: rotate(-28deg); }
   .entry:hover { filter: brightness(1.06); }
   .entry:active { animation-play-state: paused; }
-  .entry b { font-size: 20px; line-height: 1.2; }
-  .entry { padding: 10px; } .entry span { font-size: 12px; line-height: 1.4; text-wrap: balance; }
+  .entry b { font-size: 1.25rem; line-height: 1.2; }
+  .entry { padding: 10px; } .entry span { font-size: .75rem; line-height: 1.4; text-wrap: balance; }
   .entry svg { width: 30px; height: 30px; }
   .entry[data-tab="learn"] { --c1: #FF9DB9; --c2: #F0507F; width: 260px; height: 260px; left: 20px; top: 70px; --dur: 5.5s; --bob: -8px; }
-  .entry[data-tab="learn"] b { font-size: 38px; } .entry[data-tab="learn"] span { font-size: 14px; } .entry[data-tab="learn"] svg { width: 44px; height: 44px; }
+  .entry[data-tab="learn"] b { font-size: 2.25rem; } .entry[data-tab="learn"] span { font-size: .875rem; } .entry[data-tab="learn"] svg { width: 44px; height: 44px; }
   .entry[data-tab="model"] { --c1: #FFC98A; --c2: #FF8A3D; width: 160px; height: 160px; left: 270px; top: 10px; --dur: 4.2s; --delay: -1.3s; --bob: -12px; }
   .entry[data-tab="ask"] { --c1: #7EDCC4; --c2: #22B594; width: 170px; height: 170px; left: 340px; top: 170px; --dur: 4.8s; --delay: -2.6s; --bob: -10px; }
   .entry[data-tab="space"] { --c1: #8CCBFF; --c2: #3E97F0; width: 130px; height: 130px; left: 230px; top: 290px; --dur: 3.8s; --delay: -.7s; --bob: -13px; }
@@ -79,7 +79,7 @@
   @media (prefers-reduced-motion: reduce) { .entry { animation: none; } }
 
   .sec { display: flex; align-items: center; margin: 12px 0 14px; }
-  .sec h2 { font-size: 20px; margin: 0; }
+  .sec h2 { font-size: 1.25rem; margin: 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; align-content: start; }
   .home .grid { grid-template-columns: repeat(3, 1fr); }
 
@@ -93,23 +93,23 @@
   .post:nth-child(even) .blob { border-radius: 58% 42% 44% 56% / 46% 56% 44% 54%; }
   .blob svg { width: 24px; height: 24px; }
   .tags { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; padding-top: 2px; }
-  .badge { font-size: 12px; line-height: 22px; padding: 0 9px; border-radius: 999px; background: #FFE3EC; color: #BD2859; font-weight: 700; white-space: nowrap; }
+  .badge { font-size: .75rem; line-height: 1.375rem; padding: 0 9px; border-radius: 999px; background: #FFE3EC; color: #BD2859; font-weight: 700; white-space: nowrap; }
   .badge.new { background: var(--pri); color: #fff; }
   .badge.org { background: transparent; border: 1px solid currentColor; color: var(--ink); line-height: 20px; }
-  .heart { border: 0; background: none; font-size: 19px; line-height: 1; padding: 4px; color: var(--pri); border-radius: 50%; }
+  .heart { border: 0; background: none; font-size: 1.25rem; line-height: 1; padding: 4px; color: var(--pri); border-radius: 50%; }
   .heart:hover { background: #FFE3EC; }
-  .snip { margin: 0; font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .snip { margin: 0; font-size: .875rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .snip .more { font-weight: 700; }
   .post .tiny { margin-top: auto; }
 
-  .notice { background: rgba(255,255,255,.65); border-radius: 18px; color: var(--sub); padding: 12px 16px; font-size: 13px; }
-  .ft { display: flex; gap: 20px; align-items: center; padding: 28px 0 36px; color: var(--sub); font-size: 13px; }
+  .notice { background: rgba(255,255,255,.65); border-radius: 18px; color: var(--sub); padding: 12px 16px; font-size: .75rem; }
+  .ft { display: flex; gap: 20px; align-items: center; padding: 28px 0 36px; color: var(--sub); font-size: .75rem; }
 
   /* 列表:左篩選｜中卡片｜右詳情 */
   .lay { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; padding: 8px 0 40px; align-items: start; }
   .lay.open { grid-template-columns: 240px minmax(0, 1fr) 440px; gap: 24px; }
   .side { position: sticky; top: 56px; display: flex; flex-direction: column; gap: 18px; }
-  .side h3 { font-size: 14px; margin: 0 0 8px; }
+  .side h3 { font-size: .875rem; margin: 0 0 8px; }
   .input { width: 100%; height: 42px; border: 0; border-radius: 999px; background: rgba(255,255,255,.9); padding: 0 16px; }
   textarea.input { height: 76px; border-radius: 16px; padding: 8px 14px; resize: none; }
   .catlist { display: flex; flex-direction: column; gap: 4px; }
@@ -119,12 +119,12 @@
   .catlist button::after { content: ""; margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #E2C6CF; }
   .catlist button[aria-pressed="true"] { background: #fff; box-shadow: 0 4px 10px rgba(240,80,127,.12); }
   .catlist button[aria-pressed="true"]::after { border-color: var(--pri); background: var(--pri); box-shadow: inset 0 0 0 3px #fff; }
-  .side .chip { height: 32px; padding: 0 12px; font-size: 13px; }
+  .side .chip { height: 32px; padding: 0 12px; font-size: .875rem; }
   .listhead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; min-height: 42px; }
-  .listhead h2 { margin: 0; font-size: 22px; }
-  .url { font-family: ui-monospace, monospace; font-size: 11px; color: var(--sub); background: rgba(255,255,255,.55); border-radius: 999px; padding: 4px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: inline-block; }
+  .listhead h2 { margin: 0; font-size: 1.5rem; }
+  .url { font-family: ui-monospace, monospace; font-size: .75rem; color: var(--sub); background: rgba(255,255,255,.55); border-radius: 999px; padding: 4px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: inline-block; }
   .emptybox { text-align: center; color: var(--sub); padding: 80px 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
-  .emptybox b { color: var(--ink); font-size: 20px; }
+  .emptybox b { color: var(--ink); font-size: 1.25rem; }
 
   /* 右側滑出的詳情 */
   .drawer { position: sticky; top: 56px; max-height: calc(100vh - 72px); overflow-y: auto; background: rgba(255,255,255,.72); backdrop-filter: blur(8px); border-radius: 28px; box-shadow: 0 16px 40px rgba(240,80,127,.18); padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 14px; animation: slide .22s ease-out; }
@@ -132,39 +132,39 @@
   @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } .post { transition: none; } }
   .drawer > * { flex: none; }
   .dbar { display: flex; align-items: center; gap: 4px; }
-  .dbar b { font-size: 16px; }
-  .iconbtn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; font-size: 19px; line-height: 1; }
+  .dbar b { font-size: 1rem; }
+  .iconbtn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; font-size: 1.25rem; line-height: 1; }
   .iconbtn:hover { background: #fff; }
   .embed { background: #fff; border: 1px solid rgba(0,0,0,.15); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; color: #111; }
   .embed .eh { display: flex; align-items: center; gap: 8px; }
   .embed .av { width: 34px; height: 34px; border-radius: 50%; background: #eee; color: #888; display: flex; align-items: center; justify-content: center; } .embed .av svg { width: 18px; height: 18px; }
-  .site .embed b, .embed p { font-family: -apple-system, "PingFang TC", sans-serif; font-size: 14px; }
+  .site .embed b, .embed p { font-family: -apple-system, "PingFang TC", sans-serif; font-size: .875rem; }
   .embed p { margin: 0; line-height: 1.7; }
-  .fields { display: grid; grid-template-columns: 76px 1fr; background: rgba(255,255,255,.9); border-radius: 18px; overflow: hidden; font-size: 13px; }
+  .fields { display: grid; grid-template-columns: 76px 1fr; background: rgba(255,255,255,.9); border-radius: 18px; overflow: hidden; font-size: .875rem; }
   .fields div { padding: 7px 14px; border-bottom: 1px solid #FBE3EA; } .fields div:nth-child(odd) { color: var(--sub); }
   .fields div:nth-last-child(-n+2) { border-bottom: 0; }
   .cta { display: flex; flex-direction: column; gap: 8px; }
-  .cta .btn { height: 48px; font-size: 15px; } .cta .two { display: flex; gap: 8px; } .cta .two .btn { flex: 1; background: #fff; }
-  .warn { background: #FFF1CC; border: 2px solid #E09A00; border-radius: 16px; color: #4A3300; font-size: 13px; line-height: 1.7; padding: 12px 14px; }
+  .cta .btn { height: 48px; font-size: 1rem; } .cta .two { display: flex; gap: 8px; } .cta .two .btn { flex: 1; background: #fff; }
+  .warn { background: #FFF1CC; border: 2px solid #E09A00; border-radius: 16px; color: #4A3300; font-size: .875rem; line-height: 1.7; padding: 12px 14px; }
   .warn .tiny { color: #6B5200; display: block; margin-top: 4px; }
-  .wt { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #8A5A00; margin: 0 0 2px; }
+  .wt { display: flex; align-items: center; gap: 6px; font-size: 1rem; color: #8A5A00; margin: 0 0 2px; }
   .wt svg { color: #D48800; }
   .warn ul, .warnlist { margin: 0; padding-left: 18px; }
-  .warnlist { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+  .warnlist { display: flex; flex-direction: column; gap: 8px; font-size: .875rem; line-height: 1.5; }
   .row { display: flex; align-items: center; gap: 8px; }
 
-  .gone { display: flex; align-items: center; margin-top: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(59,32,48,.06); color: var(--sub); font-size: 13px; max-width: 560px; }
+  .gone { display: flex; align-items: center; margin-top: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(59,32,48,.06); color: var(--sub); font-size: .875rem; max-width: 560px; }
   .heart, .iconbtn { display: inline-flex; align-items: center; justify-content: center; } .heart svg { width: 23px; height: 23px; } .iconbtn svg { width: 22px; height: 22px; } #favBtn svg { color: var(--pri); }
   /* 文字頁 */
   .doc { max-width: 720px; padding: 16px 0 40px; display: flex; flex-direction: column; gap: 14px; }
-  .doc h1 { font-size: 30px; margin: 0 0 4px; }
+  .doc h1 { font-size: 1.5rem; margin: 0 0 4px; }
   .doc section { background: var(--card); border-radius: 22px; padding: 16px 20px; box-shadow: var(--soft); }
-  .doc h3 { margin: 0 0 4px; font-size: 16px; } .doc p { margin: 0; color: var(--sub); }
+  .doc h3 { margin: 0 0 4px; font-size: 1rem; } .doc p { margin: 0; color: var(--sub); }
 
   /* 對話框(電腦版在畫面中央) */
   .scrim { position: fixed; inset: 0; background: rgba(59,32,48,.45); display: flex; align-items: center; justify-content: center; z-index: 30; }
   .dialog { width: 460px; max-width: calc(100vw - 32px); background: #fff; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(59,32,48,.3); }
-  .dialog h3 { margin: 0; font-size: 18px; }
+  .dialog h3 { margin: 0; font-size: 1.125rem; }
   .dialog label { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
   .dialog .input { background: #FFF3F6; }
   .dialog .btn { background: #FFF0F4; } .dialog .btn.primary { background: linear-gradient(90deg, #F0507F, #FF8A3D); }
@@ -180,7 +180,7 @@
   .logo svg.plogo { --plogo: 44px; align-self: center; margin-right: -2px; }
   .plogo .pt { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .plogo .pt { animation: none !important; } }
-  .loadingbox { --plogo: 130px; padding-top: 150px; gap: 8px; } .loadingbox b { font-size: 15px !important; color: var(--sub) !important; }
+  .loadingbox { --plogo: 130px; padding-top: 150px; gap: 8px; } .loadingbox b { font-size: 1rem !important; color: var(--sub) !important; }
 
   /* ===== 出錯時的 logo「掉眼淚」:低頭、洞裡流出眼淚,小球過來碰碰它 ===== */
   svg.psad { width: var(--psad, 120px); height: var(--psad, 120px); overflow: visible; flex: none; filter: drop-shadow(0 4px 6px rgba(240,80,127,.16)); }
@@ -202,9 +202,9 @@
   .tool { overflow-x: auto; white-space: nowrap; } .tool button { flex: none; } .tool i { flex: none; width: 1px; height: 18px; background: #666; margin: 0 6px; }
   @container site (max-width: 1019px) {
     .hd { gap: 6px; } .logo { margin-right: 8px; }
-    .hd nav button { padding: 0 12px; font-size: 14px; } .hd nav svg { display: none; }
+    .hd nav button { padding: 0 12px; font-size: .875rem; } .hd nav svg { display: none; }
     #favBtn { font-size: 0; gap: 0; width: 42px; padding: 0; }
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 14px; } .hero h1 { font-size: 38px; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 14px; } .hero h1 { font-size: 2.25rem; }
     .bubbles { width: 540px; max-width: 100%; margin: 0 auto; }
     .grid, .home .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lay, .lay.open { grid-template-columns: minmax(0, 1fr); gap: 14px; position: relative; }
@@ -223,7 +223,7 @@
   }
   /* 詳情:Threads 嵌入載不出來時,只有這一塊換成說明+存下來的貼文開頭 */
   .embedfail { background: rgba(255,255,255,.75); border: 2px dashed #E2C6CF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .embedfail b { font-size: 15px; } .embedfail p { margin: 0; font-size: 14px; line-height: 1.6; padding: 8px 12px; background: #fff; border-radius: 12px; }
+  .embedfail b { font-size: 1rem; } .embedfail p { margin: 0; font-size: .875rem; line-height: 1.6; padding: 8px 12px; background: #fff; border-radius: 12px; }
   .embedfail .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .embedfail .btn { height: 38px; padding: 0 16px; }
 
   /* ===== 按鈕的厚度與按下回饋:上緣一道亮、下緣一道深,像一顆有厚度的軟糖;不加花紋 ===== */
@@ -355,7 +355,7 @@
           </ul>
           <span class="tiny">本站只整理公開貼文的連結,沒有查證刊登者身分,也不介入交易。</span>
         </div>
-        <div class="row"><span class="tiny" id="dMeta"></span><button class="linkbtn push" id="reportBtn" style="font-size:13px">檢舉／這是我的貼文,申請下架</button></div>
+        <div class="row"><span class="tiny" id="dMeta"></span><button class="linkbtn push" id="reportBtn" style="font-size:.75rem">檢舉／這是我的貼文,申請下架</button></div>
       </aside>
     </main>
 
@@ -396,7 +396,7 @@
   <!-- 離站提醒 -->
   <div class="scrim" id="leave" hidden>
     <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lvT">
-      <h3 id="lvT" class="wt" style="font-size:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>要離開揪學了,小心詐騙</h3>
+      <h3 id="lvT" class="wt" style="font-size:1.125rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>要離開揪學了,小心詐騙</h3>
       <ul class="warnlist">
         <li>要你<b>先匯訂金、先轉帳</b>才保留名額的,先停一下</li>
         <li>要你<b>加 LINE 才肯談</b>、不願意在原平台回覆的,要小心</li>

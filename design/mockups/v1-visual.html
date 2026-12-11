@@ -323,6 +323,25 @@
   /* 卡片的愛心固定在右上角,標籤換行時不會被擠下去 */
   .phone[data-theme="i"] .post .body > .row { position: relative; padding-right: 30px; }
   .phone[data-theme="i"] .post .body > .row .heart { position: absolute; right: 0; top: -2px; margin: 0; }
+
+  /* ===== 字級:一律 rem,這份是手機,用手機版大小(對照表在 design-system.html「字」) ===== */
+  .phone[data-theme="i"] { --t-display: 1.875rem; --t-heading: 1.25rem; --t-dialog: 1.125rem; --t-title: 1rem; --t-body: .875rem; --t-caption: .75rem; font-size: var(--t-body); }
+  .phone[data-theme="i"] .hero h1 { font-size: var(--t-display); line-height: 1.25; }
+  .phone[data-theme="i"] .box.logo { font-size: var(--t-heading) !important; }
+  .phone[data-theme="i"] .detail h2, .phone[data-theme="i"] .bar b { font-size: var(--t-heading); }
+  .phone[data-theme="i"] .entry[data-tab="learn"] b { font-size: 1.5rem; }
+  .phone[data-theme="i"] .entry[data-tab="model"] b, .phone[data-theme="i"] .entry[data-tab="ask"] b { font-size: var(--t-title); }
+  .phone[data-theme="i"] .entry[data-tab="space"] b { font-size: var(--t-body); }
+  .phone[data-theme="i"] .box, .phone[data-theme="i"] h2.sec, .phone[data-theme="i"] .cta .btn, .phone[data-theme="i"] .emptybox b,
+  .phone[data-theme="i"] .doc h3, .phone[data-theme="i"] .sheet h3, .phone .wt, .phone .who b, .phone .embedfail b { font-size: var(--t-title); }
+  .phone[data-theme="i"] .tabs button, .phone[data-theme="i"] .btn, .phone[data-theme="i"] .chip, .phone .embedfail .btn,
+  .phone[data-theme="i"] .post .title, .phone .snip, .phone .embed p, .phone .embed b, .phone .warnlist, .phone .loadingbox b,
+  .phone .embedfail p, .phone .notice.warn, .phone .gone { font-size: var(--t-body); }
+  .phone[data-theme="i"] .entry span, .phone[data-theme="i"] .entry[data-tab="learn"] div span, .phone .box.logo i, .phone[data-theme="i"] .badge,
+  .phone[data-theme="i"] .count, .phone[data-theme="i"] .linkbtn, .phone[data-theme="i"] .post .sum, .phone[data-theme="i"] .updated,
+  .phone[data-theme="i"] .notice, .phone[data-theme="i"] .field label, .phone[data-theme="i"] .check, .phone[data-theme="i"] .err,
+  .phone[data-theme="i"] .url, .phone[data-theme="i"] .tiny, .phone[data-theme="i"] .ph { font-size: var(--t-caption); }
+  .phone[data-theme="i"] .badge { line-height: 1.375rem; } .phone[data-theme="i"] .badge.org { line-height: 1.25rem; }
 </style>
 </head>
 <body>

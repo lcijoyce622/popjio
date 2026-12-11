@@ -10,7 +10,15 @@ export default defineNuxtConfig({
   },
   // 字型切片維持獨立檔:CSP font-src 只允許 'self',且只下載用到的字
   vite: { build: { assetsInlineLimit: 0 } },
+  runtimeConfig: {
+    // 都是私有設定(不放 public);執行時由 NUXT_LISTINGS_SOURCE、NUXT_SHEET_ID、NUXT_GOOGLE_SA_READONLY_JSON 覆蓋
+    listingsSource: 'google',
+    sheetId: '',
+    googleSaReadonlyJson: '',
+    // GitHub Actions 的執行摘要檔路徑;本機為空字串,只印到打包輸出
+    buildSummaryPath: process.env.GITHUB_STEP_SUMMARY ?? '',
+  },
   nitro: {
-    prerender: { routes: ['/'], crawlLinks: false },
+    prerender: { routes: ['/', '/data/listings.json'], crawlLinks: false },
   },
 })
