@@ -200,6 +200,9 @@ describe('其他欄位', () => {
   it('費用超過 30 字或看不出來留空', () => {
     expect(resolveFee('每堂 1,200 元')).toBe('每堂 1,200 元')
     expect(resolveFee('未提')).toBe('')
+    expect(resolveFee('摘要看不出來')).toBe('')
+    expect(resolveFee('課程費 摘要看不出來;政府補助最高 30,000')).toBe('')
+    expect(resolveFee('抓不到')).toBe('')
     expect(resolveFee('一'.repeat(31))).toBe('')
   })
 

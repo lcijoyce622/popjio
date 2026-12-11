@@ -125,6 +125,9 @@ export const ORG_POSTER_KEYWORDS = ['補習班', '學校', '學院', '大學', '
 export const NO_VALUES = ['否', '不是', 'no', 'n', 'false', '0', 'x'] as const
 
 // 「費用」填這些視為看不出來
+// Muse 抓不到值時填的字(例如「摘要看不出來」「抓不到」):費用含這些就當看不出來
+export const UNKNOWN_MARKERS = ['看不出來', '抓不到'] as const
+
 export const FEE_UNKNOWN_VALUES = [
   '',
   '未提',
