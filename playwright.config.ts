@@ -7,6 +7,8 @@ export default defineConfig({
     url: 'http://localhost:8787',
     reuseExistingServer: !process.env.CI,
     timeout: 180000,
+    // e2e 一律用範例資料打包,不讀真試算表
+    env: { NUXT_LISTINGS_SOURCE: 'sample' },
   },
   use: {
     baseURL: 'http://localhost:8787',

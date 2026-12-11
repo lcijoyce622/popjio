@@ -32,6 +32,9 @@ jobs:
       - run: npm run check
       - run: npm run test:unit
       - run: npm run generate
+        env:
+          NUXT_SHEET_ID: ${{ secrets.SHEET_ID }}
+          NUXT_GOOGLE_SA_READONLY_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}
       - name: 測試站不給搜尋引擎收錄
         if: github.ref_name == 'dev'
         run: |

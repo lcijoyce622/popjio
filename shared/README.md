@@ -5,7 +5,17 @@
 ## 檔案
 
 - `constants/layout.ts`:`BREAKPOINTS`(平板 768、電腦 1100;手機為 767 以下)。
-- `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼與文字)。
+- `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼與文字);`LISTING_SUBTYPES`(細項)、`CATEGORIES`、`COUNTIES`、`UNKNOWN_COUNTY`、字數與帳號格式上限、`TIMEZONE`。
+- `constants/sheet.ts`:試算表分頁名稱、欄位標題對照(`MAIN_COLUMNS`、`BLOCKLIST_COLUMNS`)、狀態、跳過原因文字。
+- `types/listing.ts`:`Listing`、`ListingsFile`、`SheetRows`、`BuildError`、`BuildSummary` 等資料型別。
+- `rules/date.ts`:台北日期、加天數、試算表日期格式。
+- `rules/account.ts`:帳號正規化。
+- `rules/permalink.ts`:Threads 貼文網址拆解。
+- `rules/text.ts`:違規內容檢查、開頭一小段、費用、行政區。
+- `rules/sheet.ts`:`mapSheetTable`(試算表儲存格依標題轉成列)。
+- `rules/parse.ts`:`parseMainRow`(總表一列轉成刊登)。
+- `rules/publish.ts`:`buildListingsFile`(狀態、排除名單、id 重複,產生資料檔與摘要)。
+- `rules/summary.ts`:`formatSummary`、`formatBuildError`(執行摘要文字)。
 
 ## 改的時候要注意
 
