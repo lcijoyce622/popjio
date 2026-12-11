@@ -87,9 +87,13 @@ flowchart LR
 ## 共用接口
 
 ```ts
+// shared/constants/listing.ts(T-001 建立):入口類型代碼與顯示名稱的唯一來源
+// LISTING_TYPES = [{ code: 'course', label: '我想學' }, { code: 'model', label: '徵模特' },
+//   { code: 'seeking', label: '有人想學' }, { code: 'space', label: '找空間' }] as const
+// type ListingType = (typeof LISTING_TYPES)[number]['code']
+
 // shared/types/listing.ts
 type Source = 'curated' | 'self'
-type ListingType = 'course' | 'model' | 'seeking' | 'space'
 
 interface Listing {
   id: string
@@ -257,6 +261,7 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 
 ## 決策紀錄
 
+- 2026-12-11(T-001):入口類型 `ListingType` 由 `shared/constants/listing.ts` 的 `LISTING_TYPES` 推導,不另外在型別檔寫一份;頁首入口讀同一張表。
 - 2026-12-11:資料放 Google 試算表,每次打包時讀取;營運者在手機改試算表並按「更新網站」,或由營運工具代改。不採用:執行時每 5 分鐘同步一份副本(多一套暫存與同步,免費方案運算時間可能不夠)、資料庫加管理後台(要多做登入、後台、備份)。重新考慮的時機:垃圾刊登多到人工審不完、營運者不只一人、或同時在架超過 5,000 則。
 - 2026-12-11:Nuxt 靜態產生,放 Cloudflare;打包由 GitHub Actions 執行(推程式、手動、每天一次)。不採用:Vue 單頁網站(搜尋引擎看不到內容)、伺服器端即時產生(要處理暫存與運算時間上限)。重新考慮的時機:要求下架即時生效。
 - 2026-12-11:打包用唯讀服務帳號讀試算表,不用「發佈到網路」。不採用:發佈 CSV(容易把內部欄位一起公開)。

@@ -6,20 +6,23 @@
 
 | 層 | 做什麼 | 位置 | 可以引用 |
 |---|---|---|---|
-| 頁面 | 路由對應的畫面,組合元件 | `app/pages/` | 元件、組合函式、規則、常數、型別 |
+| 頁面 | 路由對應的畫面,組合元件 | `app/pages/`、`app/layouts/` | 元件、組合函式、規則、常數、型別 |
 | 元件 | 畫面區塊,只吃 props、送事件 | `app/components/` | 組合函式、規則、常數、型別 |
 | 組合函式 | 讀資料檔、瀏覽器儲存、統計、離站提醒 | `app/composables/`、`app/plugins/` | 規則、常數、型別 |
 | 打包時資料 | 讀試算表、產生資料檔(只在打包時執行) | `server/` | 規則、常數、型別 |
 | 規則 | 純函式:解析、檢查、篩選、日期、連結組裝 | `shared/rules/` | 常數、型別 |
 | 常數與型別 | 類型、類別、縣市、上限、儲存鍵名、型別 | `shared/constants/`、`shared/types/` | 無 |
 | 本機工具 | 營運工具、收資料工具 | `tools/` | 規則、常數、型別 |
+| 打包腳本 | 打包後處理(例如補 CSP 雜湊) | `scripts/` | 不引用其他層 |
 
 不能做的:
 
 - `app/` 不引用 `server/`、`tools/`;畫面只讀 `/data/listings.json`。
 - `shared/` 不引用 `app/`、`server/`、`tools/`,也不碰網路、檔案、瀏覽器儲存。
+- `shared/` 不讀站台設定(`useRuntimeConfig`、`useAppConfig`),設定由上層當參數傳入。
 - `server/` 不引用 `app/`、`tools/`。
 - `tools/` 不引用 `app/`、`server/`。
+- `scripts/` 不引用 `app/`、`server/`、`tools/`。
 - 網站不寫試算表;只有 `tools/` 會寫。
 
 ## 新東西放哪
@@ -27,6 +30,8 @@
 | 要加的東西 | 放哪 | 命名 |
 |---|---|---|
 | 新頁面 | `app/pages/` | 路由路徑 |
+| 全站變數、字型、基本樣式 | `app/assets/css/` | 小寫檔名 |
+| 版面共用元件(頁首、頁尾) | `app/components/layout/` | `PascalCase.vue` |
 | 新元件 | `app/components/<區塊>/` | `PascalCase.vue` |
 | 讀寫瀏覽器或外部服務的邏輯 | `app/composables/` | `useXxx.ts` |
 | 新判斷、計算 | `shared/rules/` | 動詞開頭的 `camelCase` 函式 |
@@ -36,7 +41,7 @@
 ## 共用的寫法
 
 - 錯誤格式:成功與失敗用 `{ ok: true, ... } | { ok: false, error }` 區分;打包錯誤為 `BuildError`(見 `docs/tech-v1.md`)。
-- 常數和設定:集中在 `shared/constants/`;環境變數只在 `nuxt.config` 讀。
+- 常數和設定:集中在 `shared/constants/`(畫面斷點也放 `shared/constants/layout.ts`);環境變數只在 `nuxt.config` 讀。
 - 狀態:流程用字串聯集表示(例如 `'loading' | 'ready' | 'empty' | 'error'`),不用多個布林值拼。
 
 ## 長太大的警訊
@@ -49,7 +54,8 @@
 由 T-001 寫進 ESLint 設定(`no-restricted-imports`),每條用暫時檔故意違反一次確認會報錯:
 
 - `app/**` 禁止引用 `~~/server/**`、`~~/tools/**`
-- `shared/**` 禁止引用 `~/**`、`~~/server/**`、`~~/tools/**`
+- `shared/**` 禁止引用 `~/**`、`~~/server/**`、`~~/tools/**`、`#app`、`#imports`(regex),且禁止呼叫 `useRuntimeConfig`、`useAppConfig`
 - `server/**` 禁止引用 `~/**`、`~~/tools/**`
 - `tools/**` 禁止引用 `~/**`、`~~/server/**`
+- `scripts/**` 禁止引用 `~/**`、`~~/server/**`、`~~/tools/**`
 - 全專案禁用 `v-html`(`vue/no-v-html` 設為錯誤)

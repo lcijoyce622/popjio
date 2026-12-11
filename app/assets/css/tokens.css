@@ -1,0 +1,40 @@
+:root {
+  /* 文字 */
+  --ink: #3b2030;
+  --sub: #7a5f6b;
+  /* 品牌 */
+  --pri: #f0507f;
+  --pri-soft: #ffe3ec;
+  --pri-text: #bd2859;
+  --accent: #ff8a3d;
+  /* 底 */
+  --bg-1: #fff3ea;
+  --bg-2: #ffe6ec;
+  --bg-3: #fff6dd;
+  --card: rgba(255, 255, 255, 0.92);
+  --line: #fbe3ea;
+  /* 警示 */
+  --warn-bg: #fff1cc;
+  --warn-line: #e09a00;
+  --warn-ink: #4a3300;
+  --warn-title: #8a5a00;
+  /* 圓角 */
+  --r-pill: 999px;
+  --r-card: 24px;
+  --r-panel: 28px;
+  --r-box: 18px;
+  /* 陰影 */
+  --sh-card: 0 8px 18px rgba(240, 80, 127, 0.1);
+  --sh-btn: 0 8px 18px rgba(240, 80, 127, 0.3);
+  --sh-float: 0 16px 40px rgba(240, 80, 127, 0.18);
+  /* 間距 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 40px;
+  /* 字型 */
+  --font-head: 'Huninn', 'Yuanti TC', 'PingFang TC', sans-serif;
+  --font-body: 'PingFang TC', -apple-system, sans-serif;
+}
