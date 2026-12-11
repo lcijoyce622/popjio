@@ -16,6 +16,7 @@ import {
   EXCERPT_BREAK_CHARS,
   EXCERPT_KEEP_CHARS,
   FEE_UNKNOWN_VALUES,
+  UNKNOWN_MARKERS,
   HAIR_KEYWORD,
   HAIR_MAKEUP_KEYWORDS,
   NEED_RULES,
@@ -211,6 +212,7 @@ export function makeExcerpt(content: string): ExcerptResult {
 export function resolveFee(raw: string): string {
   const fee = raw.replace(/\s+/g, ' ').trim()
   if ((FEE_UNKNOWN_VALUES as readonly string[]).includes(fee.toLowerCase())) return ''
+  if (includesAny(fee, UNKNOWN_MARKERS)) return ''
   if (countChars(fee) > FEE_MAX_LENGTH || hasForbiddenContent(fee)) return ''
   return fee
 }
