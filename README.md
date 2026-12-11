@@ -13,6 +13,8 @@ npm run setup   # 產生型別與 lint 設定、安裝 commit 前檢查
 npm run dev   # http://localhost:3000
 ```
 
+本機開發要先 `export NUXT_LISTINGS_SOURCE=sample`(用 `server/sample/` 的範例資料;沒設會去讀試算表,讀不到就打包失敗)。`npm run test:e2e` 會自動用範例資料。讀真試算表見 `docs/sheet.md`。
+
 ## 常用指令
 
 - `npm run check`:型別檢查、lint、排版檢查

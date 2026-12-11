@@ -1,0 +1,24 @@
+# server/
+
+打包時在 Nitro 執行的程式(`docs/architecture.md`)。只能引用 `shared/`,不能引用 `app/`、`tools/`。
+
+## 分層
+
+- `routes/`:路由,只負責接參數、呼叫服務、回傳。
+- `services/`:讀試算表、寫執行摘要等碰到外部的事。
+- 判斷與檢查的純函式在 `shared/rules/`,不在這裡寫。
+
+## 檔案
+
+- `services/sheet-source.ts`:`readSheet(config)`。`source` 為 `sample` 讀 `sample/sheet.json`,其他讀 Google 試算表(唯讀服務帳號,逾時 20 秒);失敗回 `SHEET_UNREACHABLE`,訊息不含金鑰內容。
+- `services/build-summary.ts`:`writeBuildSummary(text, summaryPath)`,印到打包輸出;`summaryPath`(由 `runtimeConfig.buildSummaryPath` 帶入 `GITHUB_STEP_SUMMARY`)有值時追加寫進去。
+- `routes/data/listings.json.ts`:`/data/listings.json`,打包時預先產生;讀不到試算表就丟 500,讓打包失敗。
+- `sample/sheet.json`:範例資料,收錄日的 `{{today-N}}` 會換成台北今天往前推 N 天。
+
+## 環境變數(私有設定,不放 `public`)
+
+- `NUXT_LISTINGS_SOURCE`:`sample` 讀範例資料;不設就讀 Google 試算表。
+- `NUXT_SHEET_ID`:試算表代碼。
+- `NUXT_GOOGLE_SA_READONLY_JSON`:唯讀服務帳號金鑰整份 JSON。
+
+怎麼建服務帳號、本機怎麼帶金鑰:`docs/sheet.md`。
