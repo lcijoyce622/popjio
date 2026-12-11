@@ -3,6 +3,8 @@ name: 匯入 Muse CSV
 # 把 Muse 匯出的 CSV 照 docs/sheet.md 的轉換規則寫進總表。
 # 先把 CSV 匯入成試算表裡的一個分頁(檔案 → 匯入 → 插入新工作表),再在這裡填分頁名稱。
 # repo 是公開的,這裡的紀錄誰都看得到:摘要只寫列號、欄位與原因,不寫格子內容。
+# 跟打包共用同一個服務帳號(GOOGLE_SA_READONLY_JSON,試算表權限是編輯者):
+# 只算不寫向 Google 要唯讀範圍,寫入才要寫入範圍。
 
 on:
   workflow_dispatch:
@@ -50,4 +52,4 @@ jobs:
         env:
           SOURCE: ${{ inputs.source }}
           SHEET_ID: ${{ secrets.SHEET_ID }}
-          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_EDITOR_JSON }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}

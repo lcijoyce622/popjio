@@ -73,7 +73,7 @@
 - 狀態:預設「上架」;內容不是這個需求(例如只是分享心得)填「退回」。
 - 按讚數、留言數:照原始資料填,抓不到就留空(不會上網站)。
 
-## 3. 建唯讀服務帳號
+## 3. 建服務帳號
 
 1. Google Cloud 建一個專案。
 2. 啟用 Google Sheets API。
@@ -82,7 +82,7 @@
 
 ## 4. 分享試算表
 
-- 只把試算表「共用」給服務帳號的信箱,權限選「檢視者」。
+- 只把試算表「共用」給服務帳號的信箱,權限選「編輯者」(匯入 Muse CSV 要寫入,見第 10 段)。打包網站時程式只向 Google 要唯讀範圍(`spreadsheets.readonly`),不會改試算表。
 - 一般存取權維持「限制」。
 - 不要用「發佈到網路」。
 
@@ -91,7 +91,7 @@
 GitHub → Settings → Secrets and variables → Actions:
 
 - `SHEET_ID`:試算表網址 `/d/` 和 `/edit` 中間那段。
-- `GOOGLE_SA_READONLY_JSON`:金鑰檔整份內容。
+- `GOOGLE_SA_READONLY_JSON`:金鑰檔整份內容(名稱沿用,打包與匯入 Muse CSV 共用這把)。
 
 ## 6. 本機讀真試算表
 
@@ -124,8 +124,8 @@ NUXT_SHEET_ID=<試算表代碼> NUXT_GOOGLE_SA_READONLY_JSON="$(cat <金鑰檔�
 
 **準備(第一次)**
 
-- 「寫入」要一把有編輯權限的服務帳號金鑰:另建一個服務帳號(不要改打包用的唯讀帳號),把試算表共用給它的信箱、權限選「編輯者」,金鑰整份放進 GitHub 祕密 `GOOGLE_SA_EDITOR_JSON`。
-- 「只算不寫」用現有的 `GOOGLE_SA_READONLY_JSON` 與 `SHEET_ID`,不用另外設定。
+- 用打包同一把金鑰(`GOOGLE_SA_READONLY_JSON`)與 `SHEET_ID`,不用另外設定;服務帳號在試算表要是「編輯者」(第 4 段)。
+- 「只算不寫」向 Google 要唯讀範圍,「寫入」才要寫入範圍(`spreadsheets`)。
 
 **每次匯入**
 
@@ -144,5 +144,5 @@ NUXT_SHEET_ID=<試算表代碼> NUXT_GOOGLE_SA_READONLY_JSON="$(cat <金鑰檔�
 - 執行摘要只寫列號、欄位與原因,不寫格子內容(Actions 紀錄誰都看得到)。要看每格改前改後,在本機加 `--detail` 跑只算不寫:
 
 ```sh
-SHEET_ID=<試算表代碼> GOOGLE_SA_JSON="$(cat <唯讀金鑰檔>)" npx tsx tools/ops/import-muse.ts --source 匯入 --detail
+SHEET_ID=<試算表代碼> GOOGLE_SA_JSON="$(cat <金鑰檔路徑>)" npx tsx tools/ops/import-muse.ts --source 匯入 --detail
 ```
