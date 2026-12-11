@@ -243,7 +243,7 @@ updated: 2026-12-12
   - 預期:結束碼不是 0;輸出含 `SHEET_UNREACHABLE`;部署 workflow 的打包步驟在部署步驟之前,打包失敗就不會部署(看 `deploy.yml` 步驟順序)
   - 判斷:結束碼不等於 0
   - 佐證:指令輸出
-- [ ] **ERR-11** CI 用範例資料(工程,自動)
+- [x] **ERR-11** CI 用範例資料(工程,自動) — ✅ PR #6 的 CI(含 `npm run generate` 與 e2e)在 555901c 成功(佐證:`gh run list` conclusion success;來源:GitHub Actions、範例資料)
   - 前置:PR 的 CI
   - 預期:`ci.yml` 的 `npm run generate` 與 e2e 都過
   - 判斷:PR 檢查狀態為成功
