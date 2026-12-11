@@ -8,9 +8,15 @@
 // --detail 會印出格子內容,只在本機用(公開 repo 的 Actions 紀錄誰都看得到)。
 import { appendFileSync, readFileSync } from 'node:fs'
 import { JWT } from 'google-auth-library'
-import { INTERNAL_HEADERS, MUSE_REQUIRED_HEADERS } from '../../shared/constants/muse'
+import { INTERNAL_HEADERS, MUSE_HEADERS, MUSE_REQUIRED_HEADERS } from '../../shared/constants/muse'
 import { SHEET_NAMES } from '../../shared/constants/sheet'
-import { parseCsv, tableToRecords } from '../../shared/rules/csv'
+import {
+  findColumnMismatches,
+  isPastedCsvColumn,
+  joinPastedCsvColumn,
+  parseCsvChecked,
+  tableToRecords,
+} from '../../shared/rules/csv'
 import { convertMuseRecords } from '../../shared/rules/muse'
 import { formatImportReport } from '../../shared/rules/muse-report'
 import { columnLetter, planMerge, type RowAppend } from '../../shared/rules/sheet-merge'
@@ -110,13 +116,49 @@ async function main() {
     return body.values ?? []
   }
 
-  // 來源:.csv 結尾讀檔案,其他當試算表分頁名稱
-  const sourceTable = options.source.endsWith('.csv')
-    ? parseCsv(readFileSync(options.source, 'utf8'))
-    : await readTab(options.source)
+  // 來源:.csv 結尾讀檔案,其他當試算表分頁名稱。
+  // 分頁可以是一般多欄,也可以是整份 CSV 文字貼在 A 欄(每行一格):後者接回文字再解析
+  const warnings: string[] = []
+  let csvText: string | null = null
+  let sourceTable: string[][] = []
+  if (options.source.endsWith('.csv')) {
+    csvText = readFileSync(options.source, 'utf8')
+  } else {
+    const tab = await readTab(options.source)
+    if (isPastedCsvColumn(tab, MUSE_HEADERS.permalink)) {
+      csvText = joinPastedCsvColumn(tab)
+      warnings.push(`分頁是貼在 A 欄的 CSV 文字(${tab.length} 列),已接回 CSV 再解析`)
+    }
+    sourceTable = tab
+  }
+  if (csvText !== null) {
+    const parsed = parseCsvChecked(csvText)
+    if (parsed.unclosedQuote) warnings.push('CSV 最後有引號沒關上:最後一筆可能被截斷或併到前一筆')
+    sourceTable = parsed.rows
+  }
+  const mismatches = findColumnMismatches(sourceTable)
+  if (mismatches.length > 0) {
+    const width = sourceTable[0]?.length ?? 0
+    const list = mismatches
+      .slice(0, 20)
+      .map((m) => `第 ${m.index} 筆 ${m.cells} 格`)
+      .join('、')
+    warnings.push(`有 ${mismatches.length} 筆格數和標題(${width} 格)不同,欄位可能錯位:${list}`)
+  }
   const { headers, records } = tableToRecords(sourceTable)
   const missing = MUSE_REQUIRED_HEADERS.filter((h) => !headers.includes(h))
   if (missing.length > 0) throw new Error(`來源缺欄位:${missing.join('、')}`)
+
+  // 內容類型不是原文(例如摘要)時,開頭一小段取到的是那段文字的開頭,不是貼文原文
+  const kinds = new Map<string, number>()
+  for (const r of records) {
+    const kind = (r[MUSE_HEADERS.contentKind] ?? '').trim() || '(空白)'
+    kinds.set(kind, (kinds.get(kind) ?? 0) + 1)
+  }
+  if (kinds.size > 0) {
+    const list = [...kinds].map(([k, n]) => `${k} ${n}`).join('、')
+    warnings.push(`內容類型:${list}(開頭一小段取自「內容」欄)`)
+  }
 
   const { rows, skipped } = convertMuseRecords(records)
   const mainTable = await readTab(SHEET_NAMES.main)
@@ -186,6 +228,7 @@ async function main() {
     plan,
     backupSheet,
     detail: options.detail,
+    warnings,
   })
   process.stdout.write(report)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report)

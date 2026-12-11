@@ -12,6 +12,7 @@ export interface ReportInput {
   plan: Extract<MergePlan, { ok: true }>
   backupSheet?: string
   detail?: boolean
+  warnings?: string[]
 }
 
 const MAX_LIST = 200
@@ -38,6 +39,21 @@ export function formatImportReport(input: ReportInput): string {
     `- 新增 ${plan.appends.length} 列、更新 ${plan.updates.length} 列、沒變 ${plan.unchanged} 列、跳過 ${input.skipped.length} 列`,
   )
   if (input.backupSheet) lines.push(`- 寫入前備份到分頁「${input.backupSheet}」`)
+  const statuses = countBy(input.rows, (r) => r.cells.狀態)
+  lines.push(`- 轉換後狀態:${statuses.map(([s, n]) => `${s} ${n} 筆`).join('、') || '無'}`)
+  const cellChanges = countBy(
+    plan.updates.flatMap((u) => u.changes),
+    (c) => c.header,
+  )
+  if (cellChanges.length > 0) {
+    const total = cellChanges.reduce((sum, [, n]) => sum + n, 0)
+    lines.push(`- 會改 ${total} 格:${cellChanges.map(([h, n]) => `${h} ${n}`).join('、')}`)
+  }
+
+  if (input.warnings && input.warnings.length > 0) {
+    lines.push('', '### 警告', '')
+    for (const w of input.warnings) lines.push(`- ${w}`)
+  }
 
   const rejected = input.rows.filter((r) => r.cells.狀態 === '退回')
   if (rejected.length > 0) {
