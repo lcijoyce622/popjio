@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio logo 第二輪:果凍 P 的延伸</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang TC", sans-serif; color: #3B2030; background: linear-gradient(165deg, #FFF3EA 0%, #FFE6EC 50%, #FFF6DD 100%); min-height: 100vh; padding: 26px 32px; }
+  h1 { font: 700 20px "Yuanti TC", sans-serif; margin: 0 0 16px; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .col { background: rgba(255,255,255,.75); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 18px rgba(240,80,127,.10); }
+  .col h2 { font: 700 18px "Yuanti TC", sans-serif; margin: 0; }
+  .col p { margin: 0; color: #7A5F6B; font-size: 13px; min-height: 5em; }
+  .big { display: flex; justify-content: center; padding: 6px 0 10px; }
+  .lock { display: flex; align-items: center; gap: 10px; justify-content: center; background: linear-gradient(165deg, #FFF3EA, #FFE6EC); border-radius: 20px; padding: 14px 8px; }
+  .lock b { font: 700 30px "Yuanti TC", sans-serif; letter-spacing: 2px; line-height: 1; }
+  .lock i { font: 700 15px "Yuanti TC", sans-serif; font-style: normal; color: #F0507F; }
+  .row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #7A5F6B; }
+  .app { width: 66px; height: 66px; border-radius: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(59,32,48,.15); }
+  .app.w { background: #fff; } .app.p { background: linear-gradient(145deg, #FFD3DF, #FFB9A0); } .app.d { background: #3B2030; }
+  .fav { width: 66px; height: 66px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border-radius: 12px; border: 1px solid #f0dfe4; }
+</style>
+</head>
+<body>
+<h1>揪學 Popjio logo 第二輪:果凍 P 的四種延伸(都改成一體成形、沒有直線)</h1>
+<div class="cols" id="cols"></div>
+
+<script>
+  let uid = 0;
+  // 一體成形的 P:整個外形只有曲線,像一塊軟糖
+  const PSHAPE = 'M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.500 75.700 46 75V83C46 90.500 41 96 34 96C27 96 22 90.500 22 83V42C22 23 35 10 53 10Z'.replace('.500', '.5');
+  const SQUASH = 'M55 22C78 22 94 34 94 51C94 67 79 78 57 78C54 78 51 77.800 48 77.200V85C48 91 42 96 34.500 96C27 96 21 91 21 85V50C21 33 35 22 55 22Z'.replace(/\.(\d)00/g, '.$1');
+  const jelly = (d, c1, c2, o = {}) => { const id = ++uid; const hx = o.hx ?? 38, hy = o.hy ?? 27; return `<defs>
+      <linearGradient id="g${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="${o.mid ? 0.55 : 1}" stop-color="${c2}"/>${o.mid ? `<stop offset="1" stop-color="${o.mid}"/>` : ''}</linearGradient>
+      <radialGradient id="s${id}" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.22"/></radialGradient>
+      <radialGradient id="l${id}" cx="0.35" cy="0.22" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <clipPath id="c${id}"><path d="${d}"/></clipPath></defs>
+    <path d="${d}" fill="url(#g${id})"/><path d="${d}" fill="url(#l${id})"/><path d="${d}" fill="url(#s${id})"/>
+    <g clip-path="url(#c${id})"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" transform="translate(2.200 2.600)"/></g>`.replace('2.200 2.600', '2.2 2.6') + `
+    <ellipse cx="${hx}" cy="${hy}" rx="9" ry="4.500" fill="#fff" opacity=".75" transform="rotate(-32 ${hx} ${hy})"/><circle cx="${hx - 10}" cy="${hy + 11}" r="2.200" fill="#fff" opacity=".7"/>`.replace('4.500', '4.5').replace('2.200', '2.2'); };
+  const ball = (cx, cy, r) => { const id = ++uid; return `<defs><radialGradient id="b${id}" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFD9A8"/><stop offset="0.6" stop-color="#FF9E4F"/><stop offset="1" stop-color="#F07A2B"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#b${id})"/><ellipse cx="${cx - r * 0.35}" cy="${cy - r * 0.4}" rx="${r * 0.3}" ry="${r * 0.17}" fill="#fff" opacity=".8" transform="rotate(-30 ${cx - r * 0.35} ${cy - r * 0.4})"/>`; };
+  const hole = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".95"/><ellipse cx="${cx}" cy="${cy + 1}" rx="${rx}" ry="${ry}" fill="none" stroke="#C93467" stroke-opacity=".25" stroke-width="1.5"/>`;
+  const wrap = (size, inner) => `<svg width="${size}" height="${size}" viewBox="0 0 110 110" style="overflow:visible;filter:drop-shadow(0 ${size * 0.045}px ${size * 0.06}px #F0507F45)">${inner}</svg>`;
+  const P1 = '#FFA6C0', P2 = '#F0507F';
+
+  const MARK = {
+    // C1:軟糖 P。一體成形,胖胖的
+    c1: s => wrap(s, `<g transform="translate(4 4)">${jelly(PSHAPE, P1, P2)}${hole(55, 43, 11.5, 11)}${ball(92, 86, 9.5)}</g>`),
+    // C2:彈跳 P。落地被壓扁的瞬間,歪一邊,小球彈起來
+    c2: s => wrap(s, `<ellipse cx="54" cy="104" rx="34" ry="4" fill="#C93467" opacity=".18"/>
+      <g transform="translate(6 6) rotate(-7 50 96)">${jelly(SQUASH, P1, P2, { hx: 40, hy: 37 })}${hole(58, 50, 13, 9.5)}</g>${ball(96, 22, 9)}
+      <path d="M86 44q5-4 4-11M101 40q2-3 1.500-6" fill="none" stroke="#FF9E4F" stroke-width="2.200" stroke-linecap="round" opacity=".7"/>`.replace('1.500', '1.5').replace('2.200', '2.2')),
+    // C3:有表情的 P。圓圈變成一張臉
+    c3: s => wrap(s, `<g transform="translate(4 4)">${jelly(PSHAPE, P1, P2)}
+      <circle cx="46" cy="41" r="3.200" fill="#3B2030"/><circle cx="64" cy="41" r="3.200" fill="#3B2030"/><circle cx="47.200" cy="39.800" r="1" fill="#fff"/><circle cx="65.200" cy="39.800" r="1" fill="#fff"/>
+      <path d="M50 48.500q5 5.500 10 0" fill="none" stroke="#3B2030" stroke-width="2.400" stroke-linecap="round"/>
+      <ellipse cx="39" cy="49" rx="4.500" ry="2.800" fill="#fff" opacity=".45"/><ellipse cx="71" cy="49" rx="4.500" ry="2.800" fill="#fff" opacity=".45"/>${ball(92, 86, 9.5)}</g>`.replace(/(\d)\.(\d)00/g, '$1.$2')),
+    // C4:粉到橘的漸層 P(跟網站主按鈕同一道漸層)
+    c4: s => wrap(s, `<g transform="translate(4 4)">${jelly(PSHAPE, '#FF9DB9', '#F0507F', { mid: '#FF8A3D' })}${hole(55, 43, 11.5, 11)}${ball(92, 86, 9.5)}</g>`),
+  };
+  const INFO = {
+    c1: ['C1 軟糖 P', '把上一版的「一顆球+一根棒」融成一整塊,整個外形沒有直線,像咬下去會彈的軟糖。最穩、最好用在各種地方。'],
+    c2: ['C2 彈跳 P', '落地被壓扁的那一瞬間:身體變寬變矮、歪一邊,小球被彈到空中。最有「彈」的感覺,也最有動作;但歪的圖形放在方形圖示裡比較不正。'],
+    c3: ['C3 有表情的 P', '圓圈換成一張笑臉,變成吉祥物。最可愛、最好記,之後可以做成貼圖和空畫面的插圖;但會偏幼,專業感最低。'],
+    c4: ['C4 漸層 P', '形狀同 C1,顏色從粉紅流到橘,跟網站上主要按鈕是同一道漸層。跟網站最搭;但顏色多一層,縮小之後跟 C1 幾乎看不出差別。'],
+  };
+  document.getElementById('cols').innerHTML = Object.keys(MARK).map(k => `<section class="col">
+    <h2>${INFO[k][0]}</h2><p>${INFO[k][1]}</p>
+    <div class="big">${MARK[k](190)}</div>
+    <div class="lock">${MARK[k](58)}<b>揪學</b><i>Popjio</i></div>
+    <div class="row">
+      <div class="tile"><div class="app w">${MARK[k](48)}</div>白底</div>
+      <div class="tile"><div class="app p">${MARK[k](48)}</div>粉底</div>
+      <div class="tile"><div class="app d">${MARK[k](48)}</div>深色底</div>
+      <div class="tile"><div class="fav">${MARK[k](30)}${MARK[k](16)}</div>小圖示</div>
+    </div></section>`).join('');
+</script>
+</body>
+</html>

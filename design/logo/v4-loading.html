@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio:loading 畫面的 logo 動畫</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang TC", sans-serif; color: #3B2030; background: linear-gradient(165deg, #FFF3EA 0%, #FFE6EC 50%, #FFF6DD 100%); min-height: 100vh; padding: 22px 26px; }
+  h1 { font: 700 20px "Yuanti TC", sans-serif; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; color: #7A5F6B; font-size: 13px; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .col { background: rgba(255,255,255,.75); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 18px rgba(240,80,127,.10); }
+  .col h2 { font: 700 16px "Yuanti TC", sans-serif; margin: 0; }
+  .col p { margin: 0; color: #7A5F6B; font-size: 13px; min-height: 6.4em; }
+  /* 模擬 loading 畫面 */
+  .screen { height: 330px; border-radius: 22px; background: linear-gradient(165deg, #FFF3EA, #FFE6EC 55%, #FFF6DD); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; }
+  .screen span { font: 700 14px "Yuanti TC", sans-serif; color: #7A5F6B; }
+  svg.ld { overflow: visible; filter: drop-shadow(0 6px 8px rgba(240,80,127,.25)); margin-top: 50px; }
+  .ld .pp, .ld .pb, .ld .pk, .ld .tr { transform-box: fill-box; transform-origin: 50% 100%; }
+  .ld .tr, .ld .pk { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .ld * { animation: none !important; } }
+</style>
+<style id="kf"></style>
+</head>
+<body>
+<h1>loading 畫面的 logo 動畫(四選一)</h1>
+<p class="lead">每個都會一直重播。粉色那一塊是模擬等資料時的畫面。</p>
+<div class="cols" id="cols"></div>
+
+<script>
+  let uid = 0;
+  const PSHAPE = 'M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z';
+  const pBody = (fill) => { const id = ++uid; return `<defs>
+      <linearGradient id="g${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FF9DB9"/><stop offset="0.55" stop-color="#F0507F"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+      <radialGradient id="s${id}" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.22"/></radialGradient>
+      <radialGradient id="l${id}" cx="0.35" cy="0.22" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <clipPath id="c${id}"><path d="${PSHAPE}"/></clipPath></defs>
+    ${fill ? `<path d="${PSHAPE}" fill="#FFD3DF"/>` : ''}
+    <g class="fill"><path d="${PSHAPE}" fill="url(#g${id})"/><path d="${PSHAPE}" fill="url(#l${id})"/><path d="${PSHAPE}" fill="url(#s${id})"/>
+    <g clip-path="url(#c${id})"><path d="${PSHAPE}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" transform="translate(2.2 2.6)"/></g></g>
+    <ellipse cx="38" cy="27" rx="9" ry="4.5" fill="#fff" opacity=".75" transform="rotate(-32 38 27)"/><circle cx="28" cy="38" r="2.2" fill="#fff" opacity=".7"/>
+    <ellipse cx="55" cy="43" rx="11.5" ry="11" fill="#fff" opacity=".95"/><ellipse cx="55" cy="44" rx="11.5" ry="11" fill="none" stroke="#C93467" stroke-opacity=".25" stroke-width="1.5"/>`; };
+  const ballEl = cls => { const id = ++uid; return `<g class="${cls}"><defs><radialGradient id="b${id}" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFD9A8"/><stop offset="0.6" stop-color="#FF9E4F"/><stop offset="1" stop-color="#F07A2B"/></radialGradient></defs>
+    <circle cx="92" cy="86.5" r="9.5" fill="url(#b${id})"/><ellipse cx="88.7" cy="82.7" rx="2.85" ry="1.6" fill="#fff" opacity=".8" transform="rotate(-30 88.7 82.7)"/></g>`; };
+  const NT = 6; // 尾巴(流線)由幾顆越來越淡的小球組成
+  const logo = (size, cls, o = {}) => `<svg class="ld ${cls}" width="${size}" height="${size}" viewBox="0 0 110 110" aria-hidden="true"><g transform="translate(4 4)">
+    ${o.back ? ballEl('pk') : ''}<g class="pp">${pBody(o.fill)}</g>
+    ${o.trail ? Array.from({ length: NT }, (_, i) => `<circle class="tr t${i}" cx="92" cy="86.5" r="9.5" fill="#FFB067"/>`).reverse().join('') : ''}${ballEl('pb')}</g></svg>`;
+
+  // ===== 動畫:用算的產生每一格 =====
+  const PI = Math.PI, f = n => +n.toFixed(3);
+  const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  const interp = (tb, t) => { let i = 0; while (i < tb.length - 2 && t > tb[i + 1][0]) i++; const [t0, a] = tb[i], [t1, b] = tb[i + 1]; let k = Math.min(1, Math.max(0, (t - t0) / (t1 - t0))); k = k * k * (3 - 2 * k); return a.map((v, j) => v + (b[j] - v) * k); };
+  // 「頂球」那一段(球:x, y, 寬, 高;P:寬, 高)
+  const HIT = [[0, [0, 0, 1, 1]], [.07, [0, 0, 1.2, .76]], [.24, [-18, -108, .94, 1.06]], [.38, [-37, -72, 1.14, .84]], [.54, [-28, -128, .93, 1.08]], [.72, [0, 0, 1.24, .74]], [.82, [0, -14, .98, 1.02]], [.91, [0, 0, 1.1, .9]], [1, [0, 0, 1, 1]]];
+  const PHIT = [[0, [1, 1]], [.32, [1, 1]], [.38, [1.15, .83]], [.48, [.91, 1.12]], [.58, [1.06, .94]], [.68, [.97, 1.03]], [.78, [1, 1]], [1, [1, 1]]];
+  const css = [];
+  const kf = (name, n, fn) => { let s = `@keyframes ${name} {`; for (let i = 0; i <= n; i++) { const v = fn(i / n); s += `${f(i / n * 100)}%{transform:translate(${f(v.x || 0)}px,${f(v.y || 0)}px) skewX(${f(v.sk || 0)}deg) scale(${f(v.sx ?? 1)},${f(v.sy ?? 1)});${v.o !== undefined ? `opacity:${f(v.o)};` : ''}${v.clip !== undefined ? `clip-path:inset(${f(v.clip)}% 0 0 0);` : ''}}`; } css.push(s + '}'); };
+  const use = (cls, part, name, dur) => css.push(`.${cls} .${part}{animation:${name} ${dur}s linear infinite both}`);
+
+  // ----- 版本一:繞一圈再頂球 -----
+  { const D = 2, T = .38, H0 = .42, H1 = .98, r = 50, th0 = Math.atan2(33.5, 37);
+    const orbit = q => { const th = th0 + 2 * PI * ease(q / T); return { x: 55 + r * Math.cos(th) - 92, y: 53 + r * Math.sin(th) - 86.5, th }; };
+    kf('l1-ball', 100, p => { if (p < T) return orbit(p); if (p >= H0 && p < H1) { const [x, y, sx, sy] = interp(HIT, (p - H0) / (H1 - H0)); return { x, y, sx, sy }; } return {}; });
+    kf('l1-p', 100, p => { if (p < T) { const { th } = orbit(p); return { sk: 5 * Math.cos(th) * Math.sin(PI * p / T), sx: 1 + .02 * Math.sin(PI * p / T), sy: 1 - .02 * Math.sin(PI * p / T) }; } if (p >= H0 && p < H1) { const [sx, sy] = interp(PHIT, (p - H0) / (H1 - H0)); return { sx, sy }; } return {}; });
+    for (let i = 0; i < NT; i++) { kf('l1-t' + i, 100, p => { const q = p - (i + 1) * .012; if (q <= 0 || q >= T) return { o: 0 }; const { x, y } = orbit(q), s = 1 - .12 * (i + 1); return { x, y: y - 9.5 * (1 - s), sx: s, sy: s, o: (.5 - .07 * i) * Math.sin(PI * q / T) ** .7 }; }); use('l1', 't' + i, 'l1-t' + i, D); }
+    use('l1', 'pb', 'l1-ball', D); use('l1', 'pp', 'l1-p', D); }
+
+  // ----- 版本二:一直頂球(像在顛球) -----
+  { const D = .85;
+    kf('l2-ball', 60, p => { const c = Math.max(0, 1 - Math.min(p, 1 - p) / .1); return { x: -37, y: -72 - 58 * 4 * p * (1 - p), sx: 1 + .14 * c, sy: 1 - .16 * c }; });
+    kf('l2-p', 60, p => { const d = Math.exp(-5 * p) * Math.cos(2 * PI * 2.4 * p); return { sx: 1 + .15 * d, sy: 1 - .17 * d }; });
+    use('l2', 'pb', 'l2-ball', D); use('l2', 'pp', 'l2-p', D); }
+
+  // ----- 版本三:小球一直繞著 P 轉(會繞到 P 後面) -----
+  { const D = 1.7, a = -18 * PI / 180;
+    const at = u => { const th = 2 * PI * u, ex = 54 * Math.cos(th), ey = 17 * Math.sin(th); return { x: 55 + ex * Math.cos(a) - ey * Math.sin(a) - 92, y: 56 + ex * Math.sin(a) + ey * Math.cos(a) - 86.5, d: Math.sin(th), th }; };
+    kf('l3-ball', 80, p => { const v = at(p), s = 1 + .16 * v.d; return { x: v.x, y: v.y, sx: s, sy: s, o: v.d >= 0 ? 1 : 0 }; });
+    kf('l3-back', 80, p => { const v = at(p), s = 1 + .16 * v.d; return { x: v.x, y: v.y, sx: s, sy: s, o: v.d < 0 ? 1 : 0 }; });
+    kf('l3-p', 80, p => ({ sk: 3 * Math.cos(2 * PI * p), sx: 1 + .025 * Math.sin(4 * PI * p), sy: 1 - .025 * Math.sin(4 * PI * p) }));
+    for (let i = 0; i < NT; i++) { kf('l3-t' + i, 80, p => { const v = at((p - (i + 1) * .014 + 1) % 1), s = (1 + .16 * v.d) * (1 - .12 * (i + 1)); return { x: v.x, y: v.y - 9.5 * (1 - s), sx: s, sy: s, o: v.d >= .05 ? .5 - .07 * i : 0 }; }); use('l3', 't' + i, 'l3-t' + i, D); }
+    use('l3', 'pb', 'l3-ball', D); use('l3', 'pk', 'l3-back', D); use('l3', 'pp', 'l3-p', D); }
+
+  // ----- 版本四:P 從下往上裝滿顏色,滿了小球頂一下 -----
+  { const D = 3.4, F = .55, H1 = .95;
+    kf('l4-fill', 100, p => ({ clip: p < F ? 100 * (1 - ease(p / F)) : p < H1 + .02 ? 0 : 100 * (p - H1 - .02) / (1 - H1 - .02) }));
+    kf('l4-ball', 100, p => { if (p < F) return { y: -11 * Math.abs(Math.sin(PI * p / F * 4)) }; if (p < H1) { const [x, y, sx, sy] = interp(HIT, (p - F) / (H1 - F)); return { x, y, sx, sy }; } return {}; });
+    kf('l4-p', 100, p => { if (p >= F && p < H1) { const [sx, sy] = interp(PHIT, (p - F) / (H1 - F)); return { sx, sy }; } const w = .015 * Math.sin(2 * PI * p / F * 2); return { sx: 1 + w, sy: 1 - w }; });
+    use('l4', 'fill', 'l4-fill', D); use('l4', 'pb', 'l4-ball', D); use('l4', 'pp', 'l4-p', D); }
+  document.getElementById('kf').textContent = css.join('\n');
+
+  const V = [
+    ['l1', { trail: 1 }, '版本一「繞一圈再頂球」', '你說的版本:小球拖著一條流線尾巴,繞著 P 轉一整圈,P 跟著晃;小球回到原位後,跳上去頂 P 一下。一輪 2 秒(已定案)。', '正在整理這週的貼文…'],
+    ['l2', {}, '版本二「顛球」', '小球一直在 P 的頭上彈,每碰一下 P 就被壓扁、抖幾下。節奏最快最清楚,等很短的時間也看得完一下。', '載入中…'],
+    ['l3', { trail: 1, back: 1 }, '版本三「繞圈圈」', '小球拖著尾巴一直繞著 P 轉,會繞到 P 的後面再轉出來,P 輕輕跟著晃。流線感最強,像一般的轉圈圈,但沒有「敲一下」。', '載入中…'],
+    ['l4', { fill: 1 }, '版本四「裝滿」', '淡粉色的 P 從下往上慢慢裝滿顏色,小球在旁邊小跳;裝滿了小球跳上去頂一下。看得出「快好了」,適合等比較久的時候。', '快好了…'],
+  ];
+  document.getElementById('cols').innerHTML = V.map(([k, o, t, d, cap]) => `<section class="col"><h2>${t}</h2><p>${d}</p><div class="screen">${logo(130, k, o)}<span>${cap}</span></div></section>`).join('');
+</script>
+</body>
+</html>

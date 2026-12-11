@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>風格方向對照 v2</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 24px; background: #dedbd6; font: 13px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 14px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1180px; }
+  .col > h2 { font-size: 15px; margin: 0 0 2px; }
+  .col > p { margin: 0 0 10px; color: #444; font-size: 12px; min-height: 36px; }
+  .phone { border-radius: 26px; border: 2px solid #333; overflow: hidden; background: var(--bg); color: var(--ink); height: 650px; }
+  .bar { display: flex; align-items: center; padding: 14px 16px 6px; }
+  .logo { font-weight: 800; letter-spacing: 1px; font-size: 14px; }
+  .ghost { margin-left: auto; font-size: 12px; color: var(--sub); }
+  .pad { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .hero h3 { margin: 0 0 2px; font-size: 21px; line-height: 1.3; font-weight: 800; letter-spacing: .3px; }
+  .hero p { margin: 0; color: var(--sub); font-size: 12px; }
+  .big { background: var(--bigbg); color: var(--bigink); border: var(--bigline); border-radius: var(--r); padding: 14px; display: flex; align-items: center; gap: 12px; }
+  .big b { font-size: 17px; display: block; } .big span { font-size: 12px; opacity: .85; }
+  .big em { margin-left: auto; font-style: normal; font-size: 18px; }
+  .dot { width: 40px; height: 40px; border-radius: 50%; background: var(--dot); flex: none; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sm { border: var(--smline); border-radius: var(--r); padding: 12px 4px 10px; text-align: center; font-weight: 700; font-size: 12px; color: var(--ink); }
+  .sm svg { display: block; margin: 0 auto 6px; }
+  .sm:nth-child(1) { background: var(--b1); } .sm:nth-child(2) { background: var(--b2); } .sm:nth-child(3) { background: var(--b3); }
+  .chips { display: flex; gap: 6px; overflow: hidden; }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 4px 11px; font-size: 12px; }
+  .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 5px; }
+  .tags { display: flex; gap: 5px; align-items: center; }
+  .tag { background: var(--tag); color: var(--ink); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 600; }
+  .tag.new { background: var(--new); color: var(--newink); font-weight: 800; }
+  .heart { margin-left: auto; color: var(--ink); font-size: 15px; }
+  .card b { font-size: 14px; } .meta { color: var(--sub); font-size: 12px; }
+  .cta { background: var(--ink); color: var(--bg); border-radius: 999px; text-align: center; padding: 10px; font-weight: 700; font-size: 13px; }
+  .sw { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .sw span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #333; background: #fff; border-radius: 14px; padding: 2px 9px 2px 3px; }
+  .sw i { width: 16px; height: 16px; border-radius: 50%; display: block; border: 1px solid #bbb; }
+
+  /* D 燕麥底雜誌風:版型像 01,但底不是白的 */
+  .D { --bg: #EFE8DC; --card: #FBF8F2; --line: #1C1917; --ink: #1C1917; --sub: #5C544C; --r: 6px;
+       --bigbg: #1C1917; --bigink: #EFE8DC; --bigline: 0; --dot: #D9F24F;
+       --smline: 1px solid #1C1917; --b1: #FBF8F2; --b2: #FBF8F2; --b3: #FBF8F2;
+       --chip: transparent; --tag: #E2D9CA; --new: #D9F24F; --newink: #1C1917; }
+  /* E 奶油底+飽和色塊:氣氛像 02,但顏色加深、字用黑 */
+  .E { --bg: #F5EEDF; --card: #FFFDF8; --line: #E0D4BF; --ink: #221C18; --sub: #5E534A; --r: 16px;
+       --bigbg: #221C18; --bigink: #F5EEDF; --bigline: 0; --dot: #E07A52;
+       --smline: 0; --b1: #9CC0AE; --b2: #EE9F97; --b3: #F2C65A;
+       --chip: #FFFDF8; --tag: #EFE4D0; --new: #E07A52; --newink: #fff; }
+  /* F 陶土主色:暖色底、一個深陶土色貫穿 */
+  .F { --bg: #F3EADF; --card: #FFFBF5; --line: #DCCDB9; --ink: #2A1F1A; --sub: #62554B; --r: 12px;
+       --bigbg: #B4492B; --bigink: #FFF6EC; --bigline: 0; --dot: #F2C9A5;
+       --smline: 1px solid #DCCDB9; --b1: #FFFBF5; --b2: #FFFBF5; --b3: #FFFBF5;
+       --chip: #FFFBF5; --tag: #F2DDCB; --new: #B4492B; --newink: #fff; }
+  .F .sm svg { stroke: #B4492B; }
+
+  .domains { margin-top: 22px; max-width: 1180px; }
+  .domains h2 { font-size: 15px; margin: 0 0 8px; }
+  .drow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .d { background: #F5EEDF; border-radius: 16px; padding: 12px; color: #221C18; --bg: #F5EEDF; --card: #FFFDF8; --line: #E0D4BF; --ink: #221C18; --sub: #5E534A; --r: 14px; --tag: #EFE4D0; }
+  .d h4 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .d h4 i { width: 14px; height: 14px; border-radius: 4px; background: var(--dc); display: block; }
+  .d .tag.dom { background: var(--dc); }
+  .d .card { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<h1>風格方向第二輪:把你喜歡的兩種混在一起(底不那麼白、對比拉高)</h1>
+<div class="cols" id="cols"></div>
+
+<div class="domains">
+  <h2>擴展到其他領域(以 E 為例):底、字、按鈕都不變,只換領域色塊</h2>
+  <div class="drow">
+    <div class="d" style="--dc:#EE9F97"><h4><i></i>美業</h4><div class="card"><div class="tags"><span class="tag dom">美睫</span><span class="tag">課程</span><span class="heart">♡</span></div><b>美睫一對一小班,零基礎可</b><div class="meta">台中市西屯區・$18,000～25,000</div></div><div class="cta">到 IG 私訊對方</div></div>
+    <div class="d" style="--dc:#9CC0AE"><h4><i></i>健身</h4><div class="card"><div class="tags"><span class="tag dom">重訓</span><span class="tag">教練找學員</span><span class="heart">♡</span></div><b>女生重訓入門,一對一</b><div class="meta">台北市中山區・$1,500/堂</div></div><div class="cta">到 IG 私訊對方</div></div>
+    <div class="d" style="--dc:#F2C65A"><h4><i></i>皮拉提斯</h4><div class="card"><div class="tags"><span class="tag dom">器械</span><span class="tag">教室分租</span><span class="heart">♡</span></div><b>器械教室時段分租</b><div class="meta">新北市板橋區・$400/時</div></div><div class="cta">到 IG 私訊對方</div></div>
+    <div class="d" style="--dc:#A9B8E0"><h4><i></i>瑜伽身心</h4><div class="card"><div class="tags"><span class="tag dom">瑜伽</span><span class="tag">師資培訓</span><span class="heart">♡</span></div><b>200 小時師資班招生</b><div class="meta">高雄市左營區・費用未提</div></div><div class="cta">到 IG 私訊對方</div></div>
+  </div>
+</div>
+
+<script>
+  const ico = d => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const hand = ico('<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L8 14.5"/>');
+  const ask = ico('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3M12 14.2v.1"/>');
+  const home = ico('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>');
+  const phone = `
+    <div class="phone"><div class="bar"><span class="logo">LOGO</span><span class="ghost">收錄與下架</span></div>
+    <div class="pad">
+      <div class="hero"><h3>找老師、找模特、找空間,一站看完</h3><p>每週整理 Threads 上的公開貼文・本週更新於 12/8</p></div>
+      <div class="big"><span class="dot"></span><div><b>我想學 ↗</b><span>各地的老師和課程,整理好給你比</span></div><em>›</em></div>
+      <div class="three"><div class="sm">${hand}徵模特</div><div class="sm">${ask}有人想學</div><div class="sm">${home}找空間</div></div>
+      <div class="chips"><span class="chip on">全部</span><span class="chip">美甲</span><span class="chip">美睫</span><span class="chip">按摩美體</span><span class="chip">美容護膚</span></div>
+      <div class="card"><div class="tags"><span class="tag">美睫</span><span class="tag">課程</span><span class="tag new">NEW</span><span class="heart">♡</span></div><b>美睫一對一小班,零基礎可</b><div class="meta">台中市西屯區・$18,000～25,000</div><div class="meta">含材料包,結訓可留店實習。</div></div>
+      <div class="card"><div class="tags"><span class="tag">美甲</span><span class="tag">徵模特</span><span class="heart">♥</span></div><b>新手美甲師徵 12 月手模</b><div class="meta">新北市新莊區・$699～999</div></div>
+      <div class="cta">到 IG 私訊對方</div>
+    </div></div>`;
+  const dirs = [
+    ['D', 'D 燕麥底雜誌風', '版型像你的 01:細黑線、黑按鈕、方正。但底換成燕麥色,不再一片白;螢光黃綠只點一兩處。', [['#EFE8DC', '底'], ['#1C1917', '字與線'], ['#FBF8F2', '卡片'], ['#D9F24F', '點綴']]],
+    ['E', 'E 奶油底+飽和色塊', '氣氛像你的 02:奶油底、圓角、三個色塊。但色塊加深、字一律用近黑,主入口用深色壓住。', [['#F5EEDF', '底'], ['#221C18', '字'], ['#9CC0AE', '綠'], ['#EE9F97', '粉'], ['#F2C65A', '黃'], ['#E07A52', '點綴']]],
+    ['F', 'F 奶油底+陶土主色', '介於兩者之間:暖色底、白卡片,只用一個深陶土色當主角,其他都是黑白。最穩。', [['#F3EADF', '底'], ['#2A1F1A', '字'], ['#B4492B', '陶土'], ['#F2DDCB', '淺陶土']]],
+  ];
+  document.getElementById('cols').innerHTML = dirs.map(([k, t, d, sw]) =>
+    `<div class="col ${k}"><h2>${t}</h2><p>${d}</p>${phone}<div class="sw">${sw.map(([c, n]) => `<span><i style="background:${c}"></i>${n} ${c}</span>`).join('')}</div></div>`).join('');
+</script>
+</body>
+</html>

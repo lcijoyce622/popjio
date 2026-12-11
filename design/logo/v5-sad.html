@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio:出錯時的 logo(沒有臉的四個版本)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang TC", sans-serif; color: #3B2030; background: linear-gradient(165deg, #FFF3EA 0%, #FFE6EC 50%, #FFF6DD 100%); min-height: 100vh; padding: 22px 26px; }
+  h1 { font: 700 20px "Yuanti TC", sans-serif; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; color: #7A5F6B; font-size: 13px; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .col { background: rgba(255,255,255,.75); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 18px rgba(240,80,127,.10); }
+  .col h2 { font: 700 16px "Yuanti TC", sans-serif; margin: 0; }
+  .col p { margin: 0; color: #7A5F6B; font-size: 13px; min-height: 6.4em; }
+  .screen { height: 330px; border-radius: 22px; background: linear-gradient(165deg, #FFF3EA, #FFE6EC 55%, #FFF6DD); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; }
+  .screen b { font: 700 16px "Yuanti TC", sans-serif; } .screen span { font-size: 12px; color: #7A5F6B; }
+  .screen button { height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #F0507F, #FF8A3D); color: #fff; font: 700 13px "Yuanti TC", sans-serif; margin-top: 4px; }
+  svg.sad { overflow: visible; filter: drop-shadow(0 5px 7px rgba(240,80,127,.18)); }
+  .sad .pp, .sad .pb, .sad .puddle, .sad .drip, .sad .tear, .sad .ghost { transform-box: fill-box; }
+  .sad .pp, .sad .pb { transform-origin: 50% 100%; }
+
+  /* ① 洩氣:整個軟掉往旁邊垂,撐一下又垂回去 */
+  .s1 .pp { animation: s1-p 3.6s ease-in-out infinite; }
+  .s1 .pb { animation: s1-b 3.6s ease-in-out infinite; }
+  @keyframes s1-p { 0%, 100% { transform: rotate(9deg) skewX(-6deg) scale(1.05, .88); } 40%, 58% { transform: rotate(17deg) skewX(-12deg) scale(1.14, .72); } 76% { transform: rotate(5deg) skewX(-3deg) scale(1.01, .95); } 88% { transform: rotate(11deg) skewX(-7deg) scale(1.07, .85); } }
+  @keyframes s1-b { 0%, 100% { transform: scale(1.12, .78); } 40%, 58% { transform: scale(1.22, .62); } 76% { transform: scale(1.04, .9); } }
+
+  /* ② 融化:底下一灘,果凍一滴一滴往下掉 */
+  .s2 .pp { animation: s2-p 3s ease-in-out infinite; }
+  .s2 .puddle { transform-origin: 50% 50%; animation: s2-puddle 3s ease-in-out infinite; }
+  .s2 .drip { transform-origin: 50% 0; animation: s2-drip 1.9s ease-in infinite; } .s2 .drip2 { animation-delay: -1s; }
+  .s2 .pb { animation: s2-b 3s ease-in-out infinite; }
+  @keyframes s2-p { 0%, 100% { transform: translateY(1px) scale(1.03, .95); } 50% { transform: translateY(4px) scale(1.07, .9); } }
+  @keyframes s2-puddle { 0%, 100% { transform: scale(.92, 1); } 50% { transform: scale(1.08, 1); } }
+  @keyframes s2-drip { 0% { transform: translateY(0) scale(1, .3); opacity: 0; } 20% { transform: translateY(0) scale(1, 1); opacity: 1; } 45% { transform: translateY(3px) scale(.8, 1.5); opacity: 1; } 100% { transform: translateY(var(--fall, 22px)) scale(.9, 1); opacity: 0; } }
+  @keyframes s2-b { 0%, 100% { transform: translateY(4px) rotate(0deg); } 50% { transform: translateY(6px) rotate(-6deg); } }
+
+  /* ③ 掉眼淚:P 中間的洞流出一滴藍色眼淚,小球滾過來碰碰它 */
+  .s3 .pp { animation: s3-p 3.2s ease-in-out infinite; }
+  .s3 .tear { transform-origin: 50% 0; animation: s3-tear 1.6s ease-in infinite; }
+  .s3 .pb { animation: s3-b 3.2s ease-in-out infinite; }
+  @keyframes s3-p { 0%, 100% { transform: rotate(6deg) scale(1.02, .95); } 50% { transform: rotate(9deg) scale(1.05, .91); } 62% { transform: rotate(5deg) scale(1, .98); } 74% { transform: rotate(8deg) scale(1.04, .93); } }
+  @keyframes s3-tear { 0% { transform: translateY(0) scale(.2); opacity: 0; } 22% { transform: translateY(0) scale(1); opacity: 1; } 40% { transform: translateY(2px) scale(1); opacity: 1; } 100% { transform: translateY(40px) scale(.85); opacity: 0; } }
+  @keyframes s3-b { 0%, 44%, 100% { transform: translateX(0) scale(1, 1); } 56% { transform: translateX(-26px) scale(.9, 1.08); } 62% { transform: translateX(-30px) scale(.84, 1.1); } 74% { transform: translateX(-12px) scale(1, 1); } 84% { transform: translateX(0) scale(1.06, .94); } }
+
+  /* ④ 球不見了:小球滾走,P 朝它的方向垂下去,原地只剩一個虛線圈 */
+  .s4 .pp { animation: s4-p 3.8s ease-in-out infinite; }
+  .s4 .pb { transform-origin: 50% 50%; animation: s4-b 3.8s ease-in infinite; }
+  .s4 .ghost { animation: s4-g 3.8s ease-in-out infinite; }
+  @keyframes s4-p { 0%, 8%, 100% { transform: rotate(0) scale(1, 1); } 30% { transform: rotate(5deg) scale(1.02, .97); } 48%, 86% { transform: rotate(11deg) skewX(-6deg) scale(1.06, .88); } 66% { transform: rotate(13deg) skewX(-8deg) scale(1.08, .85); } }
+  @keyframes s4-b { 0%, 8% { transform: translateX(0) rotate(0); opacity: 1; } 40% { transform: translateX(58px) rotate(320deg); opacity: 0; } 90% { transform: translateX(58px); opacity: 0; } 91% { transform: translateX(0) scale(.2); opacity: 0; } 100% { transform: translateX(0) scale(1); opacity: 1; } }
+  @keyframes s4-g { 0%, 34% { opacity: 0; } 46%, 84% { opacity: 1; } 65% { opacity: .45; } 92%, 100% { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) { .sad * { animation: none !important; } }
+</style>
+</head>
+<body>
+<h1>出錯時的 logo:沒有臉的四個版本</h1>
+<p class="lead">都只靠姿勢和動作表現,不畫五官。粉色那一塊是模擬「資料讀不到」的畫面。</p>
+<div class="cols" id="cols"></div>
+
+<script>
+  let uid = 0;
+  const PSHAPE = 'M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z';
+  const TEAR = 'c2.8 3.8 3.6 5.4 3.6 6.9a3.6 3.6 0 0 1-7.2 0c0-1.5.8-3.1 3.6-6.900z'.replace('6.900z', '6.9z');
+  // 顏色比平常淡一點,表示「現在不太對」
+  const body = (extra = '') => { const id = ++uid; return `<defs>
+      <linearGradient id="g${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FFC4D3"/><stop offset="0.58" stop-color="#F47FA0"/><stop offset="1" stop-color="#F9A27C"/></linearGradient>
+      <radialGradient id="s${id}" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.2"/></radialGradient></defs>
+    <path d="${PSHAPE}" fill="url(#g${id})"/><path d="${PSHAPE}" fill="url(#s${id})"/>
+    <ellipse cx="38" cy="27" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-32 38 27)"/>
+    <ellipse cx="55" cy="43" rx="11.5" ry="11" fill="#fff" opacity=".95"/><ellipse cx="55" cy="44" rx="11.5" ry="11" fill="none" stroke="#C93467" stroke-opacity=".22" stroke-width="1.5"/>${extra}`; };
+  const ball = (cls = 'pb') => { const id = ++uid; return `<g class="${cls}"><defs><radialGradient id="b${id}" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFE0BA"/><stop offset="0.6" stop-color="#FBAE6E"/><stop offset="1" stop-color="#EF8F4C"/></radialGradient></defs>
+    <circle cx="92" cy="86.5" r="9.5" fill="url(#b${id})"/><ellipse cx="88.7" cy="82.7" rx="2.85" ry="1.6" fill="#fff" opacity=".75" transform="rotate(-30 88.7 82.7)"/></g>`; };
+  const tearGrad = id => `<defs><linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDE9FF"/><stop offset="1" stop-color="#4FA3F2"/></linearGradient></defs>`;
+  const wrap = (cls, inner, size = 130) => `<svg class="sad ${cls}" width="${size}" height="${size}" viewBox="0 0 110 110" aria-hidden="true"><ellipse cx="60" cy="103" rx="38" ry="3" fill="#C93467" opacity=".12"/><g transform="translate(4 4)">${inner}</g></svg>`;
+
+  const MARK = {
+    s1: () => wrap('s1', `<g class="pp">${body()}</g>${ball()}`),
+    s2: () => wrap('s2', `<ellipse class="puddle" cx="46" cy="96" rx="36" ry="5.5" fill="#F7A6BC"/><ellipse cx="34" cy="95" rx="9" ry="1.6" fill="#fff" opacity=".45"/>
+      <g class="pp">${body()}
+        <path class="drip" style="--fall:17px" d="M62 75c2.200 3 2.800 4.300 2.800 5.500a2.800 2.800 0 0 1-5.600 0c0-1.200.600-2.500 2.800-5.500z" fill="#F47FA0"/>
+        <path class="drip drip2" style="--fall:24px" d="M77 67c2.200 3 2.800 4.300 2.800 5.500a2.800 2.800 0 0 1-5.600 0c0-1.200.600-2.500 2.800-5.500z" fill="#F58C9C"/></g>
+      ${ball()}<ellipse cx="90" cy="97" rx="15" ry="3.200" fill="#F7A6BC"/>`.replace(/(\d)\.(\d)00/g, '$1.$2').replace(/\.(\d)00/g, '.$1')),
+    s3: () => { const id = ++uid; return wrap('s3', `<g class="pp">${body(`${tearGrad(id)}<path class="tear" d="M55 52${TEAR}" fill="url(#t${id})"/>`)}</g>${ball()}`); },
+    s4: () => wrap('s4', `<g class="pp">${body()}</g><circle class="ghost" cx="92" cy="86.5" r="9" fill="none" stroke="#F0A069" stroke-width="2" stroke-dasharray="3.5 4" stroke-linecap="round" opacity="0"/>${ball()}`),
+  };
+  const V = [
+    ['s1', '① 洩氣', 'P 整個軟掉、往旁邊垂下去,努力撐起來一下,又垂回去。小球也跟著扁掉。最直接,一看就是「沒力了」。'],
+    ['s2', '② 融化', 'P 往下塌一點,底下化成一灘,果凍一滴一滴往下掉;小球半泡在那一灘裡。最有果凍的特色。'],
+    ['s3', '③ 掉眼淚', 'P 微微低頭,中間那個洞流出藍色的眼淚往下掉;小球滾過來輕輕碰它一下,像在安慰。沒有畫臉,但看得出在哭。'],
+    ['s4', '④ 球不見了', '小球滾走消失,P 朝它離開的方向垂下去,原地只剩一個虛線圈。很適合「這則已經下架、找不到了」。'],
+  ];
+  document.getElementById('cols').innerHTML = V.map(([k, t, d]) => `<section class="col"><h2>${t}</h2><p>${d}</p><div class="screen">${MARK[k]()}<b>資料暫時讀不到</b><span>可能是網路不穩,或我們這邊出了狀況。</span><button>再試一次</button></div></section>`).join('');
+</script>
+</body>
+</html>

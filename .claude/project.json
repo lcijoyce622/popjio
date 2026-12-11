@@ -1,0 +1,54 @@
+{
+  "name": "popjio",
+  "tracker": {
+    "type": "",
+    "url": "",
+    "project": "",
+    "tokenEnv": "",
+    "states": {}
+  },
+  "git": {
+    "host": "github",
+    "url": "https://github.com",
+    "projectId": "",
+    "branchFrom": "main",
+    "branchPattern": "feat/<ticket>-<name>",
+    "mrTarget": "main",
+    "mrTitle": "<ticket> <summary>",
+    "commitFormat": "<ticket> <描述>",
+    "reviewer": ""
+  },
+  "commands": {
+    "install": "",
+    "dev": "",
+    "check": [],
+    "test": "",
+    "build": ""
+  },
+  "devServer": {
+    "port": null,
+    "url": ""
+  },
+  "variants": [],
+  "ticketDir": "tickets/",
+  "ticketPrefix": "T",
+  "taskDir": "plan/",
+  "productDoc": "docs/product.md",
+  "wishDir": "wishes/",
+  "wishPrefix": "W",
+  "designDoc": "design/design-system.html",
+  "designPage": "",
+  "techDoc": "docs/tech-v1.md",
+  "localOnly": [
+    "sandbox/",
+    ".env*",
+    ".claude/settings.local.json"
+  ],
+  "impact": {
+    "tool": "none"
+  },
+  "knowledge": {
+    "checkedAt": "2026-12-11",
+    "architecture": "docs/architecture.md"
+  }
+}

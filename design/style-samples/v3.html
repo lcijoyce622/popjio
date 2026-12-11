@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>風格方向對照 v3</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 24px 28px; background: #2a2830; font: 13px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #eee; }
+  h1 { font-size: 18px; margin: 0 0 14px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 372px); gap: 26px; }
+  .col > h2 { font-size: 15px; margin: 0 0 2px; }
+  .col > p { margin: 0 0 10px; color: #c9c6d2; font-size: 12px; min-height: 54px; }
+  .phone { width: 372px; height: 700px; border-radius: 30px; overflow: hidden; position: relative; }
+  .ext { margin-top: 10px; font-size: 12px; color: #c9c6d2; }
+  .ext .row { display: flex; gap: 8px; margin-top: 6px; }
+  svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* ───────── G 貼紙手帳 ───────── */
+  .g { background: #E7E2FF; color: #221E3A; font-family: "Yuanti TC", "PingFang TC", sans-serif; padding: 16px 16px 0;
+       background-image: radial-gradient(#cfc7fb 1.2px, transparent 1.3px); background-size: 16px 16px; }
+  .g .top { display: flex; align-items: center; font-weight: 700; }
+  .g .top span:last-child { margin-left: auto; font-size: 12px; border-bottom: 2px dotted #221E3A; }
+  .g h3 { font-size: 25px; line-height: 1.25; margin: 12px 0 0; font-weight: 700; position: relative; display: inline-block; }
+  .g h3 svg { position: absolute; left: 0; bottom: -9px; width: 100%; height: 10px; }
+  .g .sub { margin: 12px 0 0; font-size: 12px; }
+  .g .stickers { position: relative; height: 196px; margin-top: 10px; }
+  .g .st { position: absolute; border: 4px solid #fff; border-radius: 18px; padding: 10px 12px; font-weight: 700; box-shadow: 3px 4px 0 #221E3A; display: flex; flex-direction: column; gap: 2px; }
+  .g .st small { font-weight: 400; font-size: 11px; }
+  .g .s1 { left: 0; top: 6px; width: 196px; height: 112px; background: #FF5FA2; color: #fff; transform: rotate(-3deg); font-size: 26px; justify-content: flex-end; }
+  .g .s1 small { font-size: 12px; }
+  .g .s2 { right: 2px; top: 0; width: 128px; background: #FFE04A; transform: rotate(4deg); font-size: 16px; }
+  .g .s3 { right: 14px; top: 88px; width: 134px; background: #5FE0B7; transform: rotate(-2deg); font-size: 16px; }
+  .g .s4 { left: 22px; top: 132px; width: 150px; background: #fff; transform: rotate(2.5deg); font-size: 16px; flex-direction: row; align-items: center; gap: 8px; border-color: #221E3A; border-width: 2px; }
+  .g .star { position: absolute; left: 176px; top: -6px; width: 44px; height: 44px; background: #221E3A; color: #FFE04A; border-radius: 50%; font-size: 11px; display: flex; align-items: center; justify-content: center; transform: rotate(12deg); font-weight: 700; line-height: 1.1; text-align: center; z-index: 2; }
+  .g .chips { display: flex; gap: 6px; margin-top: 8px; overflow: hidden; }
+  .g .chip { flex: none; background: #fff; border: 2px solid #221E3A; border-radius: 999px; padding: 2px 11px; font-size: 12px; font-weight: 700; }
+  .g .chip.on { background: #221E3A; color: #fff; }
+  .g .note { background: #fff; border: 2px solid #221E3A; border-radius: 6px 18px 6px 18px; padding: 16px 12px 10px; margin-top: 16px; position: relative; }
+  .g .note:nth-of-type(odd) { transform: rotate(-.8deg); } .g .note:nth-of-type(even) { transform: rotate(.9deg); }
+  .g .tape { position: absolute; top: -9px; left: 50%; width: 74px; height: 18px; margin-left: -37px; background: rgba(255,224,74,.85); transform: rotate(-3deg); border-left: 2px dashed rgba(34,30,58,.25); border-right: 2px dashed rgba(34,30,58,.25); }
+  .g .note .tape.p { background: rgba(255,95,162,.55); transform: rotate(2deg); }
+  .g .tg { display: inline-block; background: #FF5FA2; color: #fff; border-radius: 4px; padding: 0 7px; font-size: 11px; font-weight: 700; transform: rotate(-2deg); margin-right: 4px; }
+  .g .tg.y { background: #FFE04A; color: #221E3A; transform: rotate(1.5deg); } .g .tg.m { background: #5FE0B7; color: #221E3A; }
+  .g .note b { display: block; font-size: 15px; margin-top: 5px; } .g .note .m { font-size: 12px; font-family: "PingFang TC", sans-serif; }
+  .g .hrt { position: absolute; right: 10px; top: 12px; font-size: 18px; }
+  .g .cta { position: absolute; left: 16px; right: 16px; bottom: 16px; background: #221E3A; color: #fff; border-radius: 999px; padding: 12px; text-align: center; font-weight: 700; font-size: 14px; box-shadow: 0 4px 0 #FF5FA2; }
+  .gx { border: 3px solid #fff; border-radius: 12px; padding: 4px 12px; font-weight: 700; color: #221E3A; box-shadow: 2px 3px 0 #111; font-family: "Yuanti TC", sans-serif; }
+
+  /* ───────── H 價目表大字報 ───────── */
+  .h { background: #FFD62E; color: #14110C; padding: 16px 18px 0; }
+  .h .top { display: flex; font-size: 12px; font-weight: 600; border-bottom: 3px solid #14110C; padding-bottom: 8px; }
+  .h .top span:last-child { margin-left: auto; }
+  .h h3 { font-family: "Songti TC", "Noto Serif TC", serif; font-weight: 900; font-size: 50px; line-height: 1.02; letter-spacing: -1px; margin: 12px 0 0; }
+  .h .side { position: absolute; right: 18px; top: 60px; writing-mode: vertical-rl; font-size: 12px; font-weight: 600; letter-spacing: 3px; background: #2440F0; color: #fff; padding: 10px 5px; border-radius: 2px; }
+  .h .tick { margin: 14px -18px 0; background: #14110C; color: #FFD62E; white-space: nowrap; overflow: hidden; padding: 6px 0 6px 18px; font-weight: 600; font-size: 13px; letter-spacing: 1px; }
+  .h .tick i { font-style: normal; color: #fff; margin: 0 9px; }
+  .h .menu { margin-top: 8px; }
+  .h .mi { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-bottom: 1.5px solid #14110C; }
+  .h .mi b { font-family: "Songti TC", serif; font-weight: 900; font-size: 22px; }
+  .h .mi.big b { font-size: 34px; line-height: 1; }
+  .h .mi span { font-size: 12px; }
+  .h .mi em { flex: 1; border-bottom: 2px dotted #14110C; transform: translateY(-4px); }
+  .h .mi u { text-decoration: none; font-weight: 700; font-size: 14px; background: #14110C; color: #FFD62E; border-radius: 999px; padding: 0 9px; }
+  .h .mi.big u { background: #2440F0; color: #fff; font-size: 16px; padding: 1px 11px; }
+  .h .sec { margin: 10px 0 0; font-size: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+  .h .sec::after { content: ""; flex: 1; height: 3px; background: #14110C; }
+  .h .li { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; padding: 7px 0; border-bottom: 1.5px solid #14110C; }
+  .h .li b { font-size: 15px; } .h .li .p { font-family: "Songti TC", serif; font-weight: 900; font-size: 17px; text-align: right; }
+  .h .li .m { font-size: 12px; } .h .li .k { font-size: 12px; text-align: right; }
+  .h .sq { display: inline-block; width: 9px; height: 9px; background: #2440F0; margin-right: 5px; }
+  .h .cta { position: absolute; left: 0; right: 0; bottom: 0; background: #2440F0; color: #fff; padding: 15px; text-align: center; font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+  .hx { padding: 4px 12px; font-family: "Songti TC", serif; font-weight: 900; color: #14110C; font-size: 15px; }
+
+  /* ───────── I 果凍泡泡 ───────── */
+  .i { background: linear-gradient(165deg, #F3E9FF 0%, #FFE9F1 45%, #FFF1DC 100%); color: #2B1B4D; font-family: "Yuanti TC", "PingFang TC", sans-serif; padding: 16px 16px 0; }
+  .i::before { content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%; right: -90px; top: -70px; background: radial-gradient(circle at 30% 30%, #B79BFF, #8A5BFF 70%); opacity: .35; filter: blur(8px); }
+  .i::after { content: ""; position: absolute; width: 200px; height: 200px; border-radius: 50%; left: -80px; top: 330px; background: radial-gradient(circle at 30% 30%, #FFC9A8, #FF8FB8 70%); opacity: .4; filter: blur(10px); }
+  .i > * { position: relative; z-index: 1; }
+  .i .top { display: flex; font-weight: 700; align-items: center; }
+  .i .top span:last-child { margin-left: auto; font-size: 12px; background: rgba(255,255,255,.7); border-radius: 999px; padding: 3px 11px; }
+  .i h3 { font-size: 23px; line-height: 1.3; margin: 10px 0 2px; font-weight: 700; }
+  .i .sub { font-size: 12px; margin: 0; color: #5A4A7A; font-family: "PingFang TC", sans-serif; }
+  .i .bubbles { position: relative; height: 214px; margin-top: 6px; }
+  .i .bb { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; text-align: center; color: #fff; box-shadow: inset -8px -10px 18px rgba(0,0,0,.12), inset 8px 8px 16px rgba(255,255,255,.35), 0 10px 20px rgba(108,63,224,.22); }
+  .i .bb::before { content: ""; position: absolute; top: 12%; left: 18%; width: 26%; height: 16%; border-radius: 50%; background: rgba(255,255,255,.55); transform: rotate(-28deg); }
+  .i .b1 { width: 164px; height: 164px; left: 6px; top: 18px; background: linear-gradient(145deg, #9B6BFF, #6C3FE0); font-size: 25px; }
+  .i .b1 small { font-size: 11px; font-weight: 400; font-family: "PingFang TC", sans-serif; max-width: 110px; opacity: .92; }
+  .i .b2 { width: 104px; height: 104px; left: 168px; top: 0; background: linear-gradient(145deg, #FFA3C4, #FF5E9C); font-size: 15px; }
+  .i .b3 { width: 112px; height: 112px; right: 0; top: 84px; background: linear-gradient(145deg, #FFC58A, #FF8A4C); font-size: 15px; }
+  .i .b4 { width: 86px; height: 86px; left: 152px; top: 122px; background: linear-gradient(145deg, #86DCFF, #3FA9F5); font-size: 14px; }
+  .i .chips { display: flex; gap: 6px; overflow: hidden; }
+  .i .chip { flex: none; background: rgba(255,255,255,.75); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; }
+  .i .chip.on { background: #2B1B4D; color: #fff; }
+  .i .card { background: rgba(255,255,255,.88); border-radius: 24px; padding: 11px 12px; margin-top: 10px; display: flex; gap: 11px; align-items: center; box-shadow: 0 8px 18px rgba(108,63,224,.10); }
+  .i .av { width: 50px; height: 50px; flex: none; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .i .av.a { background: linear-gradient(145deg, #FFA3C4, #FF5E9C); } .i .av.b { background: linear-gradient(145deg, #86DCFF, #3FA9F5); border-radius: 58% 42% 44% 56% / 46% 56% 44% 54%; }
+  .i .card b { display: block; font-size: 15px; } .i .card .m { font-size: 12px; color: #5A4A7A; font-family: "PingFang TC", sans-serif; }
+  .i .pill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 8px; background: #EFE6FF; color: #6C3FE0; margin-right: 3px; }
+  .i .pill.n { background: #FF5E9C; color: #fff; }
+  .i .hrt { margin-left: auto; align-self: flex-start; font-size: 17px; color: #FF5E9C; }
+  .i .cta { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 16px; background: linear-gradient(90deg, #6C3FE0, #FF5E9C); color: #fff; border-radius: 999px; padding: 13px; text-align: center; font-weight: 700; font-size: 14px; box-shadow: 0 8px 18px rgba(108,63,224,.35); }
+  .ix { width: 46px; height: 46px; border-radius: 50%; box-shadow: inset -4px -5px 9px rgba(0,0,0,.12), inset 4px 4px 8px rgba(255,255,255,.35); }
+  .ext .lab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>風格方向第三輪:版型、字、形狀都不同的三種個性</h1>
+<div class="cols">
+
+  <!-- G -->
+  <div class="col">
+    <h2>G 貼紙手帳風</h2>
+    <p>像 IG 限動貼紙和手帳。入口是歪歪貼上去的貼紙,卡片是用紙膠帶黏的便條,圓體字、粗黑邊、硬陰影。最俏皮。</p>
+    <div class="phone g">
+      <div class="top"><span>LOGO</span><span>收錄與下架</span></div>
+      <h3>找老師、找模特、<br>找空間,一站看完<svg viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M2 6 Q 14 1 26 6 T 50 6 T 74 6 T 98 6 T 122 6 T 146 6 T 170 6 T 198 6" fill="none" stroke="#FF5FA2" stroke-width="3" stroke-linecap="round"/></svg></h3>
+      <p class="sub">每週整理 Threads 公開貼文,12/8 更新</p>
+      <div class="stickers">
+        <div class="st s1">我想學<small>老師和課程,整理好給你比</small></div>
+        <div class="star">本週<br>更新</div>
+        <div class="st s2">徵模特<small>只收材料費</small></div>
+        <div class="st s3">有人想學<small>老師看這裡</small></div>
+        <div class="st s4"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>找空間</div>
+      </div>
+      <div class="chips"><span class="chip on">全部</span><span class="chip">美甲</span><span class="chip">美睫</span><span class="chip">按摩美體</span><span class="chip">美容護膚</span></div>
+      <div class="note"><i class="tape"></i><span class="hrt">♡</span><span class="tg">美睫</span><span class="tg y">課程</span><span class="tg m">新</span><b>美睫一對一小班,零基礎可</b><div class="m">台中市西屯區|$18,000～25,000</div></div>
+      <div class="note"><i class="tape p"></i><span class="hrt">♥</span><span class="tg">美甲</span><span class="tg y">徵模特</span><b>新手美甲師徵 12 月手模</b><div class="m">新北市新莊區|$699～999</div></div>
+      <div class="cta">到 IG 私訊對方</div>
+    </div>
+    <div class="ext">換領域時:換貼紙的顏色和圖案
+      <div class="row"><span class="gx" style="background:#FF5FA2;color:#fff">美業</span><span class="gx" style="background:#5FE0B7">健身</span><span class="gx" style="background:#FFE04A">皮拉提斯</span><span class="gx" style="background:#8FB8FF">瑜伽</span></div>
+    </div>
+  </div>
+
+  <!-- H -->
+  <div class="col">
+    <h2>H 價目表大字報風</h2>
+    <p>像店門口的價目表和街頭傳單。沒有卡片,靠超大的明體字、粗黑線、點點連到數字來排。入口就是一張菜單。最有記憶點、最不分男女。</p>
+    <div class="phone h">
+      <div class="top"><span>LOGO</span><span>收錄與下架</span></div>
+      <h3>找老師<br>找模特<br>找空間</h3>
+      <div class="side">每週一更新</div>
+      <div class="tick">美甲<i>✦</i>美睫<i>✦</i>按摩美體<i>✦</i>美容護膚<i>✦</i>霧眉紋繡<i>✦</i>熱蠟</div>
+      <div class="menu">
+        <div class="mi big"><b>我想學</b><span>老師和課程</span><em></em><u>5 則</u></div>
+        <div class="mi"><b>徵模特</b><span>只收材料費</span><em></em><u>3 則</u></div>
+        <div class="mi"><b>有人想學</b><span>老師看這裡</span><em></em><u>3 則</u></div>
+        <div class="mi"><b>找空間</b><span>分租與出租</span><em></em><u>3 則</u></div>
+      </div>
+      <div class="sec">本週新收錄</div>
+      <div class="li"><b>美睫一對一小班,零基礎可</b><span class="p">$18,000 起</span><span class="m"><i class="sq"></i>美睫課程|台中市西屯區</span><span class="k">♡ 收藏</span></div>
+      <div class="li"><b>新手美甲師徵 12 月手模</b><span class="p">$699 起</span><span class="m"><i class="sq"></i>美甲徵模特|新北市新莊區</span><span class="k">♥ 已收藏</span></div>
+      <div class="cta">到 IG 私訊對方</div>
+    </div>
+    <div class="ext">換領域時:整張海報換底色
+      <div class="row"><span class="hx" style="background:#FFD62E">首頁</span><span class="hx" style="background:#FF9EBB">美業</span><span class="hx" style="background:#7BE08F">健身</span><span class="hx" style="background:#9CC3FF">皮拉提斯</span></div>
+    </div>
+  </div>
+
+  <!-- I -->
+  <div class="col">
+    <h2>I 果凍泡泡風</h2>
+    <p>像指甲油和果凍的光澤。入口是大小不一的立體泡泡,背景有柔柔的漸層光暈,卡片很圓、頭像是不規則的水滴。最甜、最柔。</p>
+    <div class="phone i">
+      <div class="top"><span>LOGO</span><span>收錄與下架</span></div>
+      <h3>找老師、找模特、找空間,<br>一站看完</h3>
+      <p class="sub">每週整理 Threads 公開貼文,12/8 更新</p>
+      <div class="bubbles">
+        <div class="bb b1">我想學<small>老師和課程<br>整理好給你比</small></div>
+        <div class="bb b2">徵模特</div>
+        <div class="bb b3">有人<br>想學</div>
+        <div class="bb b4">找空間</div>
+      </div>
+      <div class="chips"><span class="chip on">全部</span><span class="chip">美甲</span><span class="chip">美睫</span><span class="chip">按摩美體</span><span class="chip">美容護膚</span></div>
+      <div class="card"><span class="av a"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12c3-5 15-5 18 0M5 9l-1.5-2M9 7.5 8.5 5M15 7.5l.5-2.5M19 9l1.5-2"/></svg></span><div><span class="pill">美睫</span><span class="pill">課程</span><span class="pill n">新</span><b>美睫一對一小班,零基礎可</b><div class="m">台中市西屯區|$18,000～25,000</div></div><span class="hrt">♡</span></div>
+      <div class="card"><span class="av b"><svg class="ic" viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L8 14.5"/></svg></span><div><span class="pill">美甲</span><span class="pill">徵模特</span><b>新手美甲師徵 12 月手模</b><div class="m">新北市新莊區|$699～999</div></div><span class="hrt">♥</span></div>
+      <div class="cta">到 IG 私訊對方</div>
+    </div>
+    <div class="ext">換領域時:換泡泡和光暈的漸層色
+      <div class="row"><span class="lab"><i class="ix" style="background:linear-gradient(145deg,#FFA3C4,#FF5E9C)"></i>美業</span><span class="lab"><i class="ix" style="background:linear-gradient(145deg,#8FEBC0,#1FB98A)"></i>健身</span><span class="lab"><i class="ix" style="background:linear-gradient(145deg,#FFC58A,#FF8A4C)"></i>皮拉提斯</span><span class="lab"><i class="ix" style="background:linear-gradient(145deg,#86DCFF,#3FA9F5)"></i>瑜伽</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

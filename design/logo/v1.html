@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio logo 方向 v1</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang TC", sans-serif; color: #3B2030; background: linear-gradient(165deg, #FFF3EA 0%, #FFE6EC 50%, #FFF6DD 100%); min-height: 100vh; padding: 28px 36px; }
+  h1 { font: 700 20px "Yuanti TC", sans-serif; margin: 0 0 18px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .col { background: rgba(255,255,255,.75); border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 8px 18px rgba(240,80,127,.10); }
+  .col h2 { font: 700 18px "Yuanti TC", sans-serif; margin: 0; }
+  .col p { margin: 0; color: #7A5F6B; font-size: 13px; }
+  .big { display: flex; justify-content: center; padding: 8px 0; }
+  .lock { display: flex; align-items: center; gap: 12px; justify-content: center; background: linear-gradient(165deg, #FFF3EA, #FFE6EC); border-radius: 20px; padding: 16px; }
+  .lock b { font: 700 34px "Yuanti TC", sans-serif; letter-spacing: 2px; line-height: 1; }
+  .lock i { font: 700 16px "Yuanti TC", sans-serif; font-style: normal; color: #F0507F; }
+  .row { display: flex; align-items: flex-end; justify-content: center; gap: 18px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #7A5F6B; }
+  .app { width: 84px; height: 84px; border-radius: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(59,32,48,.15); }
+  .app.w { background: #fff; } .app.p { background: linear-gradient(145deg, #FFD3DF, #FFB9A0); } .app.d { background: #3B2030; }
+  .fav { width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; border-radius: 12px; border: 1px solid #f0dfe4; }
+</style>
+</head>
+<body>
+<h1>揪學 Popjio logo 方向(三選一,或混搭)</h1>
+<div class="cols" id="cols"></div>
+
+<script>
+  let uid = 0;
+  // 果凍球:漸層底色+右下暗部+左上亮點
+  const defs = (id, c1, c2) => `
+    <linearGradient id="g${id}" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+    <radialGradient id="s${id}" cx="0.32" cy="0.28" r="0.85"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></radialGradient>
+    <radialGradient id="l${id}" cx="0.3" cy="0.25" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+  const ball = (cx, cy, r, c1, c2) => { const id = ++uid; return `<defs>${defs(id, c1, c2)}</defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#g${id})"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#l${id})"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#s${id})"/>
+    <ellipse cx="${cx - r * 0.42}" cy="${cy - r * 0.52}" rx="${r * 0.24}" ry="${r * 0.13}" fill="#fff" opacity=".7" transform="rotate(-30 ${cx - r * 0.42} ${cy - r * 0.52})"/>`; };
+  const wrap = (size, inner, shadow = '#F0507F') => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="overflow:visible;filter:drop-shadow(0 ${size * 0.05}px ${size * 0.07}px ${shadow}40)">${inner}</svg>`;
+  const P = ['#FF9DB9', '#F0507F'], O = ['#FFC98A', '#FF8A3D'], M = ['#7EDCC4', '#22B594'], B = ['#8CCBFF', '#3E97F0'];
+
+  const MARK = {
+    // A:一顆大泡泡裡寫「揪」,旁邊冒出一顆小泡泡(像在喊人)
+    a: s => wrap(s, ball(46, 52, 42, ...P) + ball(84, 18, 13, ...O) +
+      `<text x="46" y="69" text-anchor="middle" font-family="Yuanti TC, PingFang TC, sans-serif" font-weight="700" font-size="48" fill="#fff">揪</text>`),
+    // B:四顆泡泡聚在一起(跟首頁的四個入口同一組顏色)
+    b: s => wrap(s, ball(74, 30, 21, ...O) + ball(76, 72, 19, ...M) + ball(38, 84, 13, ...B) + ball(40, 42, 34, ...P)),
+    // C:果凍做的 P(Popjio),圓圈的部分是一顆泡泡
+    c: s => { const id = ++uid; return wrap(s, `<defs>${defs(id, ...P)}<linearGradient id="o${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P[1]}"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
+      <rect x="23" y="26" width="22" height="70" rx="11" fill="url(#o${id})"/>
+      <rect x="27" y="62" width="5" height="26" rx="2.5" fill="#fff" opacity=".4"/>` + ball(54, 40, 32, ...P) +
+      `<circle cx="54" cy="40" r="11" fill="#fff" opacity=".92"/>` + ball(88, 78, 9, ...O)); },
+  };
+  const INFO = {
+    a: ['A「揪」字泡泡', '一顆大泡泡裡寫「揪」,右上冒出一顆小泡泡,像在喊人過來。最好認、一看就知道站名;縮到很小時「揪」字筆畫多,會糊。'],
+    b: ['B 泡泡聚在一起', '四顆泡泡靠在一起,就是首頁那四個入口的顏色。跟網站最像、縮小也清楚;但沒有字,單看圖不知道叫什麼。'],
+    c: ['C 果凍 P', '用果凍做的英文字母 P(Popjio),圓圈是一顆泡泡,旁邊跳出一顆小的。縮到很小也認得出來,之後擴到健身、皮拉提斯也不違和;但中文名不在圖上。'],
+  };
+  document.getElementById('cols').innerHTML = Object.keys(MARK).map(k => `<section class="col">
+    <h2>${INFO[k][0]}</h2><p>${INFO[k][1]}</p>
+    <div class="big">${MARK[k](200)}</div>
+    <div class="lock">${MARK[k](64)}<b>揪學</b><i>Popjio</i></div>
+    <div class="row">
+      <div class="tile"><div class="app w">${MARK[k](60)}</div>白底</div>
+      <div class="tile"><div class="app p">${MARK[k](60)}</div>粉底</div>
+      <div class="tile"><div class="app d">${MARK[k](60)}</div>深色底</div>
+      <div class="tile"><div class="fav">${MARK[k](32)}${MARK[k](16)}</div>分頁小圖示</div>
+    </div></section>`).join('');
+</script>
+</body>
+</html>

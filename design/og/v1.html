@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio:分享預覽圖</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang TC", sans-serif; color: #3B2030; background: #F4ECEF; padding: 22px 26px; }
+  h1 { font: 700 20px "Yuanti TC", sans-serif; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; color: #7A5F6B; font-size: 13px; }
+  .opt { background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 14px; display: grid; grid-template-columns: 720px 1fr; gap: 20px; align-items: start; }
+  .opt h2 { font: 700 16px "Yuanti TC", sans-serif; margin: 0 0 4px; } .opt p { margin: 0 0 12px; color: #7A5F6B; font-size: 13px; }
+  .big { width: 720px; height: 378px; overflow: hidden; border-radius: 12px; } .big .og { transform: scale(.6); transform-origin: 0 0; }
+  /* 模擬貼在 Threads 上的連結卡片(手機上實際看到的大小) */
+  .card { width: 330px; border: 1px solid #e3dade; border-radius: 14px; overflow: hidden; background: #fafafa; }
+  .card .th { width: 330px; height: 173px; overflow: hidden; } .card .th .og { transform: scale(.275); transform-origin: 0 0; }
+  .card .meta { padding: 8px 12px 10px; font-size: 12px; color: #777; line-height: 1.4; } .card .meta b { display: block; font-size: 14px; color: #111; font-weight: 600; }
+
+  /* ===== 預覽圖本體:1200 × 630 ===== */
+  .og { width: 1200px; height: 630px; position: relative; overflow: hidden; color: #3B2030; font-family: "Yuanti TC", "PingFang TC", sans-serif; background: linear-gradient(155deg, #FFF3EA 0%, #FFE1E9 52%, #FFF2D4 100%); }
+  .og::before { content: ""; position: absolute; width: 620px; height: 620px; border-radius: 50%; right: -170px; top: -230px; background: radial-gradient(circle at 30% 30%, #FFC2D4, #FF8FB0 70%); opacity: .42; filter: blur(22px); }
+  .og::after { content: ""; position: absolute; width: 480px; height: 480px; border-radius: 50%; left: -190px; bottom: -230px; background: radial-gradient(circle at 30% 30%, #FFE0A8, #FFB36B 70%); opacity: .42; filter: blur(22px); }
+  .og > * { position: relative; z-index: 1; }
+  svg.plogo { overflow: visible; filter: drop-shadow(0 6px 8px rgba(240,80,127,.28)); flex: none; }
+  .brand { display: flex; align-items: center; gap: 14px; } .brand b { font-size: 54px; letter-spacing: 4px; line-height: 1; } .brand i { font-style: normal; font-size: 28px; font-weight: 700; color: #BD2859; align-self: flex-end; padding-bottom: 4px; }
+  .e { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; color: #fff;
+    background: linear-gradient(145deg, var(--c1), var(--c2)); box-shadow: inset -12px -16px 28px rgb(var(--d) / .22), inset 12px 12px 22px rgba(255,255,255,.28), 0 18px 32px rgba(240,80,127,.2); }
+  .e > * { position: relative; } .e b { line-height: 1.2; } .e svg { width: 1.5em; height: 1.5em; }
+  .e::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,.5) 0%, rgba(255,255,255,.2) 20%, rgba(255,255,255,0) 44%), radial-gradient(circle at 74% 86%, rgba(255,255,255,.24) 0%, rgba(255,255,255,0) 30%); }
+  .e::after { content: ""; position: absolute; top: 16%; left: 25%; width: 8.5%; height: 6%; border-radius: 50%; transform: rotate(-28deg); background: rgba(255,255,255,.78); filter: blur(1.8px); box-shadow: 0 0 14px 8px rgba(255,255,255,.34); }
+  .learn { --c1: #FF9DB9; --c2: #F0507F; --d: 163 33 79; } .model { --c1: #FFC98A; --c2: #FF8A3D; --d: 170 78 10; } .ask { --c1: #7EDCC4; --c2: #22B594; --d: 12 110 88; } .space { --c1: #8CCBFF; --c2: #3E97F0; --d: 26 92 170; }
+
+  /* A:左邊站名和標語,右邊四顆泡泡(跟首頁同一個畫面) */
+  .a .txt { position: absolute; left: 76px; top: 92px; width: 600px; }
+  .a h3 { font-size: 66px; line-height: 1.28; margin: 44px 0 20px; letter-spacing: 2px; }
+  .a .sub { font: 500 28px/1.5 "PingFang TC", sans-serif; color: #7A5F6B; }
+  .a .bubs { position: absolute; left: 640px; top: 66px; width: 540px; height: 500px; }
+  .a .learn { width: 290px; height: 290px; left: 10px; top: 96px; font-size: 44px; } .a .model { width: 178px; height: 178px; left: 290px; top: 14px; font-size: 26px; }
+  .a .ask { width: 190px; height: 190px; left: 344px; top: 200px; font-size: 26px; } .a .space { width: 150px; height: 150px; left: 236px; top: 346px; font-size: 24px; z-index: 2; }
+
+  /* D:A 的畫面(左字右泡泡)+ C 的文案(直接講這個站在做什麼) */
+  .d .txt { position: absolute; left: 72px; top: 104px; width: 610px; }
+  .d h3 { font-size: 52px; line-height: 1.3; margin: 52px 0 18px; letter-spacing: 1px; white-space: nowrap; }
+  .d .sub { font: 700 36px/1.4 "Yuanti TC", "PingFang TC", sans-serif; color: #7A5F6B; white-space: nowrap; }
+  .d .bubs { position: absolute; left: 676px; top: 74px; width: 540px; height: 500px; transform: scale(.94); transform-origin: 0 50%; }
+  .d .learn { width: 290px; height: 290px; left: 10px; top: 96px; font-size: 44px; } .d .model { width: 178px; height: 178px; left: 290px; top: 14px; font-size: 26px; }
+  .d .ask { width: 190px; height: 190px; left: 344px; top: 200px; font-size: 26px; } .d .space { width: 150px; height: 150px; left: 236px; top: 346px; font-size: 24px; z-index: 2; }
+
+  /* D 的三種「也可以刊登」寫法 */
+  .d .third { font: 500 26px/1.4 "PingFang TC", sans-serif; color: #7A5F6B; margin-top: 22px; white-space: nowrap; }
+  .d .pill { display: inline-flex; align-items: center; height: 54px; padding: 0 26px; margin-top: 26px; border-radius: 999px; background: #fff; color: #BD2859; font: 700 26px "Yuanti TC", sans-serif; box-shadow: inset 0 -3px 0 rgba(240,80,127,.16), 0 6px 14px rgba(240,80,127,.16); white-space: nowrap; }
+  .d.up .txt { top: 84px; } .d.up h3 { margin-top: 44px; }
+
+  /* B:大 logo 置中,下面站名和一句話。最簡單 */
+  .b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+  .b .brand { flex-direction: column; gap: 10px; } .b .brand b { font-size: 96px; letter-spacing: 10px; padding-left: 10px; } .b .brand i { align-self: center; font-size: 36px; padding: 0; }
+  .b .sub { font: 500 30px/1.5 "PingFang TC", sans-serif; color: #7A5F6B; margin-top: 6px; }
+
+  /* C:一句話講清楚是什麼,下面一排四個入口的小泡泡 */
+  .c { padding: 56px 76px 52px; display: flex; flex-direction: column; height: 630px; }
+  .c h3 { font-size: 68px; line-height: 1.25; margin: 30px 0 0; letter-spacing: 2px; }
+  .c .rowb { margin-top: auto; display: flex; gap: 22px; align-items: center; }
+  .c .e { position: relative; width: 128px; height: 128px; font-size: 21px; flex: none; } .c .e.learn { width: 152px; height: 152px; font-size: 26px; }
+  .c .note { font: 500 26px/1.5 "PingFang TC", sans-serif; color: #7A5F6B; margin-left: 18px; }
+
+  /* 只輸出單一張:網址後面加 #a、#b、#c */
+  body.single { padding: 0; background: none; } body.single > :not(#solo) { display: none; }
+</style>
+</head>
+<body>
+<h1>分享預覽圖(定案)</h1>
+<p class="lead">左邊是預覽圖本身(實際大小 1200×630,這裡縮小顯示),右邊模擬貼在 Threads 上、手機看到的大小。</p>
+<div id="list"></div>
+<div id="solo"></div>
+<script>
+  const PSHAPE = 'M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z';
+  let n = 0;
+  const LOGO = size => { const i = 'og' + (++n); return `<svg class="plogo" width="${size}" height="${size}" viewBox="0 0 110 110"><defs>
+    <linearGradient id="${i}g" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FF9DB9"/><stop offset="0.55" stop-color="#F0507F"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+    <radialGradient id="${i}s" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.22"/></radialGradient>
+    <radialGradient id="${i}l" cx="0.35" cy="0.22" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${i}b" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFD9A8"/><stop offset="0.6" stop-color="#FF9E4F"/><stop offset="1" stop-color="#F07A2B"/></radialGradient>
+    <clipPath id="${i}c"><path d="${PSHAPE}"/></clipPath></defs><g transform="translate(4 4)">
+    <path d="${PSHAPE}" fill="url(#${i}g)"/><path d="${PSHAPE}" fill="url(#${i}l)"/><path d="${PSHAPE}" fill="url(#${i}s)"/>
+    <g clip-path="url(#${i}c)"><path d="${PSHAPE}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" transform="translate(2.2 2.6)"/></g>
+    <ellipse cx="38" cy="27" rx="9" ry="4.5" fill="#fff" opacity=".75" transform="rotate(-32 38 27)"/><circle cx="28" cy="38" r="2.2" fill="#fff" opacity=".7"/>
+    <ellipse cx="55" cy="43" rx="11.5" ry="11" fill="#fff" opacity=".95"/><ellipse cx="55" cy="44" rx="11.5" ry="11" fill="none" stroke="#C93467" stroke-opacity=".25" stroke-width="1.5"/>
+    <circle cx="92" cy="86.5" r="9.5" fill="url(#${i}b)"/><ellipse cx="88.7" cy="82.7" rx="2.85" ry="1.6" fill="#fff" opacity=".8" transform="rotate(-30 88.7 82.7)"/></g></svg>`; };
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = { learn: svg('<path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v12c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 7v12"/>'), model: svg('<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L8 14.5"/>'),
+    ask: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3M12 14.3v.1"/>'), space: svg('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>') };
+  const NAME = { learn: '我想學', model: '徵模特', ask: '有人想學', space: '找空間' };
+  const bub = k => `<div class="e ${k}">${IC[k]}<b>${NAME[k]}</b></div>`;
+  const brand = s => `<div class="brand">${LOGO(s)}<b>揪學</b><i>Popjio</i></div>`;
+  const OG = {
+    a: () => `<div class="og a"><div class="txt">${brand(84)}<h3>想學一門手藝,<br>先來揪學逛一圈</h3><div class="sub">老師、練習模特、合租空間,每週整理</div></div><div class="bubs">${['learn', 'model', 'ask', 'space'].map(bub).join('')}</div></div>`,
+    d: () => `<div class="og d"><div class="txt">${brand(84)}<h3>找老師、徵模特、找空間</h3><div class="sub">每週幫你從 Threads 整理好</div></div><div class="bubs">${['learn', 'model', 'ask', 'space'].map(bub).join('')}</div></div>`,
+    d1: () => `<div class="og d up"><div class="txt">${brand(84)}<h3>找老師、徵模特、找空間</h3><div class="sub">每週幫你從 Threads 整理好</div><div class="third">想刊登也可以,免費、審核後上架</div></div><div class="bubs">${['learn', 'model', 'ask', 'space'].map(bub).join('')}</div></div>`,
+    d2: () => `<div class="og d up"><div class="txt">${brand(84)}<h3>找老師、徵模特、找空間</h3><div class="sub">每週幫你從 Threads 整理好</div><div class="pill">也可以自己來刊登・免費</div></div><div class="bubs">${['learn', 'model', 'ask', 'space'].map(bub).join('')}</div></div>`,
+    d3: () => `<div class="og d"><div class="txt">${brand(84)}<h3>找老師、徵模特、找空間</h3><div class="sub" style="font-size:32px">每週從 Threads 整理,也能免費刊登</div></div><div class="bubs">${['learn', 'model', 'ask', 'space'].map(bub).join('')}</div></div>`,
+    b: () => `<div class="og b"><div class="brand">${LOGO(230)}<b>揪學</b><i>Popjio</i></div><div class="sub">想學一門手藝,先來這裡逛一圈</div></div>`,
+    c: () => `<div class="og c">${brand(84)}<h3>找老師、徵模特、找空間,<br>每週幫你從 Threads 整理好</h3><div class="rowb">${['learn', 'model', 'ask', 'space'].map(bub).join('')}</div></div>`,
+  };
+  const INFO = {
+    a: ['A 跟首頁同一個畫面', '左邊站名和標語,右邊四顆泡泡。點進來看到的首頁就是這個樣子,前後一致;四個入口的名字也看得到。資訊最完整,但縮小後標語下面那行小字看不清楚。'],
+    d: ['D A 的畫面+C 的文案', '左邊站名加上 C 的那句話(拆成一大一小兩行),右邊四顆泡泡。一眼知道這個站在做什麼,畫面也跟首頁一致。'],
+    d1: ['① 第三行小字', '多一行小字:「想刊登也可以,免費、審核後上架」。講得最完整,連「要審核」都交代了;但這行在手機上幾乎讀不到。'],
+    d2: ['② 做成一顆白色膠囊', '「也可以自己來刊登・免費」放在一顆像按鈕的白色膠囊裡。不用讀字也看得出「這裡可以做一件事」,縮小後還認得出來。'],
+    d3: ['定案:左字右泡泡', '大字「找老師、徵模特、找空間」,小字「每週從 Threads 整理,也能免費刊登」。正式圖檔是同資料夾的 popjio-og.png(1200×630)。其他比較過的版本,在網址後面加 #a、#b、#c、#d、#d1、#d2 可以單獨看。'],
+    b: ['B 大 logo', '只有 logo、站名和一句話。最乾淨、縮到很小也認得出來;但看不出這個站是做什麼的,要靠貼文的人自己說明。'],
+    c: ['C 一句話講清楚', '最大的字直接講這個站在做什麼,下面一排四個入口。不認識揪學的人一眼就懂;但字多,logo 相對小。'],
+  };
+  const k = location.hash.slice(1);
+  if (OG[k]) { document.body.classList.add('single'); document.getElementById('solo').innerHTML = OG[k](); }
+  else document.getElementById('list').innerHTML = ['d3'].map(k => `<section class="opt"><div class="big">${OG[k]()}</div><div><h2>${INFO[k][0]}</h2><p>${INFO[k][1]}</p>
+    <div class="card"><div class="th">${OG[k]()}</div><div class="meta">popjio.tw<b>揪學 Popjio|想學一門手藝,先來逛一圈</b></div></div></div></section>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio v1 電腦版與平板設計圖</title>
+<meta name="mockup-label" content="v1 電腦版設計圖">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 14px/1.6 "PingFang TC", -apple-system, sans-serif; color: #3B2030; background: #FFF3EA; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #3B2030; outline-offset: 2px; }
+
+  /* 設計圖工具列(不是網站的一部分) */
+  .tool { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 16px; background: #2b2b2b; color: #ddd; font-size: 12px; position: sticky; top: 0; z-index: 20; }
+  .tool b { margin-right: 8px; color: #fff; }
+  .tool button { height: 26px; padding: 0 10px; border: 1px solid #666; border-radius: 6px; background: none; color: #ddd; }
+  .tool button[aria-pressed="true"] { background: #fff; color: #222; border-color: #fff; }
+  .tool span { margin-left: auto; color: #aaa; }
+
+  /* ===== 網站本體:I 果凍泡泡 ===== */
+  .site { --ink: #3B2030; --sub: #7A5F6B; --pri: #F0507F; --card: rgba(255,255,255,.92); --soft: 0 8px 18px rgba(240,80,127,.10);
+    position: relative; overflow: clip; min-height: calc(100vh - 40px); background: linear-gradient(165deg, #FFF3EA 0%, #FFE6EC 50%, #FFF6DD 100%); }
+  .site::before { content: ""; position: absolute; width: 560px; height: 560px; border-radius: 50%; right: -160px; top: -200px; background: radial-gradient(circle at 30% 30%, #FFC2D4, #FF8FB0 70%); opacity: .34; filter: blur(18px); pointer-events: none; }
+  .site::after { content: ""; position: absolute; width: 460px; height: 460px; border-radius: 50%; left: -200px; top: 520px; background: radial-gradient(circle at 30% 30%, #FFE0A8, #FFB36B 70%); opacity: .30; filter: blur(20px); pointer-events: none; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+  .site b, .site h1, .site h2, .site h3, .btn, .chip, .badge, .hd nav button { font-family: "Yuanti TC", "PingFang TC", sans-serif; }
+  svg { width: 20px; height: 20px; flex: none; }
+
+  /* 頁首 */
+  .hd { height: 76px; display: flex; align-items: center; gap: 10px; }
+  .logo { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; padding: 0; margin-right: 22px; }
+  .logo b { font-size: 26px; letter-spacing: 1px; }
+  .logo i { font-style: normal; font-size: 14px; font-weight: 700; color: #BD2859; font-family: "Yuanti TC", sans-serif; }
+  .hd nav { display: flex; gap: 4px; }
+  .hd nav button { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 15px; font-weight: 700; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+  .hd nav button:hover { background: rgba(255,255,255,.6); color: var(--ink); }
+  .hd nav button[aria-current="page"] { background: #fff; color: #BD2859; box-shadow: 0 4px 10px rgba(240,80,127,.15); }
+  .hd nav svg { width: 18px; height: 18px; }
+  .push { margin-left: auto; }
+  .btn { height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { background: #fff; }
+  .btn.primary { background: linear-gradient(90deg, #F0507F, #FF8A3D); color: #fff; box-shadow: 0 8px 18px rgba(240,80,127,.30); }
+  .btn.primary:hover { filter: brightness(1.05); }
+  .linkbtn { border: 0; background: none; padding: 0; color: #BD2859; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .tiny { font-size: 12px; color: var(--sub); }
+
+  /* 首頁 */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 540px; gap: 40px; align-items: center; padding: 28px 0 24px; }
+  .hero h1 { font-size: 46px; line-height: 1.3; margin: 0 0 14px; letter-spacing: 1px; }
+  .hero p { font-size: 17px; color: var(--sub); margin: 0 0 20px; max-width: 30em; text-wrap: balance; }
+  .updated { display: inline-block; background: rgba(255,255,255,.7); border-radius: 999px; padding: 4px 14px; color: var(--sub); font-size: 13px; margin-bottom: 28px; }
+  .hero h2 { font-size: 15px; margin: 0 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,.85); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .chip:hover { background: #fff; }
+  .chip svg { width: 16px; height: 16px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .bubbles { position: relative; height: 440px; }
+  .entry { position: absolute; border: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; padding: 16px; color: #fff; background: linear-gradient(145deg, var(--c1), var(--c2));
+    box-shadow: inset -12px -14px 26px rgba(0,0,0,.10), inset 12px 12px 22px rgba(255,255,255,.35), 0 16px 30px rgba(240,80,127,.18);
+    animation: bob var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite; }
+  .entry::before { content: ""; position: absolute; top: 12%; left: 18%; width: 26%; height: 15%; border-radius: 50%; background: rgba(255,255,255,.55); transform: rotate(-28deg); }
+  .entry:hover { filter: brightness(1.06); }
+  .entry:active { animation-play-state: paused; }
+  .entry b { font-size: 20px; line-height: 1.2; }
+  .entry { padding: 10px; } .entry span { font-size: 12px; line-height: 1.4; text-wrap: balance; }
+  .entry svg { width: 30px; height: 30px; }
+  .entry[data-tab="learn"] { --c1: #FF9DB9; --c2: #F0507F; width: 260px; height: 260px; left: 20px; top: 70px; --dur: 5.5s; --bob: -8px; }
+  .entry[data-tab="learn"] b { font-size: 38px; } .entry[data-tab="learn"] span { font-size: 14px; } .entry[data-tab="learn"] svg { width: 44px; height: 44px; }
+  .entry[data-tab="model"] { --c1: #FFC98A; --c2: #FF8A3D; width: 160px; height: 160px; left: 270px; top: 10px; --dur: 4.2s; --delay: -1.3s; --bob: -12px; }
+  .entry[data-tab="ask"] { --c1: #7EDCC4; --c2: #22B594; width: 170px; height: 170px; left: 340px; top: 170px; --dur: 4.8s; --delay: -2.6s; --bob: -10px; }
+  .entry[data-tab="space"] { --c1: #8CCBFF; --c2: #3E97F0; width: 130px; height: 130px; left: 230px; top: 290px; --dur: 3.8s; --delay: -.7s; --bob: -13px; }
+  .entry[data-tab="space"] span { display: none; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--bob, -8px)); } }
+  @media (prefers-reduced-motion: reduce) { .entry { animation: none; } }
+
+  .sec { display: flex; align-items: center; margin: 12px 0 14px; }
+  .sec h2 { font-size: 20px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; align-content: start; }
+  .home .grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* 卡片 */
+  .post { background: var(--card); border-radius: 24px; box-shadow: var(--soft); padding: 16px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; border: 2px solid transparent; transition: transform .15s; }
+  .post:hover { transform: translateY(-2px); background: #fff; }
+  .post.sel { border-color: var(--pri); background: #fff; }
+  .post.old { opacity: .55; }
+  .post .top { display: flex; gap: 10px; align-items: flex-start; }
+  .blob { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; background: linear-gradient(145deg, var(--c1), var(--c2)); box-shadow: inset -4px -5px 9px rgba(0,0,0,.10), inset 4px 4px 8px rgba(255,255,255,.35); }
+  .post:nth-child(even) .blob { border-radius: 58% 42% 44% 56% / 46% 56% 44% 54%; }
+  .blob svg { width: 24px; height: 24px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; padding-top: 2px; }
+  .badge { font-size: 12px; line-height: 22px; padding: 0 9px; border-radius: 999px; background: #FFE3EC; color: #BD2859; font-weight: 700; white-space: nowrap; }
+  .badge.new { background: var(--pri); color: #fff; }
+  .badge.org { background: transparent; border: 1px solid currentColor; color: var(--ink); line-height: 20px; }
+  .heart { border: 0; background: none; font-size: 19px; line-height: 1; padding: 4px; color: var(--pri); border-radius: 50%; }
+  .heart:hover { background: #FFE3EC; }
+  .snip { margin: 0; font-size: 14px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .snip .more { font-weight: 700; }
+  .post .tiny { margin-top: auto; }
+
+  .notice { background: rgba(255,255,255,.65); border-radius: 18px; color: var(--sub); padding: 12px 16px; font-size: 13px; }
+  .ft { display: flex; gap: 20px; align-items: center; padding: 28px 0 36px; color: var(--sub); font-size: 13px; }
+
+  /* 列表:左篩選｜中卡片｜右詳情 */
+  .lay { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; padding: 8px 0 40px; align-items: start; }
+  .lay.open { grid-template-columns: 240px minmax(0, 1fr) 440px; gap: 24px; }
+  .side { position: sticky; top: 56px; display: flex; flex-direction: column; gap: 18px; }
+  .side h3 { font-size: 14px; margin: 0 0 8px; }
+  .input { width: 100%; height: 42px; border: 0; border-radius: 999px; background: rgba(255,255,255,.9); padding: 0 16px; }
+  textarea.input { height: 76px; border-radius: 16px; padding: 8px 14px; resize: none; }
+  .catlist { display: flex; flex-direction: column; gap: 4px; }
+  .catlist button { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px 0 6px; border: 0; border-radius: 999px; background: none; font-weight: 600; text-align: left; }
+  .catlist button:hover { background: rgba(255,255,255,.6); }
+  .catlist .blob { width: 30px; height: 30px; } .catlist .blob svg { width: 17px; height: 17px; }
+  .catlist button::after { content: ""; margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #E2C6CF; }
+  .catlist button[aria-pressed="true"] { background: #fff; box-shadow: 0 4px 10px rgba(240,80,127,.12); }
+  .catlist button[aria-pressed="true"]::after { border-color: var(--pri); background: var(--pri); box-shadow: inset 0 0 0 3px #fff; }
+  .side .chip { height: 32px; padding: 0 12px; font-size: 13px; }
+  .listhead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; min-height: 42px; }
+  .listhead h2 { margin: 0; font-size: 22px; }
+  .url { font-family: ui-monospace, monospace; font-size: 11px; color: var(--sub); background: rgba(255,255,255,.55); border-radius: 999px; padding: 4px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: inline-block; }
+  .emptybox { text-align: center; color: var(--sub); padding: 80px 16px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .emptybox b { color: var(--ink); font-size: 20px; }
+
+  /* 右側滑出的詳情 */
+  .drawer { position: sticky; top: 56px; max-height: calc(100vh - 72px); overflow-y: auto; background: rgba(255,255,255,.72); backdrop-filter: blur(8px); border-radius: 28px; box-shadow: 0 16px 40px rgba(240,80,127,.18); padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 14px; animation: slide .22s ease-out; }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } .post { transition: none; } }
+  .drawer > * { flex: none; }
+  .dbar { display: flex; align-items: center; gap: 4px; }
+  .dbar b { font-size: 16px; }
+  .iconbtn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: none; font-size: 19px; line-height: 1; }
+  .iconbtn:hover { background: #fff; }
+  .embed { background: #fff; border: 1px solid rgba(0,0,0,.15); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; color: #111; }
+  .embed .eh { display: flex; align-items: center; gap: 8px; }
+  .embed .av { width: 34px; height: 34px; border-radius: 50%; background: #eee; color: #888; display: flex; align-items: center; justify-content: center; } .embed .av svg { width: 18px; height: 18px; }
+  .site .embed b, .embed p { font-family: -apple-system, "PingFang TC", sans-serif; font-size: 14px; }
+  .embed p { margin: 0; line-height: 1.7; }
+  .fields { display: grid; grid-template-columns: 76px 1fr; background: rgba(255,255,255,.9); border-radius: 18px; overflow: hidden; font-size: 13px; }
+  .fields div { padding: 7px 14px; border-bottom: 1px solid #FBE3EA; } .fields div:nth-child(odd) { color: var(--sub); }
+  .fields div:nth-last-child(-n+2) { border-bottom: 0; }
+  .cta { display: flex; flex-direction: column; gap: 8px; }
+  .cta .btn { height: 48px; font-size: 15px; } .cta .two { display: flex; gap: 8px; } .cta .two .btn { flex: 1; background: #fff; }
+  .warn { background: #FFF1CC; border: 2px solid #E09A00; border-radius: 16px; color: #4A3300; font-size: 13px; line-height: 1.7; padding: 12px 14px; }
+  .warn .tiny { color: #6B5200; display: block; margin-top: 4px; }
+  .wt { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #8A5A00; margin: 0 0 2px; }
+  .wt svg { color: #D48800; }
+  .warn ul, .warnlist { margin: 0; padding-left: 18px; }
+  .warnlist { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+  .row { display: flex; align-items: center; gap: 8px; }
+
+  .gone { display: flex; align-items: center; margin-top: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(59,32,48,.06); color: var(--sub); font-size: 13px; max-width: 560px; }
+  .heart, .iconbtn { display: inline-flex; align-items: center; justify-content: center; } .heart svg { width: 23px; height: 23px; } .iconbtn svg { width: 22px; height: 22px; } #favBtn svg { color: var(--pri); }
+  /* 文字頁 */
+  .doc { max-width: 720px; padding: 16px 0 40px; display: flex; flex-direction: column; gap: 14px; }
+  .doc h1 { font-size: 30px; margin: 0 0 4px; }
+  .doc section { background: var(--card); border-radius: 22px; padding: 16px 20px; box-shadow: var(--soft); }
+  .doc h3 { margin: 0 0 4px; font-size: 16px; } .doc p { margin: 0; color: var(--sub); }
+
+  /* 對話框(電腦版在畫面中央) */
+  .scrim { position: fixed; inset: 0; background: rgba(59,32,48,.45); display: flex; align-items: center; justify-content: center; z-index: 30; }
+  .dialog { width: 460px; max-width: calc(100vw - 32px); background: #fff; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(59,32,48,.3); }
+  .dialog h3 { margin: 0; font-size: 18px; }
+  .dialog label { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+  .dialog .input { background: #FFF3F6; }
+  .dialog .btn { background: #FFF0F4; } .dialog .btn.primary { background: linear-gradient(90deg, #F0507F, #FF8A3D); }
+
+  /* ===== logo:漸層果凍 P+小球;動畫「頂球」 ===== */
+  svg.plogo { width: var(--plogo, 36px); height: var(--plogo, 36px); overflow: visible; flex: none; filter: drop-shadow(0 2px 3px rgba(240,80,127,.25)); }
+  .plogo .pp, .plogo .pb { transform-box: fill-box; transform-origin: 50% 100%; }
+  .plogo.play .pp { animation: plogo-p 1.5s cubic-bezier(.35, .1, .35, 1) both; }
+  .plogo.play .pb { animation: plogo-ball 1.5s cubic-bezier(.35, .1, .35, 1) both; }
+  @keyframes plogo-ball { 0% { transform: translate(0, 0) scale(1, 1); } 7% { transform: translate(0, 0) scale(1.2, .76); } 24% { transform: translate(-18px, -108px) scale(.94, 1.06); } 38% { transform: translate(-37px, -72px) scale(1.14, .84); } 54% { transform: translate(-28px, -128px) scale(.93, 1.08); } 72% { transform: translate(0, 0) scale(1.24, .74); } 82% { transform: translate(0, -14px) scale(.98, 1.02); } 91% { transform: translate(0, 0) scale(1.1, .9); } 100% { transform: translate(0, 0) scale(1, 1); } }
+  @keyframes plogo-p { 0%, 32% { transform: scale(1, 1); } 38% { transform: scale(1.15, .83); } 48% { transform: scale(.91, 1.12); } 58% { transform: scale(1.06, .94); } 68% { transform: scale(.97, 1.03); } 78%, 100% { transform: scale(1, 1); } }
+  @media (prefers-reduced-motion: reduce) { .plogo .pp, .plogo .pb { animation: none !important; } }
+  .logo svg.plogo { --plogo: 44px; align-self: center; margin-right: -2px; }
+  .plogo .pt { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .plogo .pt { animation: none !important; } }
+  .loadingbox { --plogo: 130px; padding-top: 150px; gap: 8px; } .loadingbox b { font-size: 15px !important; color: var(--sub) !important; }
+
+  /* ===== 出錯時的 logo「掉眼淚」:低頭、洞裡流出眼淚,小球過來碰碰它 ===== */
+  svg.psad { width: var(--psad, 120px); height: var(--psad, 120px); overflow: visible; flex: none; filter: drop-shadow(0 4px 6px rgba(240,80,127,.16)); }
+  .psad .sp, .psad .sb, .psad .st { transform-box: fill-box; }
+  .psad .sp { transform-origin: 50% 100%; transform: rotate(6deg) scale(1.02, .95); animation: psad-p 3.2s ease-in-out infinite; }
+  .psad .sb { transform-origin: 50% 100%; animation: psad-ball 3.2s ease-in-out infinite; }
+  .psad .st { transform-origin: 50% 0; opacity: 0; animation: psad-tear 1.6s ease-in infinite; }
+  @keyframes psad-p { 0%, 100% { transform: rotate(6deg) scale(1.02, .95); } 50% { transform: rotate(9deg) scale(1.05, .91); } 62% { transform: rotate(5deg) scale(1, .98); } 74% { transform: rotate(8deg) scale(1.04, .93); } }
+  @keyframes psad-tear { 0% { transform: translateY(0) scale(.2); opacity: 0; } 22% { transform: translateY(0) scale(1); opacity: 1; } 40% { transform: translateY(2px) scale(1); opacity: 1; } 100% { transform: translateY(40px) scale(.85); opacity: 0; } }
+  @keyframes psad-ball { 0%, 44%, 100% { transform: translateX(0) scale(1, 1); } 56% { transform: translateX(-26px) scale(.9, 1.08); } 62% { transform: translateX(-30px) scale(.84, 1.1); } 74% { transform: translateX(-12px) scale(1, 1); } 84% { transform: translateX(0) scale(1.06, .94); } }
+  @media (prefers-reduced-motion: reduce) { .psad .sp, .psad .sb { animation: none; } .psad .st { animation: none; opacity: 1; } }
+  .sadbox { --psad: 140px; padding-top: 60px; } .drawer .sadbox { padding: 40px 12px; } .drawer.isgone > *:not(.dbar):not(#dGone), .drawer.isgone #dShare, .drawer.isgone #dFav { display: none; }
+  select.input { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233B2030' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 18px; cursor: pointer; font-weight: 600; }
+
+  /* ===== RWD:平板(768～1099)。用容器寬度判斷,所以上方工具列可以直接切換來看 ===== */
+  .wrap { container-type: inline-size; container-name: site; }
+  .site.tablet { max-width: 820px; margin: 0 auto; box-shadow: 0 0 0 1px rgba(59,32,48,.18), 0 0 50px rgba(59,32,48,.18); }
+  body:has(.site.tablet) { background: #E6DFE2; }
+  .tool { overflow-x: auto; white-space: nowrap; } .tool button { flex: none; } .tool i { flex: none; width: 1px; height: 18px; background: #666; margin: 0 6px; }
+  @container site (max-width: 1019px) {
+    .hd { gap: 6px; } .logo { margin-right: 8px; }
+    .hd nav button { padding: 0 12px; font-size: 14px; } .hd nav svg { display: none; }
+    #favBtn { font-size: 0; gap: 0; width: 42px; padding: 0; }
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 14px; } .hero h1 { font-size: 38px; }
+    .bubbles { width: 540px; max-width: 100%; margin: 0 auto; }
+    .grid, .home .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lay, .lay.open { grid-template-columns: minmax(0, 1fr); gap: 14px; position: relative; }
+    .side { position: static; flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .side > div { display: contents; } .side h3 { display: none; }
+    .side > .input { flex: 1 1 240px; width: auto; }
+    .side select.input { flex: 0 0 190px; width: 190px; order: 1; }
+    #subs { order: 2; flex: 1 0 100%; }
+    .catlist { order: 3; flex: 1 0 100%; flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 4px; }
+    .catlist button { flex: none; width: auto; height: 38px; padding: 0 14px 0 5px; background: rgba(255,255,255,.85); font-weight: 700; }
+    .catlist button::after { display: none; }
+    .catlist button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+    #clear { order: 4; }
+    .drawer { position: absolute; top: 0; right: -18px; width: 440px; max-width: calc(100% - 20px); max-height: calc(100vh - 130px); z-index: 5; background: rgba(255,250,251,.97); box-shadow: -14px 18px 50px rgba(59,32,48,.30); }
+    .ft { flex-wrap: wrap; }
+  }
+  /* 詳情:Threads 嵌入載不出來時,只有這一塊換成說明+存下來的貼文開頭 */
+  .embedfail { background: rgba(255,255,255,.75); border: 2px dashed #E2C6CF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .embedfail b { font-size: 15px; } .embedfail p { margin: 0; font-size: 14px; line-height: 1.6; padding: 8px 12px; background: #fff; border-radius: 12px; }
+  .embedfail .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .embedfail .btn { height: 38px; padding: 0 16px; }
+
+  /* ===== 按鈕的厚度與按下回饋:上緣一道亮、下緣一道深,像一顆有厚度的軟糖;不加花紋 ===== */
+  .btn { position: relative; background: linear-gradient(180deg, #fff 0%, #FFF3F6 100%); box-shadow: inset 0 -3px 0 rgba(240,80,127,.16), inset 0 1px 0 #fff, 0 3px 8px rgba(240,80,127,.14); transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
+  .btn.primary, .dialog .btn.primary { background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 50%), linear-gradient(90deg, #F0507F, #FF8A3D); box-shadow: inset 0 -4px 0 rgba(150,25,65,.24), inset 0 1px 0 rgba(255,255,255,.55), 0 8px 16px rgba(240,80,127,.28); text-shadow: 0 1px 0 rgba(150,25,65,.28); }
+  .btn:hover, .btn.is-hover { transform: translateY(-1px); filter: brightness(1.03); }
+  .btn:active, .btn.is-active { transform: translateY(2px) scale(.97, .95); box-shadow: inset 0 -1px 0 rgba(240,80,127,.16), 0 1px 3px rgba(240,80,127,.14); filter: none; }
+  .btn.primary:active, .btn.primary.is-active { box-shadow: inset 0 -1px 0 rgba(150,25,65,.24), inset 0 2px 4px rgba(150,25,65,.18), 0 2px 4px rgba(240,80,127,.22); }
+  .btn[disabled] { box-shadow: none; transform: none; filter: none; }
+  .chip { box-shadow: inset 0 -2px 0 rgba(240,80,127,.13), 0 2px 5px rgba(240,80,127,.08); transition: transform .12s ease; }
+  .chip[aria-pressed="true"] { box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18); }
+  .chip:active, .iconbtn:active, .heart:active { transform: scale(.93); }
+  .pop { animation: btn-pop .42s cubic-bezier(.3, 1.3, .5, 1); }
+  @keyframes btn-pop { 0% { transform: scale(.95, .91); } 40% { transform: scale(1.06, 1.09); } 68% { transform: scale(.98, .97); } 100% { transform: scale(1, 1); } }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } .btn { transition: none; } }
+
+  /* ===== 入口泡泡的反光「微亮點」:左上一片慢慢淡掉的光、右下一圈回光,加一顆很小、糊掉的亮點;不畫有邊線的形狀 ===== */
+  .entry { box-shadow: inset -12px -16px 28px rgb(var(--d) / .22), inset 12px 12px 22px rgba(255,255,255,.28), 0 16px 30px rgba(240,80,127,.18); }
+  .entry > * { position: relative; }
+  .entry::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; border-radius: 50%; transform: none; pointer-events: none; background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,.50) 0%, rgba(255,255,255,.20) 20%, rgba(255,255,255,0) 44%),
+      radial-gradient(circle at 74% 86%, rgba(255,255,255,.24) 0%, rgba(255,255,255,0) 30%); }
+  .entry::after { content: ""; position: absolute; top: 16%; left: 25%; width: 8.5%; height: 6%; border-radius: 50%; transform: rotate(-28deg); pointer-events: none; background: rgba(255,255,255,.78); filter: blur(1.8px); box-shadow: 0 0 14px 8px rgba(255,255,255,.34); }
+  .entry[data-tab="learn"] { --d: 163 33 79; }
+  .entry[data-tab="model"] { --d: 170 78 10; }
+  .entry[data-tab="ask"] { --d: 12 110 88; }
+  .entry[data-tab="space"] { --d: 26 92 170; }
+
+  /* ===== 跟手機版統一的小地方 ===== */
+  input[type="radio"], input[type="checkbox"] { accent-color: #F0507F; }
+  #share svg { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+
+<div class="tool" aria-label="設計圖工具列">
+  <b>揪學 v1 設計圖</b>
+  <button data-w="desktop" aria-pressed="true">電腦</button>
+  <button data-w="tablet" aria-pressed="false">平板</button>
+  <i></i>
+  <button data-view="home">首頁</button>
+  <button data-view="list">列表</button>
+  <button data-view="detail">列表+詳情</button>
+  <button data-view="empty">篩選沒結果</button>
+  <button data-view="loading">載入中</button>
+  <button data-view="error">資料讀不到</button>
+  <button data-view="gone">這則已下架</button>
+  <button data-view="embedfail">貼文載不出來</button>
+  <button data-view="fav">我的收藏</button>
+  <button data-view="post">刊登與下架</button>
+  <button data-view="terms">免責聲明</button>
+  <span>範例資料為虛構・I 果凍泡泡</span>
+</div>
+
+<div class="site">
+  <div class="wrap">
+    <header class="hd">
+      <button class="logo" data-go="home" aria-label="揪學 Popjio 首頁"><span id="plogo" style="display:contents"></span><b>揪學</b><i>Popjio</i></button>
+      <nav aria-label="四個入口" id="nav">
+        <button data-go="list" data-tab="learn">我想學</button>
+        <button data-go="list" data-tab="model">徵模特</button>
+        <button data-go="list" data-tab="ask">有人想學</button>
+        <button data-go="list" data-tab="space">找空間</button>
+      </nav>
+      <button class="btn push" data-go="fav" id="favBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-.4 0-.8-.2-1.1-.4C7.6 17.3 4 14.3 4 10.4 4 7.9 5.9 6 8.3 6c1.5 0 2.8.7 3.7 1.9C12.9 6.7 14.2 6 15.7 6 18.1 6 20 7.9 20 10.4c0 3.9-3.6 6.9-6.9 9.2-.3.2-.7.4-1.1.4z"/></svg>我的收藏</button>
+      <button class="btn primary" data-go="post">免費刊登</button>
+    </header>
+
+    <!-- 首頁 -->
+    <main class="page home" id="page-home">
+      <div class="hero">
+        <div>
+          <h1>想學一門手藝,<br>先來揪學逛一圈</h1>
+          <p>老師、練習模特、合租空間,每週從 Threads 整理好放在這裡,不用自己大海撈針。</p>
+          <div class="updated">本週更新於 12/8(一)・每週一更新</div>
+          <h2>依類別逛</h2>
+          <div class="chips" id="homeCats"></div>
+        </div>
+        <div class="bubbles">
+          <button class="entry" data-go="list" data-tab="learn"><i class="ic"></i><b>我想學</b><span>各地的老師和課程,整理好給你比</span></button>
+          <button class="entry" data-go="list" data-tab="model"><i class="ic"></i><b>徵模特</b><span>當練習對象,只收材料費</span></button>
+          <button class="entry" data-go="list" data-tab="ask"><i class="ic"></i><b>有人想學</b><span>老師看這裡,誰在找課程</span></button>
+          <button class="entry" data-go="list" data-tab="space"><i class="ic"></i><b>找空間</b><span>桌位分租、工作室出租</span></button>
+        </div>
+      </div>
+      <div class="sec"><h2>本週新收錄</h2><button class="linkbtn push" data-go="list" data-tab="learn">看全部</button></div>
+      <div class="grid" id="homeLatest"></div>
+      <div class="notice" style="margin-top:20px">本站內容由刊登者提供或整理自公開貼文,平台不保證真實性,交易前請自行確認。<button class="linkbtn" data-go="terms">看完整免責聲明</button></div>
+    </main>
+
+    <!-- 列表(含右側詳情) -->
+    <main class="page lay" id="page-list" hidden>
+      <aside class="side" aria-label="篩選">
+        <input class="input" id="q" type="search" placeholder="搜尋,例如:證照班" aria-label="搜尋關鍵字">
+        <div id="subBox" hidden><h3>空間類型</h3><div class="chips" id="subs"></div></div>
+        <div><h3>類別(可複選)</h3><div class="catlist" id="cats"></div></div>
+        <div><h3>縣市</h3><select class="input" id="city" aria-label="縣市"><option value="">全部縣市</option><optgroup label="北部"><option>台北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>宜蘭縣</option></optgroup><optgroup label="中部"><option>苗栗縣</option><option>台中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option></optgroup><optgroup label="南部"><option>嘉義市</option><option>嘉義縣</option><option>台南市</option><option>高雄市</option><option>屏東縣</option></optgroup><optgroup label="東部"><option>花蓮縣</option><option>台東縣</option></optgroup><optgroup label="離島"><option>澎湖縣</option><option>金門縣</option><option>連江縣</option></optgroup></select></div>
+        <button class="linkbtn" id="clear" hidden style="align-self:flex-start">清除篩選</button>
+      </aside>
+
+      <section>
+        <div class="listhead"><h2 id="listTitle"></h2><span class="tiny" id="count"></span><button class="btn push" id="share">分享這個結果</button></div>
+        <div class="url" id="url"></div>
+        <div class="grid" id="posts" style="margin-top:14px"></div>
+        <div class="emptybox sadbox" id="error" hidden><span class="sadSlot"></span><b>資料暫時讀不到</b><span>可能是網路不穩,或我們這邊出了狀況。</span><button class="btn primary" id="retry">再試一次</button></div>
+            <div class="emptybox loadingbox" id="loading" hidden><span id="loadSlot"></span><b>正在整理這週的貼文…</b></div>
+            <div class="emptybox" id="empty" hidden><b>這個條件目前沒有刊登</b><span>換個類別或縣市試試。資料每週更新一次。</span><button class="btn primary" id="clear2">清除篩選</button></div>
+      </section>
+
+      <aside class="drawer" id="drawer" hidden aria-label="刊登內容">
+        <div class="dbar"><b>刊登內容</b><span class="push"></span><button class="iconbtn" id="dShare" aria-label="分享" title="分享"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6.5H8A3 3 0 0 0 5 9.5v6.5a3 3 0 0 0 3 3h6.5a3 3 0 0 0 3-3v-3"/><path d="M14.5 4.5h5v5"/><path d="M19 5l-7 7"/></svg></button><button class="iconbtn" id="dFav" aria-label="收藏" aria-pressed="false" style="color:var(--pri)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-.4 0-.8-.2-1.1-.4C7.6 17.3 4 14.3 4 10.4 4 7.9 5.9 6 8.3 6c1.5 0 2.8.7 3.7 1.9C12.9 6.7 14.2 6 15.7 6 18.1 6 20 7.9 20 10.4c0 3.9-3.6 6.9-6.9 9.2-.3.2-.7.4-1.1.4z"/></svg></button><button class="iconbtn" id="dClose" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+        <div class="emptybox sadbox" id="dGone" hidden><span class="sadSlot"></span><b>這則已經下架或到期了</b><span>原作者刪文、申請下架,或收錄超過 30 天,就不會再顯示。</span><button class="btn primary" id="goneBack">看其他內容</button></div>
+            <div class="embedfail" id="embedFail" hidden><b>Threads 的貼文暫時顯示不出來</b><span class="tiny">可能是 Threads 那邊正在忙,或原作者剛把貼文刪掉了。下面是先前存的貼文開頭:</span><p id="efText"></p><div class="row"><button class="btn" id="efRetry">重新載入</button><button class="linkbtn" id="efOpen">直接到 Threads 看原貼文</button></div></div>
+            <div class="embed"><div class="eh"><span class="av" id="dAv"></span><b id="dWho"></b><span class="tiny push" id="dFrom"></span></div><p id="dText"></p><div class="tiny" id="dNote"></div></div>
+        <div class="tags" id="dBadges" style="flex:none"></div>
+        <div class="fields" id="dFields"></div>
+        <div class="cta">
+          <button class="btn primary" id="dSrc">看原貼文,在 Threads 聯絡對方</button>
+          <div class="two"><button class="btn" id="dTh">對方的 Threads</button><button class="btn" id="dIg">對方的 IG</button></div>
+        </div>
+        <div class="warn">
+          <b class="wt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>小心詐騙,聯絡前先看</b>
+          <ul>
+            <li>對方可能已經找到人或額滿了,先看原貼文的日期和最新留言</li>
+            <li>點進對方 IG,看帳號開多久、有沒有持續的作品和客人互動</li>
+            <li>還沒見面或看過環境前,不要先匯訂金</li>
+            <li>對方要求<b>先加 LINE 才肯談</b>的,要特別小心</li>
+            <li>課程、租約談好的內容請留下文字紀錄</li>
+          </ul>
+          <span class="tiny">本站只整理公開貼文的連結,沒有查證刊登者身分,也不介入交易。</span>
+        </div>
+        <div class="row"><span class="tiny" id="dMeta"></span><button class="linkbtn push" id="reportBtn" style="font-size:13px">檢舉／這是我的貼文,申請下架</button></div>
+      </aside>
+    </main>
+
+    <!-- 我的收藏 -->
+    <main class="page" id="page-fav" hidden style="padding:8px 0 40px">
+      <div class="listhead"><h2>我的收藏</h2></div>
+      <div class="notice" style="margin-bottom:16px">收藏只存在這台電腦的瀏覽器裡,不用登入。換裝置、換瀏覽器或清除瀏覽資料後會不見。</div>
+      <div class="grid" id="favList"></div>
+      <div class="gone" id="favGone"><span>這則已下架或到期</span><button class="linkbtn push" id="goneX">移除</button></div>
+      <div class="emptybox" id="favEmpty" hidden><b>還沒有收藏</b><span>在卡片或內容上按 ♡,就會出現在這裡。</span><button class="btn primary" data-go="list" data-tab="learn">去逛逛</button></div>
+    </main>
+
+    <!-- 刊登、收錄與下架 -->
+    <main class="page doc" id="page-post" hidden>
+      <h1>刊登、收錄與下架</h1>
+      <section><h3>這裡的資料怎麼來的</h3><p>本站每週整理 Threads 上公開的貼文,卡片上只放貼文開頭一小段,點進去用 Threads 官方的方式顯示整則。也接受本人填表刊登,審核後才會上架。</p></section>
+      <section><h3>我們不收錄的</h3><p>要求先匯款的、沒有作品或剛開的帳號、非正規服務的廣告;以及主要在宣傳服務、只順帶提到教學的貼文。</p></section>
+      <section><h3>我想自己刊登</h3><p>填表選類型、類別、縣市,寫一段簡短說明,留下你的 Threads 或 IG 帳號。我們看過後才會上架,通常在下次更新時出現。</p><button class="btn primary" style="margin-top:10px">填寫刊登表單</button></section>
+      <section><h3>這是我的貼文,我想下架或修改</h3><p>填表後我們會在三天內處理。</p><button class="btn primary" style="margin-top:10px">填寫下架／修改申請</button></section>
+      <section><h3>看到可疑內容</h3><p>每則內容下方都有「檢舉」。確認可疑的帳號會被列入排除名單,之後不再收錄。</p></section>
+    </main>
+
+    <!-- 免責聲明 -->
+    <main class="page doc" id="page-terms" hidden>
+      <h1>免責聲明與刊登規範</h1>
+      <section><h3>一、平台的角色</h3><p>本站只提供資訊整理與連結,不是交易的任何一方,不介入聯絡、報名、付款與租約。</p></section>
+      <section><h3>二、內容來源與真實性</h3><p>內容由刊登者自行提供,或整理自公開貼文;平台不保證正確、即時或完整;刊登者可能已經找到人、額滿或改了條件,請以對方最新的說法為準。</p></section>
+      <section><h3>三、交易風險自負</h3><p>課程品質、證照真偽、訂金與租約糾紛,由當事人自行確認與承擔。</p></section>
+      <section><h3>四、按摩、整復類特別說明</h3><p>本站刊登不代表具醫療資格,相關內容不得宣稱療效。</p></section>
+      <section><h3>五、檢舉與下架</h3><p>發現不實、冒用、疑似詐騙或不當內容,或你是原貼文作者想下架,可在每則刊登下方申請,平台會在三天內處理。</p></section>
+      <section><h3>六、個人資料</h3><p>本站不顯示電話、LINE 與住址;聯絡一律導向刊登者公開的 Threads 或 IG。</p></section>
+      <p class="tiny">以上是段落架構,正式文字上線前需請專業人士確認。</p>
+    </main>
+
+    <footer class="ft"><b>揪學 Popjio</b><span>每週一更新</span><button class="linkbtn push" data-go="post">刊登、收錄與下架</button><button class="linkbtn" data-go="terms">免責聲明</button></footer>
+  </div>
+
+  <!-- 離站提醒 -->
+  <div class="scrim" id="leave" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lvT">
+      <h3 id="lvT" class="wt" style="font-size:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>要離開揪學了,小心詐騙</h3>
+      <ul class="warnlist">
+        <li>要你<b>先匯訂金、先轉帳</b>才保留名額的,先停一下</li>
+        <li>要你<b>加 LINE 才肯談</b>、不願意在原平台回覆的,要小心</li>
+        <li>價格低得不合理、一直催你馬上決定的,多半有問題</li>
+      </ul>
+      <p class="tiny" style="margin:0">揪學只整理公開資訊,沒有查證對方身分。覺得可疑,回來按「檢舉」告訴我們。這個提醒一天只出現一次,內容頁的黃色警語會一直在。</p>
+      <div class="row"><button class="btn push" id="lvCancel">先不要</button><button class="btn primary" id="lvGo">我知道了,前往</button></div>
+    </div>
+  </div>
+
+  <!-- 檢舉／下架 -->
+  <div class="scrim" id="report" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="shT">
+      <h3 id="shT">檢舉或申請下架</h3>
+      <label><input type="radio" name="r" checked>這是我的貼文,我想下架</label>
+      <label><input type="radio" name="r">疑似詐騙(要求先匯款、要加 LINE 才肯談、冒用他人)</label>
+      <label><input type="radio" name="r">內容不實</label>
+      <label><input type="radio" name="r">不當或非正規服務內容</label>
+      <label><input type="radio" name="r">已經過期、找到人了</label>
+      <textarea class="input" placeholder="補充說明(選填)" aria-label="補充說明"></textarea>
+      <span class="tiny">確認可疑的帳號會被列入排除名單,之後不再收錄。</span>
+      <span class="tiny" id="shDone" hidden>已收到,我們會在三天內處理。</span>
+      <div class="row"><button class="btn push" id="shCancel">取消</button><button class="btn primary" id="shSend">送出</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const CATS = ['美甲', '美睫', '按摩美體', '美容護膚', '霧眉紋繡', '熱蠟除毛', '彩妝新秘'];
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ICON = {
+    '美甲': svg('<path d="M10 3h4v6h-4z"/><path d="M8 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M9.5 13v4"/>'),
+    '美睫': svg('<path d="M3 10c3 4.5 15 4.5 18 0"/><path d="M6 13l-1.5 2.5M10 14.5l-.6 3M14 14.5l.6 3M18 13l1.5 2.5"/>'),
+    '按摩美體': svg('<path d="M12 4c2.2 2.7 2.2 6.3 0 9.5-2.2-3.2-2.2-6.8 0-9.5z"/><path d="M4 10c3.2 0 6.2 1.6 8 5.2-3.6.6-7-1-8-5.2z"/><path d="M20 10c-3.2 0-6.2 1.6-8 5.2 3.6.6 7-1 8-5.2z"/><path d="M6 19.5h12"/>'),
+    '美容護膚': svg('<path d="M12 3c3 4 5.5 7 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10 9 7 12 3z"/><path d="M9.8 14a2.4 2.4 0 0 0 2 2.4"/>'),
+    '霧眉紋繡': svg('<path d="M3 8.5c4-4 12-4 18-1"/><path d="M5 15c3-3.6 11-3.6 14 0-3 3.6-11 3.6-14 0z"/><circle cx="12" cy="15" r="1.6"/>'),
+    '熱蠟除毛': svg('<path d="M19 5C12 5 7 9 7 15v2"/><path d="M19 5c0 7-4 11-10 11H7"/><path d="M4.5 20.5L12 13"/>'),
+    '彩妝新秘': svg('<path d="M9.5 12V7.5l4-3.5v8"/><path d="M8.5 12h6v4h-6z"/><path d="M7.5 16h8v5h-8z"/>'),
+  };
+  const EICON = {
+    learn: svg('<path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v12c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 7v12"/>'),
+    model: svg('<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-5.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.5-1.6L8 14.5"/>'),
+    ask: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3M12 14.3v.1"/>'),
+    space: svg('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
+  };
+  const CCOL = { '美甲': ['#FF9DB9', '#F0507F'], '美睫': ['#FFC98A', '#FF8A3D'], '按摩美體': ['#7EDCC4', '#22B594'], '美容護膚': ['#8CCBFF', '#3E97F0'], '霧眉紋繡': ['#FFD76A', '#F2A51D'], '熱蠟除毛': ['#FFB199', '#F26A4B'], '彩妝新秘': ['#F7A8D8', '#D64FA6'] };
+  const CSTYLE = c => { const v = CCOL[c] || ['#ddd', '#999']; return `--c1:${v[0]};--c2:${v[1]}`; };
+  const SUBS = ['桌位分租', '時租', '合租', '整間', '有人求租'];
+  const SUBOF = { '桌位分租': '桌位分租', '時租': '時租', '找合租夥伴': '合租', '整間出租': '整間', '有人求租': '有人求租' };
+  const HEART = on => `<svg viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-.4 0-.8-.2-1.1-.4C7.6 17.3 4 14.3 4 10.4 4 7.9 5.9 6 8.3 6c1.5 0 2.8.7 3.7 1.9C12.9 6.7 14.2 6 15.7 6 18.1 6 20 7.9 20 10.4c0 3.9-3.6 6.9-6.9 9.2-.3.2-.7.4-1.1.4z"/></svg>`;
+  const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6.5H8A3 3 0 0 0 5 9.5v6.5a3 3 0 0 0 3 3h6.5a3 3 0 0 0 3-3v-3"/><path d="M14.5 4.5h5v5"/><path d="M19 5l-7 7"/></svg>', CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let plogoN = 0;
+  const PLOGO = () => { const i = 'pl' + (++plogoN); return `<svg class="plogo" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="${i}g" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FF9DB9"/><stop offset="0.55" stop-color="#F0507F"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient><radialGradient id="${i}s" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.22"/></radialGradient><radialGradient id="${i}l" cx="0.35" cy="0.22" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="${i}b" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFD9A8"/><stop offset="0.6" stop-color="#FF9E4F"/><stop offset="1" stop-color="#F07A2B"/></radialGradient><clipPath id="${i}c"><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z"/></clipPath></defs><g transform="translate(4 4)"><g class="pp"><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z" fill="url(#${i}g)"/><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z" fill="url(#${i}l)"/><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z" fill="url(#${i}s)"/><g clip-path="url(#${i}c)"><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" transform="translate(2.2 2.6)"/></g><ellipse cx="38" cy="27" rx="9" ry="4.5" fill="#fff" opacity=".75" transform="rotate(-32 38 27)"/><circle cx="28" cy="38" r="2.2" fill="#fff" opacity=".7"/><ellipse cx="55" cy="43" rx="11.5" ry="11" fill="#fff" opacity=".95"/><ellipse cx="55" cy="44" rx="11.5" ry="11" fill="none" stroke="#C93467" stroke-opacity=".25" stroke-width="1.5"/></g><g class="pb"><circle cx="92" cy="86.5" r="9.5" fill="url(#${i}b)"/><ellipse cx="88.7" cy="82.7" rx="2.85" ry="1.6" fill="#fff" opacity=".8" transform="rotate(-30 88.7 82.7)"/></g></g></svg>`; };
+  const plogoPlay = el => { if (!el) return; el.classList.remove('play'); el.getBoundingClientRect(); el.classList.add('play'); };
+  // 出錯時用的 logo「掉眼淚」:沒有臉;P 低頭、中間的洞流出眼淚,小球過來碰碰它
+  const PSAD = () => { const i = 'ps' + (++plogoN); return `<svg class="psad" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="${i}g" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FFC4D3"/><stop offset="0.58" stop-color="#F47FA0"/><stop offset="1" stop-color="#F9A27C"/></linearGradient><radialGradient id="${i}s" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.2"/></radialGradient><linearGradient id="${i}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDE9FF"/><stop offset="1" stop-color="#4FA3F2"/></linearGradient><radialGradient id="${i}b" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFE0BA"/><stop offset="0.6" stop-color="#FBAE6E"/><stop offset="1" stop-color="#EF8F4C"/></radialGradient></defs><ellipse cx="60" cy="103" rx="38" ry="3" fill="#C93467" opacity=".12"/><g transform="translate(4 4)"><g class="sp"><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z" fill="url(#${i}g)"/><path d="M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z" fill="url(#${i}s)"/><ellipse cx="38" cy="27" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-32 38 27)"/><ellipse cx="55" cy="43" rx="11.5" ry="11" fill="#fff" opacity=".95"/><ellipse cx="55" cy="44" rx="11.5" ry="11" fill="none" stroke="#C93467" stroke-opacity=".22" stroke-width="1.5"/><path class="st" d="M55 52c2.8 3.8 3.6 5.4 3.6 6.9a3.6 3.6 0 0 1-7.2 0c0-1.5.8-3.1 3.6-6.9z" fill="url(#${i}t)"/></g><g class="sb"><circle cx="92" cy="86.5" r="9.5" fill="url(#${i}b)"/><ellipse cx="88.7" cy="82.7" rx="2.85" ry="1.6" fill="#fff" opacity=".75" transform="rotate(-30 88.7 82.7)"/></g></g></svg>`; };
+  // 載入中動畫「繞一圈再頂球」:一輪 2 秒(規則見 design-system.html)
+  let ploadReady = false;
+  const PLOADING = () => { const NT = 6;
+    if (!ploadReady) { ploadReady = true; const PI = Math.PI, f = n => +n.toFixed(3), D = 2, T = .38, H0 = .42, H1 = .98, r = 50, th0 = Math.atan2(33.5, 37);
+      const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const interp = (tb, t) => { let i = 0; while (i < tb.length - 2 && t > tb[i + 1][0]) i++; const [t0, a] = tb[i], [t1, b] = tb[i + 1]; let k = Math.min(1, Math.max(0, (t - t0) / (t1 - t0))); k = k * k * (3 - 2 * k); return a.map((v, j) => v + (b[j] - v) * k); };
+      const HIT = [[0, [0, 0, 1, 1]], [.07, [0, 0, 1.2, .76]], [.24, [-18, -108, .94, 1.06]], [.38, [-37, -72, 1.14, .84]], [.54, [-28, -128, .93, 1.08]], [.72, [0, 0, 1.24, .74]], [.82, [0, -14, .98, 1.02]], [.91, [0, 0, 1.1, .9]], [1, [0, 0, 1, 1]]];
+      const PHIT = [[0, [1, 1]], [.32, [1, 1]], [.38, [1.15, .83]], [.48, [.91, 1.12]], [.58, [1.06, .94]], [.68, [.97, 1.03]], [.78, [1, 1]], [1, [1, 1]]];
+      const css = [];
+      const kf = (name, fn) => { let s = `@keyframes ${name} {`; for (let i = 0; i <= 100; i++) { const v = fn(i / 100); s += `${i}%{transform:translate(${f(v.x || 0)}px,${f(v.y || 0)}px) skewX(${f(v.sk || 0)}deg) scale(${f(v.sx ?? 1)},${f(v.sy ?? 1)});${v.o !== undefined ? `opacity:${f(v.o)};` : ''}}`; } css.push(s + '}'); };
+      const orbit = q => { const th = th0 + 2 * PI * ease(q / T); return { x: 55 + r * Math.cos(th) - 92, y: 53 + r * Math.sin(th) - 86.5, th }; };
+      kf('load-ball', p => { if (p < T) return orbit(p); if (p >= H0 && p < H1) { const [x, y, sx, sy] = interp(HIT, (p - H0) / (H1 - H0)); return { x, y, sx, sy }; } return {}; });
+      kf('load-p', p => { if (p < T) { const { th } = orbit(p), w = Math.sin(PI * p / T); return { sk: 5 * Math.cos(th) * w, sx: 1 + .02 * w, sy: 1 - .02 * w }; } if (p >= H0 && p < H1) { const [sx, sy] = interp(PHIT, (p - H0) / (H1 - H0)); return { sx, sy }; } return {}; });
+      for (let i = 0; i < NT; i++) { kf('load-t' + i, p => { const q = p - (i + 1) * .012; if (q <= 0 || q >= T) return { o: 0 }; const { x, y } = orbit(q), s = 1 - .12 * (i + 1); return { x, y: y - 9.5 * (1 - s), sx: s, sy: s, o: (.5 - .07 * i) * Math.sin(PI * q / T) ** .7 }; }); css.push(`.plogo.loading .pt${i}{animation:load-t${i} ${D}s linear infinite both}`); }
+      css.push(`.plogo.loading .pb{animation:load-ball ${D}s linear infinite both}.plogo.loading .pp{animation:load-p ${D}s linear infinite both}`);
+      document.head.insertAdjacentHTML('beforeend', '<style>' + css.join('') + '</style>'); }
+    const trail = Array.from({ length: NT }, (_, i) => `<circle class="pt pt${NT - 1 - i}" cx="92" cy="86.5" r="9.5" fill="#FFB067"/>`).join('');
+    return PLOGO().replace('class="plogo"', 'class="plogo loading"').replace('<g class="pb">', trail + '<g class="pb">'); };
+  // 按下回饋:放開時彈一下
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btn, .chip, .iconbtn, .heart, .catlist button, .catrow'); if (!b || b.disabled) return; b.classList.remove('pop'); b.getBoundingClientRect(); b.classList.add('pop'); }, true);
+  document.addEventListener('animationend', e => { if (e.animationName === 'btn-pop') e.target.classList.remove('pop'); });
+  const TAB = { learn: '我想學', model: '徵模特', ask: '有人想學', space: '找空間' };
+  // 虛構範例資料(跟手機版同一份)
+  const DATA = [
+    { id: 1, tab: 'learn', kind: '課程', cat: ['美睫'], city: '台中市', area: '西屯區', title: '美睫一對一小班,零基礎可', fee: [18000, 25000], sum: '含材料包,結訓可留店實習,平日晚上或假日上課。', days: 1, src: 'Threads 連結' },
+    { id: 2, org: true, tab: 'learn', kind: '課程', cat: ['美甲', '美睫'], city: '台北市', area: '大安區', title: '凝膠美甲全科班+美睫基礎班合報優惠,含證照輔導、創業諮詢、開店流程一次教到會', fee: [32000, 48000], sum: '貼文很長的例子:卡片上最多顯示四行,多的用刪節號。', days: 3, src: 'Threads 連結' },
+    { id: 3, tab: 'learn', kind: '課程', cat: ['按摩美體'], city: '高雄市', area: '左營區', title: '頭療、撥筋手技課', fee: null, sum: '沒寫費用的例子(實際資料超過一半沒寫)。', days: 6, src: 'Threads 連結' },
+    { id: 4, tab: 'learn', kind: '體驗課', cat: ['霧眉紋繡'], city: '新北市', area: '板橋區', title: '霧眉一日體驗課', fee: [3500, 3500], sum: '先體驗再決定要不要報全科。', days: 27, src: 'Threads 連結' },
+    { id: 10, tab: 'learn', kind: '課程', cat: ['熱蠟除毛'], city: '', area: '', title: '熱蠟一對一教學,可到府', fee: null, sum: '沒寫地區的例子。', days: 2, src: 'Threads 連結' },
+    { id: 5, tab: 'ask', kind: '想找老師', cat: ['美睫'], city: '台北市', area: '', title: '雙北有推薦的美睫體驗課嗎?完全零基礎', fee: null, sum: '想先上體驗課看適不適合,再決定要不要報完整課程。', days: 2, src: 'Threads 連結' },
+    { id: 11, tab: 'ask', kind: '想找老師', cat: ['霧眉紋繡'], city: '台中市', area: '北屯區', title: '想學霧眉,希望一對一', fee: null, sum: '歡迎老師私訊課程內容和費用。', days: 3, src: 'Threads 連結' },
+    { id: 12, tab: 'ask', kind: '想當學徒', cat: ['按摩美體'], city: '', area: '', title: '想學按摩,有店家缺學徒嗎', fee: null, sum: '', days: 5, src: 'Threads 連結' },
+    { id: 6, tab: 'model', kind: '徵模特', cat: ['美睫'], city: '台北市', area: '信義區', title: '徵美睫練習模特,只收材料費', fee: [300, 300], sum: '學員操作,老師在旁指導,約兩小時。12/20 前有空檔。', days: 1, src: 'Threads 連結' },
+    { id: 13, tab: 'model', kind: '徵模特', cat: ['美甲'], city: '新北市', area: '新莊區', title: '新手美甲師徵 12 月手模,可自帶圖', fee: [699, 999], sum: '含卸甲,近捷運站。', days: 2, src: '自助刊登' },
+    { id: 14, tab: 'model', kind: '徵模特', cat: ['按摩美體'], city: '高雄市', area: '三民區', title: '採耳教學徵實操模特,免費', fee: [0, 0], sum: '老師全程在旁,男女皆可。', days: 4, src: 'Threads 連結' },
+    { id: 7, tab: 'space', kind: '桌位分租', cat: ['美甲', '美睫'], city: '台中市', area: '南屯區', title: '工作室釋出一個美甲桌位', fee: [8000, 8000], sum: '月租含水電冷氣,近捷運,可放自己的招牌。', days: 1, src: 'Threads 連結' },
+    { id: 8, tab: 'space', kind: '找合租夥伴', cat: ['美睫', '按摩美體'], city: '桃園市', area: '中壢區', title: '一樓工作室找一位夥伴分租', fee: [6000, 6000], sum: '好停車,希望找能長期一起用的夥伴。', days: 9, src: 'Threads 連結' },
+    { id: 15, tab: 'space', kind: '時租', cat: ['美甲', '美睫'], city: '台北市', area: '中山區', title: '美業空間時租,一小時起租', fee: [250, 250], sum: '有美甲桌和美睫床,線上看時段預約。', days: 2, src: 'Threads 連結' },
+    { id: 16, tab: 'space', kind: '有人求租', cat: ['美睫'], city: '台中市', area: '', title: '想找台中的美睫床位,預算一萬內', fee: [10000, 10000], sum: '希望近捷運、可長期配合。', days: 3, src: 'Threads 連結' },
+    { id: 9, tab: 'space', kind: '整間出租', cat: ['美容護膚'], city: '台南市', area: '南區', title: '一樓美業店面頂讓,設備齊全', fee: [25000, 25000], sum: '', days: 14, src: 'Threads 連結' },
+  ];
+  const st = { page: 'home', tab: 'learn', cats: new Set(), city: '', sub: '', q: '', open: null, loading: false, error: false, gone: false, embedFail: false };
+  let goneFav = true; // 示意:有一則收藏的內容已經下架
+  const favs = new Set([7]); // 設計圖只存在記憶體;正式版存在瀏覽器裡
+  const fee = f => !f ? '費用未提' : f[1] === 0 ? '免費' : f[0] === f[1] ? `$${f[0].toLocaleString()}` : `$${f[0].toLocaleString()}～${f[1].toLocaleString()}`;
+  const TEXT = p => p.title + '。' + (p.sum || '') + (p.fee ? ' 費用 ' + fee(p.fee) + '。' : '') + ' 有興趣歡迎私訊詢問~';
+  const ago = d => d === 0 ? '今天' : `${d} 天前`;
+
+  const card = p => `<article class="post${p.days >= 25 ? ' old' : ''}${st.open === p.id && st.page === 'list' ? ' sel' : ''}" data-id="${p.id}" tabindex="0">
+    <div class="top"><div class="blob" style="${CSTYLE(p.cat[0])}">${ICON[p.cat[0]] || ''}</div>
+    <div class="tags">${p.days <= 6 ? '<span class="badge new">新</span>' : ''}<span class="badge">${p.kind}</span>${p.org ? '<span class="badge org">補習班/學校</span>' : ''}${p.cat.map(c => `<span class="badge">${c}</span>`).join('')}</div>
+    <button class="heart" aria-label="收藏" aria-pressed="${favs.has(p.id)}">${HEART(favs.has(p.id))}</button></div>
+    <p class="snip">${TEXT(p)}<span class="more">…看全文</span></p>
+    <div class="tiny">${p.city ? p.city + p.area : '地區未提'}・${ago(p.days)}收錄${p.src === '自助刊登' ? '・自助刊登' : ''}${p.days >= 25 ? '・即將到期' : ''}</div></article>`;
+  function bindCards(root) { root.querySelectorAll('.post').forEach(el => { const open = () => openDetail(+el.dataset.id); el.onclick = open; el.onkeydown = e => { if (e.key === 'Enter' && e.target === el) open(); };
+    el.querySelector('.heart').onclick = e => { e.stopPropagation(); toggleFav(+el.dataset.id); }; }); }
+  function toggleFav(id) { favs.has(id) ? favs.delete(id) : favs.add(id); render(); }
+
+  // 畫面
+  function render() {
+    $$('.page').forEach(p => p.hidden = p.id !== 'page-' + st.page);
+    $$('#nav button').forEach(b => b.dataset.tab === st.tab && st.page === 'list' ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $('#favBtn').innerHTML = HEART(favs.size > 0) + '我的收藏';
+    const view = st.page === 'list' ? (st.loading ? 'loading' : st.error ? 'error' : st.gone ? 'gone' : st.embedFail && st.open ? 'embedfail' : st.open ? 'detail' : (!rows().length ? 'empty' : 'list')) : st.page;
+    $$('.tool button[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+    if (st.page === 'home') { $('#homeLatest').innerHTML = [...DATA].sort((a, b) => a.days - b.days).slice(0, 3).map(card).join(''); bindCards($('#homeLatest')); }
+    if (st.page === 'fav') { const r = DATA.filter(p => favs.has(p.id)); $('#favList').innerHTML = r.map(card).join(''); bindCards($('#favList')); $('#favGone').hidden = !goneFav; $('#favEmpty').hidden = !!r.length || goneFav; }
+    if (st.page === 'list') renderList();
+  }
+  const rows = () => { const kw = st.q.trim().toLowerCase();
+    return DATA.filter(p => p.tab === st.tab && (!st.cats.size || p.cat.some(c => st.cats.has(c))) && (!st.city || p.city === st.city) && (st.tab !== 'space' || !st.sub || SUBOF[p.kind] === st.sub)
+      && (!kw || [p.title, p.sum, p.kind, p.city, p.area, ...p.cat].join(' ').toLowerCase().includes(kw))).sort((a, b) => a.days - b.days); };
+  function renderList() {
+    const r = rows(), kw = st.q.trim();
+    $$('#cats button').forEach(b => b.setAttribute('aria-pressed', st.cats.has(b.dataset.v)));
+    $('#city').value = st.city;
+    $('#subBox').hidden = st.tab !== 'space'; $$('#subs .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.sub));
+    if ($('#q').value !== st.q) $('#q').value = st.q;
+    $('#listTitle').textContent = TAB[st.tab]; $('#count').textContent = `共 ${r.length} 則`;
+    $('#posts').innerHTML = r.map(card).join(''); bindCards($('#posts'));
+    $('#posts').hidden = !r.length; $('#empty').hidden = !!r.length;
+    $('#clear').hidden = !(st.cats.size || st.city || kw || (st.tab === 'space' && st.sub));
+    const parts = [...(st.cats.size ? ['類別=' + [...st.cats].join(',')] : []), ...(st.city ? ['縣市=' + st.city] : []), ...(st.tab === 'space' && st.sub ? ['類型=' + st.sub] : []), ...(kw ? ['搜尋=' + kw] : [])];
+    $('#url').textContent = '網址:popjio/' + TAB[st.tab] + (parts.length ? '?' + parts.join('&') : '');
+    $('#page-list').classList.toggle('open', !!st.open || st.gone); $('#drawer').hidden = !(st.open || st.gone); $('#drawer').classList.toggle('isgone', st.gone); $('#dGone').hidden = !st.gone;
+    if (st.open) fillDetail(DATA.find(x => x.id === st.open));
+    $('#loading').hidden = !st.loading; $('#error').hidden = !st.error;
+    if (st.error) { $('#posts').hidden = true; $('#empty').hidden = true; $('#count').textContent = '讀取失敗'; }
+    if (st.loading) { $('#posts').hidden = true; $('#empty').hidden = true; $('#count').textContent = '載入中'; }
+  }
+  function fillDetail(p) {
+    const on = favs.has(p.id); $('#dFav').setAttribute('aria-pressed', on); $('#dFav').innerHTML = HEART(on);
+    $('#dBadges').innerHTML = `<span class="badge">${p.kind}</span>${p.org ? '<span class="badge org">補習班/學校</span>' : ''}` + p.cat.map(c => `<span class="badge">${c}</span>`).join('');
+    $('#dAv').innerHTML = ICON[p.cat[0]] || ''; $('#dWho').textContent = 'sample.studio_' + String(p.id).padStart(2, '0'); $('#dText').textContent = TEXT(p);
+    const self = p.src === '自助刊登'; $('#dFrom').textContent = self ? '自助刊登' : 'Threads';
+    $('#dNote').textContent = self ? '這則是刊登者本人填寫、經審核後上架的文字,本站沒有查證內容。' : '這一塊由 Threads 官方顯示(含照片);原作者刪文,這裡也會消失。';
+    $('#dSrc').textContent = self ? '到對方的 Threads 聯絡' : '看原貼文,在 Threads 聯絡對方';
+    $('#dFields').innerHTML = `<div>地區</div><div>${p.city ? p.city + p.area : '貼文沒寫'}</div><div>${p.tab === 'space' ? '月租' : p.tab === 'ask' ? '預算' : '費用'}</div><div>${fee(p.fee)}</div><div>類別</div><div>${p.cat.join('、')}</div><div>收錄</div><div>${ago(p.days)}(${30 - p.days} 天後到期)</div><div>來源</div><div>${p.src}</div>`;
+    $('#dMeta').textContent = `編號 #${String(p.id).padStart(4, '0')}`;
+    $('#embedFail').hidden = !st.embedFail; $('#drawer .embed').hidden = st.embedFail; $('#efText').textContent = TEXT(p).slice(0, 46) + '…';
+  }
+  function openDetail(id) { const p = DATA.find(x => x.id === id); const fresh = st.open == null || st.page !== 'list';
+    if (st.page !== 'list' || p.tab !== st.tab) { st.cats.clear(); st.city = ''; st.sub = ''; st.q = ''; }
+    st.page = 'list'; st.tab = p.tab; st.open = id; render();
+    if (!fresh) { const d = $('#drawer'); d.style.animation = 'none'; d.offsetWidth; d.style.animation = ''; } $('#drawer').scrollTop = 0; }
+  function go(page, o = {}) { closeDialogs(); st.page = page; st.open = null; st.loading = st.error = st.gone = st.embedFail = false;
+    if (page === 'list') { if (o.tab) st.tab = o.tab; st.cats = new Set(o.cat ? [o.cat] : []); st.city = ''; st.sub = ''; st.q = ''; }
+    render(); window.scrollTo(0, 0); }
+  const VIEW = { home: () => go('home'), list: () => go('list', { tab: 'learn' }), detail: () => { go('list', { tab: 'learn' }); openDetail(1); },
+    empty: () => { go('list', { tab: 'learn' }); st.cats = new Set(['彩妝新秘']); st.city = '台南市'; render(); }, loading: () => { go('list', { tab: 'learn' }); st.loading = true; render(); }, error: () => { go('list', { tab: 'learn' }); st.error = true; render(); }, gone: () => { go('list', { tab: 'learn' }); st.gone = true; render(); }, embedfail: () => { go('list', { tab: 'learn' }); openDetail(1); st.embedFail = true; render(); }, fav: () => go('fav'), post: () => go('post'), terms: () => go('terms') };
+  $$('.tool button[data-view]').forEach(b => b.onclick = () => VIEW[b.dataset.view]());
+  const setW = w => { $('.site').classList.toggle('tablet', w === 'tablet'); $$('.tool button[data-w]').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); };
+  $$('.tool button[data-w]').forEach(b => b.onclick = () => setW(b.dataset.w));
+  document.addEventListener('click', e => { if (!e.target.closest('.tool')) st.loading = st.error = st.gone = st.embedFail = false; }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, { tab: b.dataset.tab }); });
+
+  // 篩選
+  $('#cats').innerHTML = CATS.map(c => `<button aria-pressed="false" data-v="${c}"><span class="blob" style="${CSTYLE(c)}">${ICON[c]}</span>${c}</button>`).join('');
+  $('#homeCats').innerHTML = CATS.map(c => `<button class="chip" data-v="${c}">${ICON[c]}${c}</button>`).join('');
+  $$('#homeCats .chip').forEach(b => b.onclick = () => go('list', { tab: 'learn', cat: b.dataset.v }));
+  $$('#cats button').forEach(b => b.onclick = () => { st.cats.has(b.dataset.v) ? st.cats.delete(b.dataset.v) : st.cats.add(b.dataset.v); st.open = null; render(); });
+  $('#city').onchange = e => { st.city = e.target.value; st.open = null; render(); };
+  $('#q').oninput = e => { st.q = e.target.value; st.open = null; render(); };
+  const clear = () => { st.cats.clear(); st.city = ''; st.sub = ''; st.q = ''; render(); };
+  $('#subs').innerHTML = `<button class="chip" data-v="">全部</button>` + SUBS.map(c => `<button class="chip" data-v="${c}">${c}</button>`).join('');
+  $$('#subs .chip').forEach(b => b.onclick = () => { st.sub = b.dataset.v; st.open = null; render(); });
+  $('#clear').onclick = clear; $('#clear2').onclick = clear;
+  $('#share').onclick = () => { $('#share').innerHTML = '已複製連結' + CHECK; setTimeout(() => $('#share').textContent = '分享這個結果', 1500); };
+
+  // 詳情
+  $('#goneX').onclick = () => { goneFav = false; render(); };
+  $('#dClose').onclick = () => { st.open = null; render(); };
+  $('#dFav').onclick = () => toggleFav(st.open);
+  $('#dShare').onclick = () => { $('#dShare').innerHTML = CHECK; setTimeout(() => $('#dShare').innerHTML = SHARE, 1200); };
+
+  // 對話框:離站提醒、檢舉
+  function closeDialogs() { $('#leave').hidden = true; $('#report').hidden = true; $('#shDone').hidden = true; }
+  let leaveTo = '';
+  let leaveSeen = false; // 正式版:記在瀏覽器裡,隔天重新計算
+  ['#dSrc', '#dTh', '#dIg'].forEach(q => $(q).onclick = () => { const b = $(q);
+    if (leaveSeen) { if (b.dataset.t) return; b.dataset.t = b.textContent; b.textContent = '(示意)已直接前往'; setTimeout(() => { b.textContent = b.dataset.t; delete b.dataset.t; }, 1300); return; }
+    leaveTo = b.textContent; $('#lvGo').textContent = '我知道了,前往'; $('#leave').hidden = false; $('#lvGo').focus(); });
+  $('#lvCancel').onclick = closeDialogs;
+  $('#lvGo').onclick = () => { leaveSeen = true; $('#lvGo').textContent = '(示意)開啟:' + leaveTo.slice(0, 8); setTimeout(closeDialogs, 1100); };
+  $('#reportBtn').onclick = () => { $('#report').hidden = false; $('#shSend').focus(); };
+  $('#shCancel').onclick = closeDialogs;
+  $('#shSend').onclick = () => { $('#shDone').hidden = false; setTimeout(closeDialogs, 1200); };
+  ['#leave', '#report'].forEach(q => $(q).onclick = e => { if (e.target === $(q)) closeDialogs(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return;
+    if (!$('#leave').hidden || !$('#report').hidden) closeDialogs(); else if (st.open) { st.open = null; render(); } });
+
+  // 起始(網址後面加 #list、#detail、#empty、#fav… 可直接開到那個畫面)
+  $$('.entry').forEach(e => e.querySelector('.ic').outerHTML = EICON[e.dataset.tab]);
+  $$('#nav button').forEach(b => b.insertAdjacentHTML('afterbegin', EICON[b.dataset.tab]));
+  $('#plogo').innerHTML = PLOGO();
+  $('#loadSlot').innerHTML = PLOADING();
+  $$('.sadSlot').forEach(s => s.innerHTML = PSAD());
+  $('#retry').onclick = $('#goneBack').onclick = $('#efRetry').onclick = () => render();
+  $('#efOpen').onclick = () => $('#dSrc').click();
+  $('.logo').onmouseenter = () => plogoPlay($('.logo .plogo'));
+  setTimeout(() => plogoPlay($('.logo .plogo')), 400);
+  const h = location.hash.slice(1).split('+');
+  if (h.includes('tablet')) setW('tablet');
+  (VIEW[h[0]] || VIEW.home)();
+  if (h[1] === 'leave') $('#dSrc').click();
+</script>
+</body>
+</html>

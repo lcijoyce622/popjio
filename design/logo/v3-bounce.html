@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>揪學 Popjio logo:C4 漸層 P 的三種彈跳動畫</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "PingFang TC", sans-serif; color: #3B2030; background: linear-gradient(165deg, #FFF3EA 0%, #FFE6EC 50%, #FFF6DD 100%); min-height: 100vh; padding: 24px 28px; }
+  h1 { font: 700 20px "Yuanti TC", sans-serif; margin: 0 0 4px; }
+  .lead { margin: 0 0 14px; color: #7A5F6B; font-size: 13px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .col { background: rgba(255,255,255,.75); border-radius: 28px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 8px 18px rgba(240,80,127,.10); }
+  .col h2 { font: 700 17px "Yuanti TC", sans-serif; margin: 0; align-self: flex-start; }
+  .col p { margin: 0; color: #7A5F6B; font-size: 13px; align-self: flex-start; min-height: 4.8em; }
+  .stage { height: 270px; width: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; }
+  .btn { height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #F0507F, #FF8A3D); color: #fff; font: 700 14px "Yuanti TC", sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(240,80,127,.30); }
+  .lock { display: flex; align-items: flex-end; gap: 8px; cursor: pointer; border: 0; background: linear-gradient(165deg, #FFF3EA, #FFE6EC); padding: 34px 22px 10px; border-radius: 20px; color: inherit; width: 100%; justify-content: center; }
+  .lock b { font: 700 30px "Yuanti TC", sans-serif; letter-spacing: 2px; line-height: 1.25; }
+  .lock i { font: 700 15px "Yuanti TC", sans-serif; font-style: normal; color: #F0507F; line-height: 2.3; }
+  .hint { font-size: 12px; color: #7A5F6B; }
+
+  svg.logo { overflow: visible; filter: drop-shadow(0 6px 8px #F0507F40); }
+  .logo .p, .logo .ball { transform-box: fill-box; transform-origin: 50% 100%; }
+  .logo.play .p, .logo.play .ball { animation-duration: var(--t, 1.5s); animation-fill-mode: both; animation-timing-function: cubic-bezier(.35, .1, .35, 1); }
+
+  /* ===== 版本一「頂球」:小球跳到 P 頭上,P 被壓扁再把它彈飛 ===== */
+  @keyframes a-ball {
+    0%   { transform: translate(0, 0) scale(1, 1); }
+    7%   { transform: translate(0, 0) scale(1.2, .76); }
+    24%  { transform: translate(-18px, -108px) scale(.94, 1.06); }
+    38%  { transform: translate(-37px, -72px) scale(1.14, .84); }
+    54%  { transform: translate(-28px, -128px) scale(.93, 1.08); }
+    72%  { transform: translate(0, 0) scale(1.24, .74); }
+    82%  { transform: translate(0, -14px) scale(.98, 1.02); }
+    91%  { transform: translate(0, 0) scale(1.1, .9); }
+    100% { transform: translate(0, 0) scale(1, 1); }
+  }
+  @keyframes a-p {
+    0%, 32% { transform: scale(1, 1); }
+    38%  { transform: scale(1.15, .83); }
+    48%  { transform: scale(.91, 1.12); }
+    58%  { transform: scale(1.06, .94); }
+    68%  { transform: scale(.97, 1.03); }
+    78%, 100% { transform: scale(1, 1); }
+  }
+  .logo.play.a .p { animation-name: a-p; } .logo.play.a .ball { animation-name: a-ball; }
+
+  /* ===== 版本二「撞一下」:小球退後助跑撞上 P,P 像果凍一樣左右晃 ===== */
+  @keyframes b-ball {
+    0%   { transform: translate(0, 0) scale(1, 1); }
+    8%   { transform: translate(0, 0) scale(1.15, .84); }
+    26%  { transform: translate(24px, -10px) scale(1, 1); }
+    34%  { transform: translate(26px, 0) scale(1.14, .86); }
+    46%  { transform: translate(-33px, 0) scale(.8, 1.16); }
+    60%  { transform: translate(-8px, -20px) scale(1.02, .98); }
+    72%  { transform: translate(0, 0) scale(1.2, .78); }
+    82%  { transform: translate(0, -7px) scale(1, 1); }
+    91%  { transform: translate(0, 0) scale(1.07, .93); }
+    100% { transform: translate(0, 0) scale(1, 1); }
+  }
+  @keyframes b-p {
+    0%, 42% { transform: skewX(0) scale(1, 1); }
+    47%  { transform: skewX(12deg) scale(.95, 1.04); }
+    57%  { transform: skewX(-9deg) scale(1.03, .98); }
+    67%  { transform: skewX(6deg) scale(.99, 1.01); }
+    77%  { transform: skewX(-3.5deg); }
+    87%  { transform: skewX(1.5deg); }
+    100% { transform: skewX(0) scale(1, 1); }
+  }
+  .logo.play.b .p { animation-name: b-p; } .logo.play.b .ball { animation-name: b-ball; }
+
+  /* ===== 版本三「一起跳」:P 跳起來落地,把小球震到空中,小球落地 P 再抖一下 ===== */
+  @keyframes c-p {
+    0%   { transform: translateY(0) scale(1, 1) rotate(0); }
+    9%   { transform: translateY(0) scale(1.15, .82); }
+    24%  { transform: translateY(-28px) scale(.9, 1.13) rotate(-5deg); }
+    33%  { transform: translateY(-32px) scale(1, 1) rotate(-3deg); }
+    44%  { transform: translateY(0) scale(1.2, .78) rotate(0); }
+    54%  { transform: translateY(-6px) scale(.94, 1.07); }
+    63%  { transform: translateY(0) scale(1.05, .95); }
+    72%  { transform: translateY(0) scale(1, 1); }
+    82%  { transform: translateY(0) scale(1.04, .96); }
+    90%  { transform: translateY(0) scale(.99, 1.01); }
+    100% { transform: translateY(0) scale(1, 1) rotate(0); }
+  }
+  @keyframes c-ball {
+    0%, 42% { transform: translateY(0) scale(1, 1); }
+    46%  { transform: translateY(0) scale(1.28, .7); }
+    62%  { transform: translateY(-78px) scale(.9, 1.1); }
+    78%  { transform: translateY(0) scale(1.26, .72); }
+    87%  { transform: translateY(-12px) scale(.98, 1.02); }
+    94%  { transform: translateY(0) scale(1.08, .92); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+  .logo.play.c .p { animation-name: c-p; } .logo.play.c .ball { animation-name: c-ball; } .logo.c { --t: 1.7s; }
+
+  @media (prefers-reduced-motion: reduce) { .logo .p, .logo .ball { animation: none !important; } }
+</style>
+</head>
+<body>
+<h1>揪學 Popjio logo:C4 漸層 P 的三種彈跳動畫</h1>
+<p class="lead">每個版本都會自己重播(彈完停一下再彈)。下面那一排是實際放在頁首的大小,滑鼠移上去或點一下會彈。</p>
+<div class="cols" id="cols"></div>
+
+<script>
+  let uid = 0;
+  const PSHAPE = 'M53 10C73 10 88 25 88 44C88 63 73 76 54 76C51 76 48.5 75.7 46 75V83C46 90.5 41 96 34 96C27 96 22 90.5 22 83V42C22 23 35 10 53 10Z';
+  const jelly = d => { const id = ++uid; return `<defs>
+      <linearGradient id="g${id}" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#FF9DB9"/><stop offset="0.55" stop-color="#F0507F"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+      <radialGradient id="s${id}" cx="0.35" cy="0.25" r="0.9"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#7a0f3a" stop-opacity="0.22"/></radialGradient>
+      <radialGradient id="l${id}" cx="0.35" cy="0.22" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <clipPath id="c${id}"><path d="${d}"/></clipPath></defs>
+    <path d="${d}" fill="url(#g${id})"/><path d="${d}" fill="url(#l${id})"/><path d="${d}" fill="url(#s${id})"/>
+    <g clip-path="url(#c${id})"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" transform="translate(2.2 2.6)"/></g>
+    <ellipse cx="38" cy="27" rx="9" ry="4.5" fill="#fff" opacity=".75" transform="rotate(-32 38 27)"/><circle cx="28" cy="38" r="2.2" fill="#fff" opacity=".7"/>
+    <ellipse cx="55" cy="43" rx="11.5" ry="11" fill="#fff" opacity=".95"/><ellipse cx="55" cy="44" rx="11.5" ry="11" fill="none" stroke="#C93467" stroke-opacity=".25" stroke-width="1.5"/>`; };
+  const ball = (cx, cy, r) => { const id = ++uid; return `<defs><radialGradient id="b${id}" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFD9A8"/><stop offset="0.6" stop-color="#FF9E4F"/><stop offset="1" stop-color="#F07A2B"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#b${id})"/><ellipse cx="${cx - r * 0.35}" cy="${cy - r * 0.4}" rx="${r * 0.3}" ry="${r * 0.17}" fill="#fff" opacity=".8" transform="rotate(-30 ${cx - r * 0.35} ${cy - r * 0.4})"/>`; };
+  const logo = (size, cls) => `<svg class="logo ${cls}" width="${size}" height="${size}" viewBox="0 0 110 110" aria-hidden="true">
+    <ellipse cx="58" cy="102" rx="40" ry="3.2" fill="#C93467" opacity=".14"/>
+    <g transform="translate(4 4)"><g class="p">${jelly(PSHAPE)}</g><g class="ball">${ball(92, 86.5, 9.5)}</g></g></svg>`;
+  const play = el => { el.classList.remove('play'); el.getBoundingClientRect(); el.classList.add('play'); };
+
+  const V = [
+    ['a', '版本一「頂球」', '小球跳到 P 的頭上,P 被壓扁,再把小球彈得更高;小球落回原位彈兩下。像兩個在玩。最有互動感。'],
+    ['b', '版本二「撞一下」', '小球往後退、助跑撞上 P,P 像果凍一樣左右晃幾下才停,小球被彈回去。最 Q、最像果凍。'],
+    ['c', '版本三「一起跳」', 'P 自己蹲下跳起來,落地那一下把小球震到空中;小球落地時 P 再抖一下。動作最大、最活潑。'],
+  ];
+  document.getElementById('cols').innerHTML = V.map(([k, t, d]) => `<section class="col">
+    <h2>${t}</h2><p>${d}</p>
+    <div class="stage">${logo(170, k + ' big')}</div>
+    <button class="btn" data-k="${k}">再播一次</button>
+    <button class="lock" data-k="${k}" aria-label="揪學 Popjio">${logo(64, k + ' small')}<b>揪學</b><i>Popjio</i></button>
+    <span class="hint">滑鼠移到上面這個 logo 試試</span></section>`).join('');
+  document.querySelectorAll('.logo.big').forEach((el, i) => { setTimeout(() => { play(el); setInterval(() => play(el), 3000); }, 300 + i * 400); });
+  document.querySelectorAll('.btn').forEach(b => b.onclick = () => play(b.parentNode.querySelector('.logo.big')));
+  document.querySelectorAll('.lock').forEach(b => { const el = b.querySelector('.logo'); b.onmouseenter = b.onclick = () => play(el); });
+</script>
+</body>
+</html>
