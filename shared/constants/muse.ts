@@ -5,6 +5,7 @@ export const MUSE_HEADERS = {
   batch: '批次',
   permalink: '貼文連結',
   postedAt: '發文日期',
+  contentKind: '內容類型',
   content: '內容',
   needUnified: '需求類型_統一',
   needRaw: '需求類型_原始',
