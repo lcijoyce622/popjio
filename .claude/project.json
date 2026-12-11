@@ -19,15 +19,19 @@
     "reviewer": ""
   },
   "commands": {
-    "install": "",
-    "dev": "",
-    "check": [],
-    "test": "",
-    "build": ""
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "check": [
+      "npm run typecheck",
+      "npm run lint",
+      "npm run format:check"
+    ],
+    "test": "npm run test:unit && npm run test:e2e",
+    "build": "npm run generate"
   },
   "devServer": {
-    "port": null,
-    "url": ""
+    "port": 3000,
+    "url": "http://localhost:3000"
   },
   "variants": [],
   "ticketDir": "tickets/",

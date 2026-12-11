@@ -1,0 +1,10 @@
+design/
+docs/
+plan/
+sandbox/
+.output/
+.nuxt/
+.wrangler/
+package-lock.json
+*.md
+.claude/
