@@ -1,6 +1,12 @@
 // Muse CSV 的一列轉成總表的一列;規則見 docs/sheet.md「整理資料的轉換規則」
 import { ACTIVE_STATUS } from '../constants/sheet'
-import { INTERNAL_HEADERS, MUSE_HEADERS, NO_VALUES, REJECT_REASONS } from '../constants/muse'
+import {
+  INTERNAL_HEADERS,
+  MUSE_HEADERS,
+  NO_VALUES,
+  NOT_DUPLICATE_VALUES,
+  REJECT_REASONS,
+} from '../constants/muse'
 import {
   makeExcerpt,
   resolveCategories,
@@ -64,7 +70,8 @@ export function convertMuseRow(
   const permalink = parsePermalink(get(MUSE_HEADERS.permalink))
   if (!permalink) return { ok: false, skipped: { line, reason: SKIP_MESSAGES.permalink } }
   const flag = get(MUSE_HEADERS.duplicate)
-  if (flag && !isNo(flag)) return { ok: false, skipped: { line, reason: SKIP_MESSAGES.flagged } }
+  const notDuplicate = (NOT_DUPLICATE_VALUES as readonly string[]).includes(flag.toLowerCase())
+  if (flag && !notDuplicate) return { ok: false, skipped: { line, reason: SKIP_MESSAGES.flagged } }
   const date = resolveDate(get(MUSE_HEADERS.postedAt))
   if (!date) return { ok: false, skipped: { line, reason: SKIP_MESSAGES.date } }
 
