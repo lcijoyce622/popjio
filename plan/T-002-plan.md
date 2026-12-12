@@ -287,7 +287,7 @@ updated: 2026-12-12
   - 步驟:1. 開 `https://docs.google.com/spreadsheets/d/<代碼>/pub?output=csv`
   - 預期:不是 CSV 內容(顯示找不到或要登入)
   - 佐證:截圖
-- [ ] **MAN-05** 試做 1 量時間、寫回技術設計(AC-12)
+- [x] **MAN-05** 試做 1 量時間、寫回技術設計(AC-12) — ✅ 手動「更新網站」38 秒(2026-12-12 10:54:55→10:55:33)、推程式 46 秒(2026-12-11 19:01:27→19:02:13),兩次都成功並讀真試算表;已寫回技術設計(佐證:`gh run list` 輸出;來源:GitHub Actions 部署紀錄)
   - 前置:合進 dev
   - 步驟:1. 使用者在手機 GitHub App 按「更新網站」選 dev 2. 推一次 dev 3. `gh run list --workflow deploy.yml --branch dev --limit 2 --json createdAt,updatedAt,event,conclusion`
   - 預期:兩次都成功、各自 5 分鐘內;結果寫進技術設計「要先試做」表與決策紀錄
