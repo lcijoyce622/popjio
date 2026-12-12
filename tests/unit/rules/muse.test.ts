@@ -255,6 +255,7 @@ describe('convertMuseRow', () => {
       ok: false,
     })
     expect(convertMuseRow(record({ 重複標記: '重複' }), 3)).toMatchObject({ ok: false })
+    expect(convertMuseRow(record({ 重複標記: '無' }), 3)).toMatchObject({ ok: true })
     expect(convertMuseRow(record({ 發文日期: '' }), 4)).toMatchObject({ ok: false })
   })
 
