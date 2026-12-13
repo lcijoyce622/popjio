@@ -58,7 +58,7 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 錯誤頁 | 下架、找不到頁面、讀不到資料三種畫面 | 共用 | `app/error.vue` | 新增 |
 | 打包只讀一次 | 打包期間同一份資料只讀一次試算表 | 共用(打包時) | `server/services/prerender-once.ts` | 新增 |
 | 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次 | 聯絡 | `app/composables/useLeaveConfirm.ts` | 新增 |
-| 收藏與分享 | 收藏存在瀏覽器;分享目前網址 | 再回來 | `app/composables/useFavorites.ts`、`app/pages/favorites.vue` | 新增 |
+| 收藏與分享 | 收藏與看過存在瀏覽器;分享目前網址;底部提示條 | 再回來 | `app/composables/useFavorites.ts`、`useSeen.ts`、`useShare.ts`、`useToast.ts`、`useFavoriteListings.ts`、`app/pages/favorites.vue`、`app/components/common/Toast.vue`、`ShareButton.vue`、`app/components/listing/FavoriteButton.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
 | 統計 | cookie 同意提示;同意後才載入 GTM／GA4;送事件 | 看成效 | `app/plugins/analytics.client.ts`、`app/composables/useAnalytics.ts` | 新增 |
 | 打包與部署 | GitHub Actions:推程式、手動「更新網站」、每天一次 → 打包 → 部署到 Cloudflare | 上線 | `.github/workflows/deploy.yml` | 新增 |
@@ -240,6 +240,31 @@ function useThreadsEmbed(container: Ref<HTMLElement | null>, permalink: MaybeRef
 function useLeaveConfirm(): { state: Ref<'closed' | 'open'>; pendingUrl: Ref<string | null>; request(url: string, trigger: HTMLElement): void; confirm(): void; cancel(): void }  // 今天(台北)確認過就直接開新分頁,沒有先跳提醒;儲存不能用時當作沒確認過
 // useListings 另回 loaded(useAsyncData 的回傳值,可 await),給列表頁打包時登記詳情網址用
 
+// shared/rules/id-list.ts(T-005)
+type StoredIdsStatus = 'unknown' | 'ready' | 'unavailable'           // 還沒讀、讀到了、瀏覽器不給存取
+function parseIdList(raw: string | null): string[]                 // null、壞掉的 JSON、不是陣列都回 [];只留非空字串,重複的留第一次出現的
+function toggleId(list: readonly string[], id: string): string[]   // 有就拿掉、沒有放最前面
+function addRecent(list: readonly string[], id: string, limit: number): string[]  // 放最前面(已有就移到最前面),只留 limit 個
+function removeIds(list: readonly string[], ids: readonly string[]): string[]
+
+// shared/rules/favorites.ts(T-005)
+interface FavoriteSplit { listings: Listing[]; goneIds: string[] }  // goneIds = 資料裡找不到(已下架)
+type FavoritesStatus = 'loading' | 'ready' | 'empty' | 'error'
+function splitFavorites(ids: readonly string[], items: readonly Listing[]): FavoriteSplit  // 照收藏順序
+function toFavoritesStatus(input: { storage: StoredIdsStatus; ids: readonly string[]; pending: boolean; error?: unknown; hasData: boolean }): FavoritesStatus  // 儲存未讀 → loading;沒收藏 → empty(不等資料);資料讀取中 → loading;失敗 → error
+
+// shared/rules/share.ts(T-005)
+type ShareMethod = 'system' | 'copy'
+function shareMethod(env: { canShare: boolean; coarse: boolean }): ShareMethod  // 有系統分享而且是觸控螢幕才 system
+
+// app/composables/(T-005)
+function useStoredIds(key: StoredIdsKey): { status: ComputedRef<StoredIdsStatus>; ids: ComputedRef<string[]>; load(): void; save(next: string[]): boolean }  // load 只讀一次;save 失敗回 false 並改 unavailable
+function useFavorites(): { status: ComputedRef<StoredIdsStatus>; ids: ComputedRef<string[]>; isFavorite(id: string): boolean; toggle(id: string): void; removeMany(ids: readonly string[]): void }  // 存不進去時提示「這個瀏覽器不能儲存收藏」
+function useSeen(): { isSeen(id: string): boolean; markSeen(id: string): void }  // 最多 SEEN_LIMIT 則,存不進去不提示
+function useToast(): { toast: Readonly<Ref<{ message: string; seq: number } | null>>; show(message: string): void }  // 顯示 TOAST_MS 毫秒,新的蓋掉舊的
+function useShare(): { share(): Promise<void> }  // 手機系統分享、其他複製 window.location.href;進行中不重複觸發
+function useFavoriteListings(): { status: ComputedRef<FavoritesStatus>; listings: ComputedRef<Listing[]>; removedCount: Readonly<Ref<number>>; dismissRemoved(): void; builtAt: ComputedRef<string | undefined> }  // 在瀏覽器端讀整份資料檔;已下架的自動從收藏移除,removedCount 記移除幾則(資料讀不到時不移除)
+
 // server/services/prerender-once.ts(T-004)
 function prerenderOnce<T>(key: string, fn: () => Promise<T>): Promise<T>  // 打包期間同一個 key 只跑一次(失敗也重用),否則每次跑
 ```
@@ -268,7 +293,7 @@ function prerenderOnce<T>(key: string, fn: () => Promise<T>): Promise<T>  // 打
 
 欄位用標題名稱對應;多的欄位忽略;缺必要欄位就是 `SHEET_FORMAT`。打包只取公開欄位,內部欄位不會被帶出去。
 
-瀏覽器儲存(`localStorage`,鍵名集中在常數檔):收藏的 `id`、離站提醒最後確認日期、cookie 同意結果。
+瀏覽器儲存(`localStorage`,鍵名集中在常數檔):收藏的 `id`、看過的 `id`(最多 500 則)、離站提醒最後確認日期、cookie 同意結果。
 
 ## 擴充點
 
@@ -302,7 +327,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 | `id` 重複 | 保留第一筆,列在執行摘要 |
 | 帳號在排除名單 | 打包排除(包含已經上架的) |
 | 原作者刪文 | `check-links` 每週把打不開的改成失效 |
-| 收藏的 `id` 已不在 | 收藏頁顯示灰色「這則已下架」 |
+| 收藏的 `id` 已不在 | 打開收藏頁時自動從收藏移除,提示「有 N 則收藏已經下架,已幫你從收藏移除」(T-005 使用者決定,2026-12-13);資料讀不到時不移除 |
 | 詳情網址的 `id` 已不在 | 404 頁(出錯版 logo +「這則已下架」) |
 | Threads 嵌入載不出來 | 見「狀態」 |
 | GTM 被擋 | 網站功能不受影響 |
