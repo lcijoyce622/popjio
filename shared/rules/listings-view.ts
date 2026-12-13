@@ -1,5 +1,5 @@
 import { LISTING_TYPES, type ListingType } from '../constants/listing'
-import type { ListingsFile } from '../types/listing'
+import type { Listing, ListingsFile } from '../types/listing'
 import { latestPerType } from './filter'
 
 export type ListingsScope = 'meta' | 'latest' | ListingType
@@ -26,4 +26,26 @@ export function toListingsStatus(input: {
   if (input.pending) return 'loading'
   if (input.error || !input.data) return 'error'
   return input.data.items.length === 0 ? 'empty' : 'ready'
+}
+
+export interface ListingPick {
+  builtAt: string
+  item: Listing | null
+}
+
+export type ListingStatus = 'loading' | 'ready' | 'missing' | 'error'
+
+// 詳情頁只帶這一則;找不到 item 是 null
+export function pickListing(file: ListingsFile, id: string): ListingPick {
+  return { builtAt: file.builtAt, item: file.items.find((i) => i.id === id) ?? null }
+}
+
+export function toListingStatus(input: {
+  pending: boolean
+  error?: unknown
+  data?: ListingPick | null
+}): ListingStatus {
+  if (input.pending) return 'loading'
+  if (input.error || !input.data) return 'error'
+  return input.data.item === null ? 'missing' : 'ready'
 }

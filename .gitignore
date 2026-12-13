@@ -10,3 +10,4 @@ playwright-report/
 .data/
 sandbox/
 .claude/settings.local.json
+.obsidian/

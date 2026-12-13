@@ -3,7 +3,7 @@ import type { ListingsFile } from '#shared/types/listing'
 
 // 讀 /data/listings.json,在打包時就挑出這一頁要的部分;下載過的範圍直接用
 export function useListings(scope: ListingsScope) {
-  const { data, status, error, refresh } = useAsyncData(
+  const asyncData = useAsyncData(
     `listings:${scope}`,
     () => $fetch<ListingsFile>('/data/listings.json'),
     {
@@ -11,6 +11,7 @@ export function useListings(scope: ListingsScope) {
       getCachedData: (key, app) => app.payload.data[key] ?? app.static.data[key],
     },
   )
+  const { data, status, error, refresh } = asyncData
 
   const listingsStatus = computed(() =>
     toListingsStatus({
@@ -20,5 +21,6 @@ export function useListings(scope: ListingsScope) {
     }),
   )
 
-  return { status: listingsStatus, file: data, refresh }
+  // loaded 可以 await:打包時等資料讀回來
+  return { status: listingsStatus, file: data, refresh, loaded: asyncData }
 }

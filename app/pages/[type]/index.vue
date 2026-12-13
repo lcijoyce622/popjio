@@ -10,7 +10,8 @@ import {
   toListQuery,
 } from '#shared/rules/filter'
 import { categoryLabel, countyLabel, toListingType, typeLabel } from '#shared/rules/labels'
-import type { ListFilters } from '#shared/types/listing'
+import { listingPath } from '#shared/rules/links'
+import type { Listing, ListFilters } from '#shared/types/listing'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +26,18 @@ const title = typeLabel(type)
 
 useHead({ title })
 
-const { status, file } = useListings(type)
+const { status, file, loaded } = useListings(type)
+const nuxtApp = useNuxtApp()
+
+// 打包時登記這一類每一則的詳情頁網址(資料要到 onServerPrefetch 才讀回來)
+if (import.meta.prerender) {
+  onServerPrefetch(async () => {
+    await loaded
+    const items = file.value?.items
+    if (items)
+      nuxtApp.runWithContext(() => prerenderRoutes(items.map((i: Listing) => listingPath(i.id))))
+  })
+}
 const urlFilters = useListFilters(type)
 const today = useToday(() => file.value?.builtAt)
 
