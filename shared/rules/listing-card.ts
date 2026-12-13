@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../constants/listing'
+import { CATEGORIES, type CategoryCode } from '../constants/listing'
 import type { Listing } from '../types/listing'
 import { daysBetween } from './date'
 import { isNew } from './filter'
@@ -14,10 +14,25 @@ export interface CardText {
   place: string
   ago: string
   isSelf: boolean
+  mainCategory: CategoryCode | null
 }
 
-// 卡片要顯示的文字;元件只負責排版
-export function describeListing(listing: Listing, today: string): CardText {
+// 有選類別時,這則有的選取類別排前面,其他照原順序
+function orderCategories(
+  categories: readonly CategoryCode[],
+  focus: readonly CategoryCode[],
+): CategoryCode[] {
+  const picked = categories.filter((c) => focus.includes(c))
+  return [...picked, ...categories.filter((c) => !focus.includes(c))]
+}
+
+// 卡片要顯示的文字;元件只負責排版。focus 是列表頁目前選的類別(首頁不傳)
+export function describeListing(
+  listing: Listing,
+  today: string,
+  focus: readonly CategoryCode[] = [],
+): CardText {
+  const categories = orderCategories(listing.categories, focus)
   const badges: CardBadge[] = []
   if (isNew(listing.listedAt, today)) badges.push({ text: '新', kind: 'new' })
 
@@ -25,7 +40,7 @@ export function describeListing(listing: Listing, today: string): CardText {
   badges.push({ text: typeText, kind: 'type' })
 
   if (listing.isOrg) badges.push({ text: '補習班／學校', kind: 'org' })
-  for (const code of listing.categories) {
+  for (const code of categories) {
     const label = CATEGORIES.find((c) => c.code === code)?.label
     if (label) badges.push({ text: label, kind: 'category' })
   }
@@ -36,5 +51,11 @@ export function describeListing(listing: Listing, today: string): CardText {
   const days = daysBetween(listing.listedAt, today)
   const ago = days <= 0 ? '今天收錄' : `${days} 天前收錄`
 
-  return { badges, place, ago, isSelf: listing.source === 'self' }
+  return {
+    badges,
+    place,
+    ago,
+    isSelf: listing.source === 'self',
+    mainCategory: categories[0] ?? null,
+  }
 }

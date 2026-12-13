@@ -9,7 +9,7 @@ import {
   sortListings,
   toListQuery,
 } from '#shared/rules/filter'
-import { toListingType, typeLabel } from '#shared/rules/labels'
+import { categoryLabel, countyLabel, toListingType, typeLabel } from '#shared/rules/labels'
 import type { ListFilters } from '#shared/types/listing'
 
 const route = useRoute()
@@ -44,6 +44,27 @@ const viewStatus = computed(() => {
   return results.value.length === 0 ? 'empty' : 'ready'
 })
 
+// 往下滑、篩選區捲出畫面後,頂端黏一條目前條件;按「改條件」捲回篩選區
+const filtersBox = ref<{ $el: HTMLElement; focusSearch: () => void } | null>(null)
+const filtersEl = computed(() => filtersBox.value?.$el ?? null)
+const filtersOut = useScrolledPast(filtersEl)
+
+const conditionParts = computed(() => {
+  const f = filters.value
+  const parts = [
+    ...f.categories.map(categoryLabel),
+    ...(f.county ? [countyLabel(f.county)] : []),
+    ...(f.onlyNew ? ['只看本週新增'] : []),
+  ]
+  return parts.length > 0 ? parts : ['全部']
+})
+
+function editFilters() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  filtersEl.value?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  filtersBox.value?.focusSearch()
+}
+
 function onFilters(next: ListFilters) {
   requested.value = next
   router.replace({ query: toListQuery(next) }).finally(() => {
@@ -58,7 +79,13 @@ function clearFilters() {
 
 <template>
   <div class="list-page">
-    <ListingFilters :type="type" :filters="filters" @update:filters="onFilters" />
+    <ListingConditionBar
+      v-if="filtersOut"
+      :title="title"
+      :parts="conditionParts"
+      @edit="editFilters"
+    />
+    <ListingFilters ref="filtersBox" :type="type" :filters="filters" @update:filters="onFilters" />
 
     <div class="list-head">
       <h1 class="t-page">{{ title }}</h1>
@@ -82,7 +109,13 @@ function clearFilters() {
 
     <template v-else-if="viewStatus === 'ready'">
       <div class="grid">
-        <ListingCard v-for="item in shown" :key="item.id" :listing="item" :today="today" />
+        <ListingCard
+          v-for="item in shown"
+          :key="item.id"
+          :listing="item"
+          :today="today"
+          :focus="filters.categories"
+        />
       </div>
       <div v-if="hasMore" ref="sentinel" class="sentinel" aria-hidden="true" />
     </template>

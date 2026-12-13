@@ -1,4 +1,10 @@
-import { COUNTIES, LISTING_SUBTYPES, LISTING_TYPES, type ListingType } from '../constants/listing'
+import {
+  CATEGORIES,
+  COUNTIES,
+  LISTING_SUBTYPES,
+  LISTING_TYPES,
+  type ListingType,
+} from '../constants/listing'
 
 // 代碼查中文名稱;查不到回空字串
 
@@ -11,6 +17,10 @@ export function subtypeLabel(code: string | null): string {
   if (!code) return ''
   const all: readonly { code: string; label: string }[] = Object.values(LISTING_SUBTYPES).flat()
   return all.find((s) => s.code === code)?.label ?? ''
+}
+
+export function categoryLabel(code: string): string {
+  return CATEGORIES.find((c) => c.code === code)?.label ?? ''
 }
 
 export function countyLabel(code: string): string {

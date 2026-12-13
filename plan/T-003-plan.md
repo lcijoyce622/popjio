@@ -4,7 +4,7 @@ status: shipped
 size: 大
 mode: 陪跑
 branch: feat/T-003-home-list
-verified: tree:ed3d3054156d2f6dde7e9fe187dc8b114568cadc
+verified: tree:8dcdba8fbdf3d854c9201dd7fb610ca3af269ad0
 updated: 2026-12-13
 ---
 
@@ -88,6 +88,12 @@ updated: 2026-12-13
 - [新增] `app/components/layout/HeaderMenu.vue` — 頁首「更多」選單(改動審查後加)
 - [新增] `app/composables/useInfiniteList.ts` — 滑到底載入下一批(改動審查後加)
 - [新增] `shared/rules/labels.ts` — 代碼查顯示名稱、合法入口判斷(改動審查後加)
+- [修改] `shared/rules/parse.ts` — 讀試算表「類型」改用 `sheetLabel` 對照(入口改名,使用者要求)
+- [修改] `docs/product.md`、`docs/sheet.md` — 入口名稱(使用者要求)
+- [新增] `app/components/listing/ConditionBar.vue`、`app/composables/useScrolledPast.ts`、`app/components/common/EntryIcon.vue` — 條件列、偵測捲出篩選區、共用入口圖示(UI/UX 審視後,使用者選)
+- [新增] `app/utils/entry-icon-paths.ts` — 入口圖示線條路徑(給 `EntryIcon` 用)
+- [修改] `design/design-system.html` — 已選標籤樣式改成 K(使用者選)
+- [不進這張] `app/composables/useHeroFx.ts` — 互動試用版,使用者決定都不要,待刪
 - [不進這張] `.obsidian/app.json`、`.obsidian/appearance.json`、`.obsidian/core-plugins.json`、`.obsidian/workspace.json` — 本機筆記軟體設定
 - [不進這張] `zz-shot.mjs` — 暫時的截圖腳本
 
@@ -107,15 +113,15 @@ updated: 2026-12-13
 
 ### 介面(UI)
 
-- [x] **UI-01** 手機首頁四個入口與區塊(AC-1)— 自動 — ✅ 手機首頁四個入口、依類別逛、本週新收錄都在(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:`toHaveAttribute` 找不到入口)
+- [x] **UI-01** 手機首頁四個入口與區塊(AC-1)— 自動 — ✅ 手機首頁四個入口(泡泡各有圖示)、依類別逛、本週新收錄 4 張都在(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(tree:83bcbeec…,範例資料);先失敗:舊版(改動前程式)跑同一條測試失敗:`toHaveAttribute` 找不到入口)
   - 前置:範例資料,寬 375
-  - 預期:四顆入口連到 `/course`、`/model`、`/seeking`、`/space`;「我想學」泡泡寬度大於其他三顆;有「本週更新於」一行、本週新收錄 3 張卡片、免責連結
-  - 判斷:量 `getBoundingClientRect().width`,我想學 > 其他三顆各自;卡片數 `toHaveCount(3)`;免責連結 `href` 等於 `/disclaimer`
+  - 預期:四顆入口連到 `/course`、`/model`、`/seeking`、`/space`;「找老師」泡泡寬度大於其他三顆、每顆泡泡有 1 個圖示、找學生泡泡看得到「老師看這裡」;有「本週更新於…・每週一更新」一行、本週新收錄 4 張卡片、免責連結
+  - 判斷:量 `getBoundingClientRect().width`,找老師 > 其他三顆各自;卡片數 `toHaveCount(4)`;免責連結 `href` 等於 `/disclaimer`
   - 佐證:測試輸出、截圖
-- [x] **UI-02** 本週新收錄是最新三則(AC-1)— 自動 — ✅ 依序 LIST001、SAMPLE01、LIST002(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:本週新收錄卡片不存在)
+- [x] **UI-02** 本週新收錄是四種各最新一則(AC-1,第二輪改)— 自動 — ✅ 依序 LIST001、LIST050、SAMPLE03、SAMPLE04(找老師、徵模特、找學生、找空間各最新一則),電腦四張同一排(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(tree:83bcbeec…,範例資料);先失敗:改規則前 `toEqual` 順序不符)
   - 前置:範例資料
-  - 預期:三張卡片依序連到 `/p/LIST001`、`/p/SAMPLE01`、`/p/LIST002`
-  - 判斷:三個 `href` 照順序全等
+  - 預期:四張卡片依序連到 `/p/LIST001`、`/p/LIST050`、`/p/SAMPLE03`、`/p/SAMPLE04`;寬 1280 四張 `top` 相同
+  - 判斷:四個 `href` 照順序全等
   - 佐證:測試輸出
 - [x] **UI-03** 依類別逛連到篩好的列表(AC-1)— 自動 — ✅ 點美睫到 `/course?cat=lash`(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:找不到依類別逛)
   - 前置:範例資料
@@ -149,29 +155,48 @@ updated: 2026-12-13
   - 預期:頁尾文字「網站最後更新:MM/DD HH:mm」,等於 `builtAt` 換成台北時間
   - 判斷:測試裡用 `Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei'})` 算出字串,文字全等
   - 佐證:測試輸出
-- [x] **UI-09** 關掉 JavaScript 也看得到卡片(AC-14)— 自動 — ✅ 關 JavaScript 首頁與 /course 有卡片(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:`toHaveCount` 卡片 0 張)
+- [x] **UI-09** 關掉 JavaScript 也看得到卡片(AC-14)— 自動 — ✅ 關 JavaScript 首頁 4 張、/course 20 張卡片(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(tree:83bcbeec…,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:`toHaveCount` 卡片 0 張)
   - 前置:`browser.newContext({ javaScriptEnabled: false })`
   - 步驟:開 `/` 和 `/course`
-  - 預期:首頁 HTML 有 3 張卡片;`/course` 有 20 張卡片,第一張含 `LIST001` 的開頭一小段
+  - 預期:首頁 HTML 有 4 張卡片;`/course` 有 20 張卡片,第一張含 `LIST001` 的開頭一小段
   - 判斷:`toHaveCount`;`toContainText`
   - 佐證:測試輸出
-- [x] **UI-10** 字級與三種寬度排法(AC-15)— 自動 + 手動 — ✅ 字級與 375 一欄、768 兩欄、1280 三欄全等;篩選列平板、電腦搜尋與縣市同一排、手機各一排(驗收把關後補,先失敗:舊打包版 768、1280 `Expected: 138 Received: 240`);標題在篩選列下面、「共 N 則」與標題同一行(第 2 次把關後補,先失敗:舊打包版 768、1280 `Expected: > 138 Received: 84`);手動:三種寬度跟設計圖並排,排法一致(佐證:`.git/task/T-003/shots/compare-home-*.png`、`compare-course-*.png`;佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:字級與欄數不符)
+- [x] **UI-10** 字級與三種寬度排法(AC-15)— 自動 + 手動 — ✅ 字級與 375 一欄、768 兩欄、1280 三欄全等;篩選列平板、電腦搜尋與縣市同一排、手機各一排(驗收把關後補,先失敗:舊打包版 768、1280 `Expected: 138 Received: 240`);標題在篩選列下面、「共 N 則」與標題同一行(第 2 次把關後補,先失敗:舊打包版 768、1280 `Expected: > 138 Received: 84`);縣市下拉 `appearance: none`、右內距 ≥ 40、svg 箭頭;手動:三種寬度跟設計圖並排,排法一致(首頁電腦本週新收錄 4 張一排、設計圖 3 張,為使用者決定)(佐證:`.git/task/T-003/shots/compare-home-*.png`、`compare-course-*.png`,tree:83bcbeec… 版重拍;`npx playwright test` 51 passed、`npx vitest run` 106 passed(tree:83bcbeec…,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:字級與欄數不符)
   - 前置:範例資料
-  - 預期:首頁大標電腦 36px、手機 30px;列表頁標題電腦 24px、手機 20px;卡片手機 375 一欄、平板 768 兩欄、電腦 1280 三欄;篩選列平板、電腦搜尋框與縣市同一排,手機縣市在搜尋框下一排(驗收把關後補)
+  - 預期:首頁大標電腦 36px、手機 30px;列表頁標題電腦 24px、手機 20px;卡片手機 375 一欄、平板 768 兩欄、電腦 1280 三欄;篩選列平板、電腦搜尋框與縣市同一排,手機縣市在搜尋框下一排(驗收把關後補);縣市下拉 `appearance: none`、右內距至少 40px、背景圖是 svg 箭頭(commit 後補)
   - 判斷:`getComputedStyle().fontSize` 全等;同一列卡片的 `top` 相同的張數 = 欄數;搜尋框與縣市的 `top` 平板、電腦相等,手機縣市較大;標題 `top` 大於搜尋框;「共 N 則」與標題底邊差小於 8px
   - 佐證:測試輸出;三種寬度跟設計圖並排截圖(手動)
 
-- [x] **UI-11** 每頁只帶自己需要的資料(作法選擇)— 自動 — ✅ /model 與首頁各自只帶自己的資料(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:沒有 `/model/_payload.json`)
+- [x] **UI-11** 每頁只帶自己需要的資料(作法選擇)— 自動 — ✅ /model 與首頁各自只帶自己的資料(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(tree:83bcbeec…,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:沒有 `/model/_payload.json`)
   - 前置:範例資料,打包版
   - 步驟:讀 `/model/_payload.json`、`/_payload.json`(首頁)
-  - 預期:`/model` 的資料只有徵模特 3 則(SAMPLE02、SAMPLE08、LIST050);首頁的只有 LIST001、SAMPLE01、LIST002 三則
-  - 判斷:回應文字含這幾個 id,不含 `LIST003`、`SAMPLE04`
+  - 預期:`/model` 的資料只有徵模特 3 則(SAMPLE02、SAMPLE08、LIST050);首頁的只有 LIST001、LIST050、SAMPLE03、SAMPLE04 四則
+  - 判斷:回應文字含這幾個 id,首頁不含 `LIST003`、`SAMPLE01`、`SAMPLE02`
   - 佐證:測試輸出
 - [x] **UI-12** 網址不會被補上結尾斜線(AC-3)— 自動 — ✅ /course 直接 200,不轉址(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:/course 不存在)
   - 步驟:`request.get('/course', { maxRedirects: 0 })`
   - 預期:直接回 200
   - 判斷:`status()` 等於 200
   - 佐證:測試輸出
+- [x] **UI-13** 卡片與篩選標籤滑過效果(AC-18,使用者要求)— 自動 — ✅ 滑過卡片上浮 2px、底色白;滑過美甲標籤底色白(佐證:`npx playwright test` 47 passed(打包版,範例資料);先失敗:加滑過樣式前的打包版 `Expected: -2 Received: 0`)
+  - 前置:寬 1280 開 `/course`
+  - 步驟:滑過第一張卡片;滑過類別「美甲」
+  - 預期:卡片 `transform` 的垂直位移 -2、背景 `rgb(255, 255, 255)`;標籤背景 `rgb(255, 255, 255)`
+  - 判斷:`expect.poll` 全等
+- [x] **UI-14** 入口名稱統一成找什麼(AC-17,使用者要求)— 自動 — ✅ 頁首、首頁泡泡、列表標題是找老師、徵模特、找學生、找空間;範例資料「類型」填我想學的刊登出現在 /course(佐證:`npx playwright test` 47 passed、`npx vitest run` 102 passed(UNIT-01 驗 `sheetLabel`,parse 測試照舊用「我想學」通過);先失敗:改動前程式跑新名稱的 `shell.spec.ts` UI-02 `element(s) not found`)
+  - 前置:範例資料
+  - 預期:顯示名稱 `['找老師','徵模特','找學生','找空間']`;`sheetLabel` 為 `['我想學','徵模特','有人想學','找空間']`
+  - 判斷:全等
+- [x] **UI-15** 往下滑出現目前條件列(AC-19)— 自動 — ✅ 篩選區捲出畫面後出現「目前條件」列,含找老師、美睫、臺中市;按改條件回到篩選區、搜尋框在畫面內、條件列消失(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(範例資料);先失敗:`toBeVisible` element(s) not found)
+  - 前置:視窗 375×400 開 `/course?cat=lash&county=taichung`(只有 2 則,812 高捲不出篩選區,改矮視窗)
+- [x] **UI-16** 首頁泡泡滑過浮起(AC-20)— 自動 — ✅ 寬 1280 滑過找老師泡泡 `scale` 為 1.06,滑過後 `filter` 為 brightness(1.06)、`transition` 含 filter(顏色漸變)(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(tree:83bcbeec…,範例資料);先失敗:`Expected: "1.06" Received: "none"`)
+- [x] **UI-17** 卡片鍵盤焦點框跟著圓角(AC-20)— 自動 — ✅ 第一張卡片連結取得焦點時外層 `outline` 為 solid 3px(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(範例資料);先失敗:outline 不符)
+- [x] **UI-18** 手機按鈕可點範圍至少 44px(需求 14)— 自動 — ✅ 寬 375 頁首入口、篩選標籤、iconbtn、linkbtn 的 `::after` 高度 ≥ 44(佐證:`npx playwright test` 51 passed、`npx vitest run` 106 passed(範例資料);先失敗:`Expected: >= 44 Received: NaN`)
+- [x] **UI-19** 頁首入口旁顯示筆數(AC-21,使用者要求)— 自動 — ✅ 範例資料頁首 `.count` 依序 50、3、1、3,等於 `/data/listings.json` 各類型筆數(佐證:`npx playwright test` 55 passed、`npx vitest run` 113 passed(tree:c82fe25f…,範例資料);先失敗:`toHaveText` element(s) not found)
+- [x] **UI-20** 找學生細項顯示名詞(AC-21)— 自動 — ✅ `/seeking` 的 SAMPLE03 卡片含「學生」、不含「想找老師」;`subtypeLabel('apprentice')` 為「學徒」(單元,第 6 次把關後補,範例資料沒有學徒)(佐證:`npx playwright test` 55 passed、`npx vitest run` 113 passed(tree:c82fe25f…,範例資料);先失敗:卡片文字含「想找老師」)
+- [x] **UI-21** 選了類別時卡片圖示與標籤以選的類別為先(AC-22)— 自動 — ✅ `/course?cat=makeup` 每張卡片第一個類別標籤是彩妝新秘;LIST007(資料是美容護膚、彩妝新秘)顯示「彩妝新秘、美容護膚」(佐證:`npx playwright test` 55 passed、`npx vitest run` 113 passed(tree:c82fe25f…,範例資料);先失敗:弄壞驗證(暫時不傳選取類別)第一個標籤多出美容護膚)
+  - 前置:範例資料 LIST007 類別改成「美容護膚、彩妝新秘」(原本只有彩妝新秘,範例資料沒有選取類別不在第一個的刊登)
+- [x] **UI-22** 首頁大圖波點背景(AC-22)— 自動 — ✅ `section.hero::before` 背景是 radial-gradient 波點(佐證:`npx playwright test` 55 passed、`npx vitest run` 113 passed(tree:c82fe25f…,範例資料);先失敗:改前 `Received: "none"`)
 
 ### 狀態(STATE)
 
@@ -253,9 +278,9 @@ updated: 2026-12-13
   - 預期:美甲被選上,卡片跟著變
   - 判斷:`aria-pressed="true"`;卡片數變少
   - 佐證:測試輸出
-- [x] **ACT-11** 從首頁進列表、頁首目前入口(需求 2)— 自動 — ✅ /course?cat=nail 頁首我想學 `aria-current=page`(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:`toHaveAttribute` 失敗)
+- [x] **ACT-11** 從首頁進列表、頁首目前入口(需求 2)— 自動 — ✅ /course?cat=nail 頁首找老師 `aria-current=page`(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:`toHaveAttribute` 失敗)
   - 前置:開 `/course?cat=nail`
-  - 預期:頁首「我想學」有 `aria-current="page"`,其他三個沒有
+  - 預期:頁首「找老師」有 `aria-current="page"`,其他三個沒有
   - 判斷:屬性全等
   - 佐證:測試輸出
 - [x] **ACT-12** 關鍵字可以打空白(AC-6)— 自動 — ✅ 「美甲 證照」可打空白並找到(佐證:`npx playwright test` 46 passed(打包版,範例資料);來源:範例資料;先失敗:舊版(改動前程式)跑同一條測試失敗:`toBeVisible` 失敗)
@@ -320,16 +345,17 @@ updated: 2026-12-13
 - [x] **UNIT-09** 一則 `excerpt:'Nail 課程'`、細項 `hourly`、縣市 `taichung`、行政區 `北區`:關鍵字 `nail`、`時租`、`臺中`、`北區` 都找得到;`美睫` 找不到 — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/filter`)
 - [x] **UNIT-10** `isNew` 以今天 `2026-12-12`:`2026-12-12`、`2026-12-06` 是 `true`;`2026-12-05` 是 `false`;`2026-12-13` 是 `true` — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/filter`)
 - [x] **UNIT-11** `sortListings` 輸入 `[A 12-10, B 12-12, C 12-10]` → `[B, A, C]` — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/filter`)
-- [x] **UNIT-12** `latestListings([course 12-01, model 12-11, space 12-09, seeking 12-10], 3)` → `[model, seeking, space]` — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/filter`)
+- [x] **UNIT-12** `latestPerType`:四種各兩則 → 依找老師、徵模特、找學生、找空間各取最新一則;缺一種就跳過;同日取原順序第一則(第二輪改) — ✅ 照列出的值全等(佐證:`npx vitest run` 106 passed;改規則前先失敗:`latestPerType is not a function`;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/filter`)
 - [x] **UNIT-13** `formatUpdatedOn('2026-12-07')` = `'12/7(一)'`;`'2026-12-13'` = `'12/13(日)'`;`null` = `null` — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `formatUpdatedOn is not a function`)
 - [x] **UNIT-14** `describeListing`:`source:'self'` 含「自助刊登」;`isOrg:true` 徽章含「補習班／學校」;`county:'unknown'` 地區是「地區未提」;`subtype:null` 的徵模特徽章是「徵模特」;收錄日等於今天是「今天收錄」 — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/listing-card`)
-- [x] **UNIT-15** `pickListings(file, 'model')` 只留 `type === 'model'`;`'latest'` 留最新三則;`'meta'` 的 `items` 是空陣列、`updatedOn`、`builtAt` 不變 — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/listings-view`)
+- [x] **UNIT-15** `pickListings(file, 'model')` 只留 `type === 'model'`;`'latest'` 留四種各最新一則(缺的入口跳過,第二輪改);`'meta'` 的 `items` 是空陣列、`updatedOn`、`builtAt` 不變 — ✅ 照列出的值全等(佐證:`npx vitest run` 100 passed;來源:測試內造的資料;先失敗:舊版 `Cannot find module shared/rules/listings-view`)
+- [x] **UNIT-21** `describeListing(…, focus)`:類別 `['skincare','makeup']` 不傳 focus → 標籤美容護膚、彩妝新秘,主圖示 skincare;focus `['makeup']` → 彩妝新秘、美容護膚,主圖示 makeup;focus 是這則沒有的類別 → 照原順序 — ✅ 全等(佐證:`npx vitest run` 113 passed;先失敗:3 failed `toEqual` 不符)
 
 每條單元測試:前置是測試裡直接造的 `Listing` 物件(欄位照 `shared/types/listing.ts`),判斷一律 `toEqual` 全等。
 
 ### 手動(MAN)
 
-- [x] **MAN-01** 三種寬度跟設計圖並排截圖(AC-15);頁首頁尾改前改後各一張 — ✅ 三種寬度跟設計圖並排排法一致;頁首改後多「⋯」選單,頁尾改後多網站最後更新,手機兩個連結一起換行(佐證:`.git/task/T-003/shots/compare-*.png`,tree:ed3d3054… 版重拍;來源:真資料打包版)
+- [x] **MAN-01** 三種寬度跟設計圖並排截圖(AC-15);頁首頁尾改前改後各一張 — ✅ 三種寬度跟設計圖並排排法一致;頁首改後多「⋯」選單,頁尾改後多網站最後更新,手機兩個連結一起換行(佐證:`.git/task/T-003/shots/compare-*.png`,tree:8dcdba8f… 版重拍(含頁首筆數、已選標籤 K、波點背景;手機頁首「找空間」筆數超出畫面需橫向滑動,使用者選頁首放筆數時已知);來源:真資料打包版)
 - [ ] **MAN-02** 測試站按「更新網站」後頁尾時間變成這次打包的台灣時間(AC-16):合進 dev、等部署跑完,重新整理,頁尾時間等於 `gh run list` 那次的完成時間(分鐘內) — 測不到:要合進 dev 部署到測試站後才能驗,合併後由主對話驗
 - [ ] **MAN-03** 測試站真資料抽看:`/course` 卡片沒有被切壞的字、沒有空白卡 — 測不到:真資料只在測試站,合併部署後由主對話驗
 
@@ -352,18 +378,24 @@ updated: 2026-12-13
 - 第 5 步:`useToday`、`useListFilters` 也接受會變的值(站內換頁時資料晚到、頁首要跟著目前入口)。
 - 第 4 步:關鍵字整串比對,不用空白拆詞。
 - 第 10 步:剛送出、網址還沒換好的條件先暫存,連點兩個類別不會掉一個;已顯示筆數依目前網址記(條件換了回到 20 則);入口代碼不對時用頁面驗證直接給 404。
-- 第 9 步:入口泡泡先不放圖示(圖示路徑在頁首元件裡,共用要搬檔,範圍外)。
+- 第 9 步:入口泡泡先不放圖示(後來 UI/UX 審視時使用者選擇加上,圖示抽成 `EntryIcon.vue` 共用,這條已被取代)。
 - 改動審查後:首頁讀不到資料的畫面改用跟列表頁同一個讀取狀態元件,字級與間距跟列表頁一致(原本首頁字較小)。錯了要在元件加一個樣式參數。
 - 改動審查後:卡片「地區未提」維持原文字,不改用縣市常數的「未提」(文字不同;改了卡片會只剩「未提」)。
 - 驗收把關後:列表篩選列平板、電腦改成搜尋框與縣市同一排(使用者選照設計圖,2026-12-13);全站找不到頁面補進 T-004(使用者決定)。
 - 第 2 次把關後:列表頁標題移到篩選列下面,與「共 N 則」、清除篩選同一行(使用者選照設計圖,手機同順序);「有沒有選條件」的判斷從篩選元件搬到 `shared/rules/filter.ts` 的 `isFiltered`。
 - 完整驗證時:頁尾兩個連結包成一組一起換行(手機寬度原本「免責聲明」單獨掉到第二行)。
 - 完整驗證時:列表頁資料載入中或讀不到時不顯示「共 N 則」(原本顯示「共 0 則」),ERR-06 補這項檢查。
+- commit 後(使用者要求):入口名稱改成找老師、找學生;試算表「類型」欄照舊填我想學、有人想學,`LISTING_TYPES` 加 `sheetLabel` 專門對照試算表(不用改 759 列資料、Muse 匯入照舊)。錯了要改試算表與匯入規則。
+- commit 後(使用者要求):縣市下拉收起來時換站內箭頭並留右邊空間(全站 `select.input`);卡片、篩選標籤滑過效果照設計圖(上浮、變白),只在有滑鼠的裝置,減少動態效果時不位移。
+- UI/UX 審視後(使用者逐條選):卡片地區那行移到最上面(純文字);往下滑出現目前條件列(只列類別、縣市、只看本週新增,不列關鍵字與細項);首頁泡泡加共用入口圖示、找學生手機短說明「老師看這裡」、更新日加「每週一更新」;泡泡滑過 `scale` 1.06 加過渡;本週新收錄改四種各最新一則(`latestPerType` 取代 `latestListings`,刪 `HOME_LATEST_COUNT`);卡片焦點框改在外層圓角;手機按鈕用 `::after` 擴大點擊區(橫向捲動列補內距避免被切)。不採用:新改小圓點、地區做成標籤、選了的類別排前面(使用者決定)。
+- UI/UX 審視後:UI-15 改用 375×400 視窗(範例資料篩完只有 2 則,捲不出篩選區);`labels.ts` 補 `categoryLabel`(條件列要用)。
+- UI/UX 第三輪(使用者逐條選):頁首入口旁加筆數(`meta` 範圍帶 `counts`,連結 `aria-label`「找老師,209 則」,沒有刊登顯示 0);找學生細項顯示「學生」「學徒」(`LISTING_SUBTYPES` 加 `sheetLabel`,試算表照舊);已選標籤改 K(淡杏粉底、淡框、底部內光、細微陰影,設計規範同步);卡片「幾天前收錄」靠右;選了類別時卡片主圖示與類別標籤以選的類別為先(`describeListing` 多一個 `focus` 參數);首頁大圖加淡白波點背景。不採用:首頁大圖四種動畫、分類圖示鼠標(試用後使用者決定都不要);已選標籤 A～J 各提案。
+- UI/UX 第三輪:頁首入口連結名稱多了筆數,e2e 用連結名稱完全比對的幾處改成部分比對(斷言不變);在找學生頁搜「想找老師」不會再命中細項(要搜「學生」)。
 - 改動審查後:`subtypeLabel` 在所有入口的細項裡查;各入口細項代碼不重複,結果跟原本一樣。查不到的名稱一律回空字串。
 
 ## 測試結果
 
-結果直接勾在上方測試項目。驗證版本:tree:ed3d3054156d2f6dde7e9fe187dc8b114568cadc(驗收把關後篩選列、標題列照設計圖改,重跑全部檢查:vitest 102 passed、playwright 46 passed)。
+結果直接勾在上方測試項目。驗證版本:tree:8dcdba8fbdf3d854c9201dd7fb610ca3af269ad0(頁首筆數、學生標籤、已選標籤 K、卡片類別排序、波點背景後重跑:vitest 113 passed、playwright 55 passed;之後只補一條單元斷言,vitest 重跑 113 passed)。
 
 ## 驗收把關
 
@@ -446,6 +478,72 @@ updated: 2026-12-13
 影響範圍少列:大改動不在這裡查。
 兩段判定不一樣(只有小改動):不適用。
 - 處理:`compare-course-*.png`、`compare-home-*.png` 已用 tree:ed3d3054… 的打包版(真資料)重拍,標題在篩選列下面、「共 209 則」同一行,跟設計圖一致;AC-15 剩這點已處理,仍標 ⚠️ 留給使用者確認。
+
+第 5 次把關(2026-12-13,入口改名、下拉外觀、滑過效果、UI/UX 第二輪調整後;前一次第 4 次指出的 plan 文字已更新;把關版本 tree:83bcbeec9ce106498c248570d8646231af28fbbb)
+
+| 驗收條件 | 第一段(只看單和改動) | 結果 | 對應測試 | 改在哪 | 說明 |
+|---|---|---|---|---|---|
+| AC-1 | 不適用 | ✅ 達成 | UI-01、UI-02、UI-03 | `app/pages/index.vue`、`app/components/home/EntryGrid.vue`、`LatestList.vue`、`app/components/common/EntryIcon.vue` | 寬 375 下測試量出「找老師」比另外三顆寬,每顆泡泡有 1 個圖示,本週新收錄 4 張依四種入口排,有更新日,免責連結指向 `/disclaimer`(`tests/e2e/home.spec.ts:11-60`)。真資料截圖 `compare-home-375.png` 也看得到四種各一則 |
+| AC-2 | 不適用 | ✅ 達成 | ACT-01 | `app/pages/[type]/index.vue`、`ListingFilters.vue`、`shared/rules/filter.ts` | 篩完正好剩那三張,網址是 `cat=nail,lash&county=taichung` |
+| AC-3 | 不適用 | ✅ 達成 | UI-12、ACT-02 | 同上、`nuxt.config.ts` | 用全新的瀏覽器環境直接開網址,結果一樣;`/course` 直接回 200,不轉址 |
+| AC-4 | 不適用 | ✅ 達成 | ACT-03 | `app/components/layout/AppHeader.vue` | 點頁首「徵模特」後,美甲、美睫、臺中市都還選著 |
+| AC-5 | 不適用 | ✅ 達成 | ACT-04 | `ListingFilters.vue`、`shared/rules/filter.ts` | 選「時租」後只剩 SAMPLE04 |
+| AC-6 | 不適用 | ✅ 達成 | ACT-05、ACT-12 | `shared/rules/filter.ts` | 畫面測試比對到開頭一小段;類型、地區的比對靠單元測試 UNIT-09,這次重跑有過 |
+| AC-7 | 不適用 | ✅ 達成 | ACT-06 | `app/pages/[type]/index.vue` | 先出現沒結果畫面,按清除篩選後網址回到 `/seeking`、出現卡片 |
+| AC-9 | 不適用 | ✅ 達成 | ACT-07 | `app/composables/useInfiniteList.ts`、列表頁 | 卡片數 20 → 40 → 50 |
+| AC-10 | 不適用 | ⚠️ 待確認 | ACT-08 | `app/pages/[type]/index.vue` | 驗收條件要的是「從詳情頁返回」。詳情頁還沒做,測試點進去的是不存在的 `/p/` 頁(`tests/e2e/list.spec.ts:118-133`)。使用者已決定 T-004 再測一次,所以這張單還不能算達成 |
+| AC-11 | 不適用 | ✅ 達成 | UI-04 | `shared/rules/listing-card.ts`、`ListingCard.vue` | LIST004 顯示「地區未提」;LIST001 有「新」;19 天前收錄的 LIST020 沒有「新」 |
+| AC-12 | 不適用 | ✅ 達成 | ERR-01 | `shared/rules/filter.ts` | 網址亂填時只套用美甲,縣市回到全部,沒有跳出對話框 |
+| AC-13 | 不適用 | ✅ 達成 | ERR-03、ERR-06、ERR-07 | `PopjioSad.vue`、`ListingsState.vue`、`AppFooter.vue` | `err03-course.png`、`err03-home.png` 都有掉眼淚 logo、「資料暫時讀不到」和「重新整理」;換入口、回首頁時下載失敗,由自動測試驗 |
+| AC-14 | 不適用 | ✅ 達成 | UI-09 | `nuxt.config.ts` | 關掉 JavaScript:首頁 4 張卡片、`/course` 20 張 |
+| AC-15 | 不適用 | ✅ 達成 | UI-10、MAN-01 | `ListingFilters.vue`、`app/pages/[type]/index.vue`、`base.css` | `compare-*.png` 晚於最後一次程式修改,是目前版本。平板列表照設計圖:搜尋框和縣市同一排,標題在篩選列下面,「共 209 則」跟標題同一行。首頁電腦版 4 張一排、設計圖是 3 張,這跟需求 1 改成四種各一則一致,也是使用者決定的。自動測試有量欄數、篩選列和標題位置(`tests/e2e/home.spec.ts:86-139`)。小問題:MAN-01 佐證寫的版本還是 tree:ed3d3054,只是文字沒更新,不影響判定 |
+| AC-16 | 不適用 | ⚠️ 待確認 | UI-08、MAN-02(沒勾) | `AppFooter.vue`、`shared/rules/date.ts` | UI-08 只證明頁尾時間等於打包時間換成台灣時間。驗收條件要的是「按更新網站、部署完以後時間會變」,要靠 MAN-02。它標了測不到,要合進 dev 部署後才能驗 |
+| AC-17 | 不適用 | ✅ 達成 | UI-14 | `shared/constants/listing.ts:10-13`、`AppHeader.vue`、`EntryGrid.vue`、`app/pages/[type]/index.vue:91` | 頁首(`tests/e2e/shell.spec.ts:13-26`)和泡泡(`home.spec.ts:17-25`)有自動測試,試算表名稱對照有單元測試(`tests/unit/listing.test.ts:16`)。範例資料「類型」填「我想學」的刊登出現在 `/course`。列表標題直接讀打包好的四頁 HTML,分別是找老師、徵模特、找學生、找空間 |
+| AC-18 | 不適用 | ✅ 達成 | UI-13、UI-10 | `app/assets/css/base.css`、`ListingCard.vue`、`ListingFilters.vue` | 滑過卡片上浮 2px、變白,滑過美甲標籤變白(`tests/e2e/list.spec.ts:313-331`)。縣市下拉站內箭頭、右邊至少 40px 留白,由 UI-10 驗(`home.spec.ts:119-130`) |
+| AC-19 | 不適用 | ✅ 達成 | UI-15 | `app/components/listing/ConditionBar.vue`、`app/composables/useScrolledPast.ts` | 篩選區捲出畫面後出現目前條件列,含找老師、美睫、臺中市;按「改條件」後搜尋框回到畫面內、條件列消失(`list.spec.ts:333-348`) |
+| AC-20 | 不適用 | ✅ 達成 | UI-16、UI-17 | `EntryGrid.vue`、`ListingCard.vue` | 滑過找老師泡泡放大 1.06 倍、變亮 1.06 倍,變亮是漸變(`home.spec.ts:174-190`)。卡片取得焦點時,焦點框畫在有圓角的卡片外層,實線 3px(`list.spec.ts:350-364`) |
+
+多做的:大改動不逐段查。
+超出範圍(plan 沒列的檔):沒有。`.obsidian/` 裡的設定檔和 `zz-shot.mjs` 是 plan 標了「不進這張」的本機檔,不算超出。
+寫死(只有小改動):不適用(大改動)。
+影響範圍少列:大改動不在這裡查。
+兩段判定不一樣(只有小改動):不適用。
+- 處理:MAN-01 佐證版本文字已改成 tree:83bcbeec…。第 4 次把關(UI/UX 第二輪調整後,版本 tree:d02310ed…)判 AC-1、AC-15、AC-20 待確認,原因是 plan 的 UI-01/02/09/11、UNIT-12/15、ACT-11 文字與並排截圖停在上一輪、AC-20 缺顏色漸變的檢查;已補 UI-16 斷言、更新文字、重拍截圖後做本次第 5 次把關。
+
+第 6 次把關(2026-12-13,頁首筆數、學生標籤、已選標籤 K、卡片類別排序、波點背景後;把關版本 tree:c82fe25f…)判 AC-1～9、11～14、17～20 ✅,AC-10、AC-16 照舊待確認;AC-15、AC-22 待確認原因是並排截圖停在上一輪、波點沒有用目前程式拍的截圖;AC-21 待確認原因是「學徒」沒有佐證。
+- 處理:`tests/unit/rules/labels.test.ts` 補 `subtypeLabel('apprentice')` 為「學徒」;`compare-*.png` 用 tree:8dcdba8f… 真資料版重拍,放大確認波點與更新日小標籤都在;做第 7 次把關。
+
+第 7 次把關(2026-12-13,補學徒佐證與重拍截圖後;把關版本 tree:8dcdba8fbdf3d854c9201dd7fb610ca3af269ad0)
+
+| 驗收條件 | 第一段(只看單和改動) | 結果 | 對應測試 | 改在哪 | 說明 |
+|---|---|---|---|---|---|
+| AC-1 | 不適用 | ✅ 達成 | UI-01、UI-02、UI-03 | `app/pages/index.vue`、`EntryGrid.vue`、`LatestList.vue`、`EntryIcon.vue` | 找老師最大、泡泡有圖示、本週新收錄四種各一則、有更新日與免責連結;真資料截圖 `compare-home-375.png` 看得到四種各一張與「本週更新於 12/11(五)・每週一更新」 |
+| AC-2 | 不適用 | ✅ 達成 | ACT-01 | `app/pages/[type]/index.vue`、`ListingFilters.vue`、`shared/rules/filter.ts` | 篩完正好剩三張,網址是 `cat=nail,lash&county=taichung` |
+| AC-3 | 不適用 | ✅ 達成 | UI-12、ACT-02 | 同上、`nuxt.config.ts` | 全新瀏覽器環境直接開網址結果一樣;`/course` 直接回 200 |
+| AC-4 | 不適用 | ✅ 達成 | ACT-03 | `AppHeader.vue` | 點頁首徵模特後,美甲、美睫、臺中市都還選著 |
+| AC-5 | 不適用 | ✅ 達成 | ACT-04 | `ListingFilters.vue`、`filter.ts` | 選時租後只剩 SAMPLE04 |
+| AC-6 | 不適用 | ✅ 達成 | ACT-05、ACT-12 | `filter.ts` | 畫面測試比對開頭一小段;類型、地區由 UNIT-09 補,重跑有過 |
+| AC-7 | 不適用 | ✅ 達成 | ACT-06 | `app/pages/[type]/index.vue` | 先出現沒結果畫面,清除篩選後回到 `/seeking` 並出現卡片 |
+| AC-9 | 不適用 | ✅ 達成 | ACT-07 | `useInfiniteList.ts`、列表頁 | 卡片數 20 → 40 → 50 |
+| AC-10 | 不適用 | ⚠️ 待確認 | ACT-08 | `app/pages/[type]/index.vue` | 詳情頁還沒做,測試點進去的是不存在的 `/p/` 頁;使用者已決定 T-004 做完再測 |
+| AC-11 | 不適用 | ✅ 達成 | UI-04 | `listing-card.ts`、`ListingCard.vue` | LIST004 顯示「地區未提」;LIST001 有「新」;LIST020 沒有「新」 |
+| AC-12 | 不適用 | ✅ 達成 | ERR-01 | `filter.ts` | 網址亂填只套用合法的美甲,縣市回到全部,沒有對話框 |
+| AC-13 | 不適用 | ✅ 達成 | ERR-03、ERR-06、ERR-07 | `PopjioSad.vue`、`ListingsState.vue`、`AppFooter.vue` | `err03-*.png` 有掉眼淚 logo、資料暫時讀不到、重新整理;換入口、回首頁下載失敗由自動測試驗 |
+| AC-14 | 不適用 | ✅ 達成 | UI-09 | `nuxt.config.ts` | 關掉 JavaScript:首頁 4 張、`/course` 20 張 |
+| AC-15 | 不適用 | ✅ 達成 | UI-10、MAN-01 | `ListingFilters.vue`、`app/pages/[type]/index.vue`、`base.css` | `compare-*.png` 晚於最後一次程式修改,是目前版本;平板列表照設計圖;手機頁首找空間筆數需橫向滑,plan 記為使用者已知 |
+| AC-16 | 不適用 | ⚠️ 待確認 | UI-08、MAN-02(沒勾) | `AppFooter.vue`、`date.ts` | 按更新網站後時間會變要靠 MAN-02,要合進 dev 部署後才能驗 |
+| AC-17 | 不適用 | ✅ 達成 | UI-14 | `shared/constants/listing.ts`、`AppHeader.vue`、`EntryGrid.vue`、列表頁 | 頁首、泡泡、列表標題都是新名稱;範例資料填「我想學」的刊登出現在 `/course` |
+| AC-18 | 不適用 | ✅ 達成 | UI-13、UI-10 | `base.css`、`ListingCard.vue`、`ListingFilters.vue` | 卡片上浮變白、標籤變白;縣市下拉站內箭頭、右邊留白至少 40px |
+| AC-19 | 不適用 | ✅ 達成 | UI-15 | `ConditionBar.vue`、`useScrolledPast.ts` | 篩選區捲出後出現條件列;按改條件回到搜尋框、條件列消失 |
+| AC-20 | 不適用 | ✅ 達成 | UI-16、UI-17 | `EntryGrid.vue`、`ListingCard.vue` | 泡泡滑過放大 1.06 倍並漸漸變亮;卡片焦點框是圓角外層 3px 實線 |
+| AC-21 | 不適用 | ✅ 達成 | UI-19、UI-20 | `AppHeader.vue:17-43`、`shared/constants/listing.ts:27`、`listing-card.ts:39` | 頁首筆數等於資料檔各類型筆數,真資料頁首顯示 209、107、23、134;SAMPLE03 顯示學生;學徒由單元測試 `subtypeLabel('apprentice')` 驗,卡片標籤用同一個函式 |
+| AC-22 | 不適用 | ✅ 達成 | UI-21、UI-22 | `listing-card.ts:21-59`、`ListingCard.vue:12,23`、`app/pages/[type]/index.vue:117`、`app/pages/index.vue:69-75` | `/course?cat=makeup` 每張第一個類別標籤是彩妝新秘,LIST007 顯示「彩妝新秘、美容護膚」;大圖示由 UNIT-21 驗、卡片直接用;波點由 UI-22 驗,`pill-check.png` 看得到 |
+
+多做的:大改動不逐段查。
+超出範圍(plan 沒列的檔):沒有。`.obsidian/`、`app/composables/useHeroFx.ts`、`zz-shot.mjs` 是 plan 標了「不進這張」的檔。
+寫死(只有小改動):不適用(大改動)。
+影響範圍少列:大改動不在這裡查。
+兩段判定不一樣(只有小改動):不適用。
 
 ## 審查結果
 

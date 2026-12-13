@@ -5,7 +5,7 @@ import {
   filterSubtypes,
   isFiltered,
   isNew,
-  latestListings,
+  latestPerType,
   parseListQuery,
   sharedQuery,
   sortListings,
@@ -162,17 +162,46 @@ describe('UNIT-11 sortListings', () => {
   })
 })
 
-describe('UNIT-12 latestListings', () => {
-  it('所有類型一起排,取前 n 則', () => {
-    const course = make({ id: 'course', type: 'course', listedAt: '2026-12-01' })
-    const model = make({ id: 'model', type: 'model', listedAt: '2026-12-11' })
-    const space = make({ id: 'space', type: 'space', listedAt: '2026-12-09' })
-    const seeking = make({ id: 'seeking', type: 'seeking', listedAt: '2026-12-10' })
-    expect(latestListings([course, model, space, seeking], 3).map((i) => i.id)).toEqual([
-      'model',
-      'seeking',
-      'space',
+describe('UNIT-12 latestPerType', () => {
+  const pair = (type: Listing['type'], oldAt: string, newAt: string) => [
+    make({ id: `${type}-old`, type, listedAt: oldAt }),
+    make({ id: `${type}-new`, type, listedAt: newAt }),
+  ]
+
+  it('四種各兩則:依入口順序各取最新一則', () => {
+    const items = [
+      ...pair('space', '2026-12-02', '2026-12-09'),
+      ...pair('seeking', '2026-12-01', '2026-12-04'),
+      ...pair('model', '2026-12-03', '2026-12-11'),
+      ...pair('course', '2026-12-01', '2026-12-05'),
+    ]
+    expect(latestPerType(items).map((i) => i.id)).toEqual([
+      'course-new',
+      'model-new',
+      'seeking-new',
+      'space-new',
     ])
+  })
+
+  it('缺一種入口就跳過', () => {
+    const items = [
+      ...pair('course', '2026-12-01', '2026-12-05'),
+      ...pair('seeking', '2026-12-01', '2026-12-04'),
+      ...pair('space', '2026-12-02', '2026-12-09'),
+    ]
+    expect(latestPerType(items).map((i) => i.id)).toEqual([
+      'course-new',
+      'seeking-new',
+      'space-new',
+    ])
+  })
+
+  it('同一天的照原順序取第一則', () => {
+    const items = [
+      make({ id: 'a', type: 'course', listedAt: '2026-12-05' }),
+      make({ id: 'b', type: 'course', listedAt: '2026-12-05' }),
+    ]
+    expect(latestPerType(items).map((i) => i.id)).toEqual(['a'])
   })
 })
 

@@ -39,6 +39,10 @@ function toggleCategory(code: CategoryCode) {
   update({ categories: CATEGORIES.map((c) => c.code).filter((c) => picked.includes(c)) })
 }
 
+// 讓外面(目前條件列的「改條件」)能把焦點放回搜尋框
+const searchEl = ref<HTMLInputElement | null>(null)
+defineExpose({ focusSearch: () => searchEl.value?.focus({ preventScroll: true }) })
+
 function onCounty(event: Event) {
   const value = (event.target as HTMLSelectElement).value
   update({ county: COUNTIES.find((c) => c.code === value)?.code ?? '' })
@@ -48,6 +52,7 @@ function onCounty(event: Event) {
 <template>
   <section class="filters" aria-label="篩選">
     <input
+      ref="searchEl"
       v-model="text"
       class="input search"
       type="search"
@@ -161,3 +166,6 @@ function onCounty(event: Event) {
   }
 }
 </style>
+
+/* 手機:標籤的可點範圍上下各多 4px,捲動容器上下留白補回來(用負邊界抵銷,版面不變) */ @media
+(max-width: 767px) { .row { padding-block: var(--s1); margin-block: calc(-1 * var(--s1)); } }

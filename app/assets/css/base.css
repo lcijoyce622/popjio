@@ -181,7 +181,22 @@ b,
   box-shadow:
     inset 0 -2px 0 rgba(240, 80, 127, 0.13),
     0 2px 5px rgba(240, 80, 127, 0.08);
-  transition: transform 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease;
+}
+
+/* 滑過(有滑鼠的裝置):照 design/mockups/v1-desktop.html,底色變白、輕輕上浮 */
+@media (hover: hover) {
+  .chip:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+
+  .chip[aria-pressed='true']:hover {
+    background: linear-gradient(180deg, #fff, #fdeef2);
+    filter: brightness(1.02);
+  }
 }
 
 .chip:active {
@@ -193,12 +208,14 @@ b,
   height: 16px;
 }
 
+/* 選中:淡杏粉底、淡粉細框、底部一條內光、細微陰影(使用者選 K,2026-12-13) */
 .chip[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
+  background: linear-gradient(180deg, #fff, #fdeef2);
+  color: var(--ink);
   box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 0 0 1.5px #f0cdd7,
+    inset 0 -2px 0 rgba(240, 80, 127, 0.1),
+    0 3px 8px rgba(240, 80, 127, 0.1);
 }
 
 .badge {
@@ -234,6 +251,17 @@ b,
   color: var(--ink);
 }
 
+/* 下拉:拿掉瀏覽器內建箭頭,換成站內圓角箭頭(顏色同 --pri-text),右邊留空間;點開仍用系統選單 */
+select.input {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bd2859' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px;
+  cursor: pointer;
+}
+
 .notice {
   background: rgba(255, 255, 255, 0.65);
   border-radius: var(--r-box);
@@ -246,5 +274,30 @@ b,
   .btn,
   .chip {
     transition: none;
+  }
+
+  .chip:hover {
+    transform: none;
+  }
+}
+
+/* 手機:按鈕看起來大小不變,可點範圍用透明的 ::after 撐到至少 44px(只撐上下) */
+@media (max-width: 767px) {
+  .chip,
+  .iconbtn,
+  .linkbtn {
+    position: relative;
+  }
+
+  .chip::after,
+  .iconbtn::after,
+  .linkbtn::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
   }
 }

@@ -22,7 +22,7 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
         <p class="lead">
           老師、練習模特、合租空間,每週從 Threads 整理好放在這裡,不用自己大海撈針。
         </p>
-        <p v-if="updatedText" class="updated t-tiny">本週更新於 {{ updatedText }}</p>
+        <p v-if="updatedText" class="updated t-tiny">本週更新於 {{ updatedText }}・每週一更新</p>
       </div>
 
       <HomeEntryGrid />
@@ -61,6 +61,20 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
   column-gap: var(--s6);
   align-items: center;
   padding: 28px 0 var(--s5);
+  position: relative;
+  isolation: isolate;
+}
+
+/* 大圖背景:很淡的白色波點,往四周淡出(使用者選,2026-12-13) */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -20px -40px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.75) 2.2px, transparent 2.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(70% 80% at 60% 45%, #000 40%, transparent 100%);
 }
 
 .intro {
@@ -143,7 +157,8 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
   .chips {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: var(--s1);
+    padding-block: var(--s1);
+    margin-top: calc(-1 * var(--s1));
   }
 
   .chips .chip {

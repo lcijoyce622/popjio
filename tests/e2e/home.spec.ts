@@ -15,30 +15,47 @@ test.describe('UI-01 手機首頁四個入口與區塊(AC-1)', () => {
     const bubbles = page.locator('.bubbles')
     const widths: Record<string, number> = {}
     for (const [name, href] of [
-      ['我想學', '/course'],
+      ['找老師', '/course'],
       ['徵模特', '/model'],
-      ['有人想學', '/seeking'],
+      ['找學生', '/seeking'],
       ['找空間', '/space'],
     ] as const) {
       const link = bubbles.getByRole('link', { name })
       await expect(link).toHaveAttribute('href', href)
       widths[name] = await link.evaluate((el) => el.getBoundingClientRect().width)
     }
-    for (const name of ['徵模特', '有人想學', '找空間']) {
-      expect(widths['我想學']).toBeGreaterThan(widths[name]!)
+    for (const name of ['徵模特', '找學生', '找空間']) {
+      expect(widths['找老師']).toBeGreaterThan(widths[name]!)
     }
+    for (const name of ['找老師', '徵模特', '找學生', '找空間']) {
+      await expect(bubbles.getByRole('link', { name }).locator('svg')).toHaveCount(1)
+    }
+    await expect(
+      bubbles.getByRole('link', { name: '找學生' }).getByText('老師看這裡', { exact: true }),
+    ).toBeVisible()
     await expect(page.getByText(/^本週更新於 /)).toBeVisible()
-    await expect(cards(page)).toHaveCount(3)
+    await expect(page.getByText(/^本週更新於 /)).toContainText('每週一更新')
+    await expect(cards(page)).toHaveCount(4)
     await expect(
       page.locator('main').getByRole('link', { name: '看完整免責聲明' }),
     ).toHaveAttribute('href', '/disclaimer')
   })
 })
 
-test.describe('UI-02 本週新收錄是最新三則(AC-1)', () => {
-  test('依序 LIST001、SAMPLE01、LIST002', async ({ page }) => {
+test.describe('UI-02 本週新收錄是四種各最新一則(AC-1)', () => {
+  test('依序找老師、徵模特、找學生、找空間', async ({ page }) => {
     await page.goto('/')
-    expect(await cardHrefs(page)).toEqual(['/p/LIST001', '/p/SAMPLE01', '/p/LIST002'])
+    expect(await cardHrefs(page)).toEqual([
+      '/p/LIST001',
+      '/p/LIST050',
+      '/p/SAMPLE03',
+      '/p/SAMPLE04',
+    ])
+    // 電腦寬度四張卡片排同一排
+    const tops = await cards(page).evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().top)),
+    )
+    expect(new Set(tops).size).toBe(1)
   })
 })
 
@@ -58,7 +75,7 @@ test.describe('UI-09 關掉 JavaScript 也看得到卡片(AC-14)', () => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/')
-    await expect(cards(page)).toHaveCount(3)
+    await expect(cards(page)).toHaveCount(4)
     await page.goto('/course')
     await expect(cards(page)).toHaveCount(20)
     await expect(cards(page).first()).toContainText('範例:第 001 則課程')
@@ -99,6 +116,18 @@ test.describe('UI-10 字級與三種寬度排法(AC-15)', () => {
         .evaluate((el) => Math.round(el.getBoundingClientRect().top))
       if (width >= 768) expect(countyTop).toBe(searchTop)
       else expect(countyTop).toBeGreaterThan(searchTop)
+      // 縣市下拉:不用瀏覽器內建箭頭,換站內箭頭並留右邊空間
+      const select = await page.getByRole('combobox', { name: '縣市' }).evaluate((el) => {
+        const cs = getComputedStyle(el)
+        return {
+          appearance: cs.appearance,
+          pr: parseFloat(cs.paddingRight),
+          bg: cs.backgroundImage,
+        }
+      })
+      expect(select.appearance).toBe('none')
+      expect(select.pr).toBeGreaterThanOrEqual(40)
+      expect(select.bg).toContain('svg')
       // 標題在篩選列下面,「共 N 則」跟標題同一行
       const titleBox = await page.locator('main h1').boundingBox()
       const countBox = await page.getByText(/共 \d+ 則/).boundingBox()
@@ -117,8 +146,8 @@ test.describe('UI-11 每頁只帶自己需要的資料(作法選擇)', () => {
     for (const id of ['LIST003', 'SAMPLE04']) expect(model).not.toContain(id)
 
     const home = await (await request.get('/_payload.json')).text()
-    for (const id of ['LIST001', 'SAMPLE01', 'LIST002']) expect(home).toContain(id)
-    for (const id of ['LIST003', 'SAMPLE04']) expect(home).not.toContain(id)
+    for (const id of ['LIST001', 'LIST050', 'SAMPLE03', 'SAMPLE04']) expect(home).toContain(id)
+    for (const id of ['LIST003', 'SAMPLE01', 'SAMPLE02']) expect(home).not.toContain(id)
   })
 })
 
@@ -139,5 +168,32 @@ test.describe('ERR-07 首頁資料下載失敗(AC-13)', () => {
     await expect(page.locator('svg.psad')).toBeVisible()
     await expect(page.getByText('資料暫時讀不到')).toBeVisible()
     await expect(page.getByRole('button', { name: '重新整理' })).toBeVisible()
+  })
+})
+
+test.describe('UI-16 首頁泡泡滑過回饋(使用者要求)', () => {
+  test('寬 1280 滑過找老師放大', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    const bubble = page.locator('.bubbles').getByRole('link', { name: '找老師' })
+    await bubble.hover({ force: true })
+    await expect.poll(() => bubble.evaluate((el) => getComputedStyle(el).scale)).toBe('1.06')
+    // 顏色漸變:變亮且有過渡,不是瞬間切換
+    const look = await bubble.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return { filter: cs.filter, transition: cs.transitionProperty }
+    })
+    expect(look.filter).toBe('brightness(1.06)')
+    expect(look.transition).toContain('filter')
+  })
+})
+
+test.describe('UI-22 首頁大圖波點背景(使用者要求)', () => {
+  test('hero 有波點底紋', async ({ page }) => {
+    await page.goto('/')
+    const bg = await page
+      .locator('section.hero')
+      .evaluate((el) => getComputedStyle(el, '::before').backgroundImage)
+    expect(bg).toContain('radial-gradient')
   })
 })

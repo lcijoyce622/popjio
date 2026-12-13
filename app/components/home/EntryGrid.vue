@@ -7,6 +7,11 @@ const ENTRY_NOTES: Record<ListingType, string> = {
   seeking: '老師看這裡,誰在找課程',
   space: '桌位分租、工作室出租',
 }
+
+// 手機的小泡泡只放得下短說明,目前只有找學生有
+const ENTRY_SHORT_NOTES: Partial<Record<ListingType, string>> = {
+  seeking: '老師看這裡',
+}
 </script>
 
 <template>
@@ -19,8 +24,12 @@ const ENTRY_NOTES: Record<ListingType, string> = {
       :to="`/${t.code}`"
       :style="{ '--c1': t.colors[0], '--c2': t.colors[1] }"
     >
+      <CommonEntryIcon class="entry-icon" :icon="t.icon" />
       <b>{{ t.label }}</b>
-      <span>{{ ENTRY_NOTES[t.code] }}</span>
+      <span class="note-full">{{ ENTRY_NOTES[t.code] }}</span>
+      <span v-if="ENTRY_SHORT_NOTES[t.code]" class="note-short">{{
+        ENTRY_SHORT_NOTES[t.code]
+      }}</span>
     </NuxtLink>
   </nav>
 </template>
@@ -50,6 +59,9 @@ const ENTRY_NOTES: Record<ListingType, string> = {
     inset 12px 12px 22px rgba(255, 255, 255, 0.28),
     0 16px 30px rgba(240, 80, 127, 0.18);
   animation: bob var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite;
+  transition:
+    scale 0.25s ease,
+    filter 0.25s ease;
 }
 
 .bubble > * {
@@ -87,8 +99,31 @@ const ENTRY_NOTES: Record<ListingType, string> = {
   box-shadow: 0 0 10px 6px rgba(255, 255, 255, 0.34);
 }
 
-.bubble:hover {
-  filter: brightness(1.06);
+.entry-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.bubble.course .entry-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.note-short {
+  display: none;
+}
+
+/* 滑過(有滑鼠的裝置):放大一點點並變亮;scale 獨立於 bob 動畫用的 transform */
+@media (hover: hover) {
+  .bubble:hover {
+    scale: 1.06;
+    filter: brightness(1.06);
+  }
+}
+
+.bubble:active {
+  scale: 0.97;
 }
 
 .bubble b {
@@ -234,11 +269,20 @@ const ENTRY_NOTES: Record<ListingType, string> = {
   .bubble.space b {
     font-size: 0.875rem;
   }
+
+  .bubble.seeking .note-short {
+    display: block;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bubble {
     animation: none;
+  }
+
+  .bubble:hover,
+  .bubble:active {
+    scale: none;
   }
 }
 </style>

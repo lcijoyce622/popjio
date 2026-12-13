@@ -45,3 +45,26 @@ describe('UNIT-14 describeListing', () => {
     expect(describeListing(base, today).ago).toBe('11 天前收錄')
   })
 })
+
+describe('UNIT-21 選了類別時卡片類別排序(使用者要求)', () => {
+  const multi: Listing = { ...base, categories: ['skincare', 'makeup'] }
+  const cats = (focus?: readonly ('skincare' | 'makeup' | 'nail')[]) => {
+    const t = describeListing(multi, today, focus)
+    return {
+      badges: t.badges.filter((b) => b.kind === 'category').map((b) => b.text),
+      main: t.mainCategory,
+    }
+  }
+
+  it('沒選類別照原順序,主圖示是第一個', () => {
+    expect(cats()).toEqual({ badges: ['美容護膚', '彩妝新秘'], main: 'skincare' })
+  })
+
+  it('選了彩妝新秘就排第一、主圖示換成它', () => {
+    expect(cats(['makeup'])).toEqual({ badges: ['彩妝新秘', '美容護膚'], main: 'makeup' })
+  })
+
+  it('選的類別這則沒有時照原順序', () => {
+    expect(cats(['nail'])).toEqual({ badges: ['美容護膚', '彩妝新秘'], main: 'skincare' })
+  })
+})

@@ -3,6 +3,7 @@ import {
   COUNTIES,
   KEYWORD_MAX_LENGTH,
   LISTING_SUBTYPES,
+  LISTING_TYPES,
   NEW_WITHIN_DAYS,
   type CategoryCode,
   type ListingType,
@@ -116,6 +117,11 @@ export function sortListings(items: readonly Listing[]): Listing[] {
     .map(({ item }) => item)
 }
 
-export function latestListings(items: readonly Listing[], n: number): Listing[] {
-  return sortListings(items).slice(0, n)
+// 依入口順序(找老師、徵模特、找學生、找空間)各取最新一則;某入口沒有就跳過
+export function latestPerType(items: readonly Listing[]): Listing[] {
+  const sorted = sortListings(items)
+  return LISTING_TYPES.flatMap((t) => {
+    const hit = sorted.find((i) => i.type === t.code)
+    return hit ? [hit] : []
+  })
 }

@@ -7,10 +7,10 @@ const PALETTE = {
 } as const
 
 export const LISTING_TYPES = [
-  { code: 'course', label: '我想學', icon: 'book', colors: PALETTE.pink },
-  { code: 'model', label: '徵模特', icon: 'hand', colors: PALETTE.orange },
-  { code: 'seeking', label: '有人想學', icon: 'ask', colors: PALETTE.green },
-  { code: 'space', label: '找空間', icon: 'home', colors: PALETTE.blue },
+  { code: 'course', label: '找老師', sheetLabel: '我想學', icon: 'book', colors: PALETTE.pink },
+  { code: 'model', label: '徵模特', sheetLabel: '徵模特', icon: 'hand', colors: PALETTE.orange },
+  { code: 'seeking', label: '找學生', sheetLabel: '有人想學', icon: 'ask', colors: PALETTE.green },
+  { code: 'space', label: '找空間', sheetLabel: '找空間', icon: 'home', colors: PALETTE.blue },
 ] as const
 
 export type ListingType = (typeof LISTING_TYPES)[number]['code']
@@ -18,22 +18,25 @@ export type ListingTypeIcon = (typeof LISTING_TYPES)[number]['icon']
 
 export const LISTING_SUBTYPES = {
   course: [
-    { code: 'class', label: '課程' },
-    { code: 'trial', label: '體驗課' },
+    { code: 'class', label: '課程', sheetLabel: '課程' },
+    { code: 'trial', label: '體驗課', sheetLabel: '體驗課' },
   ],
   model: [],
   seeking: [
-    { code: 'teacher', label: '想找老師' },
-    { code: 'apprentice', label: '想當學徒' },
+    { code: 'teacher', label: '學生', sheetLabel: '想找老師' },
+    { code: 'apprentice', label: '學徒', sheetLabel: '想當學徒' },
   ],
   space: [
-    { code: 'desk', label: '桌位分租' },
-    { code: 'hourly', label: '時租' },
-    { code: 'share', label: '合租' },
-    { code: 'whole', label: '整間' },
-    { code: 'wanted', label: '有人求租' },
+    { code: 'desk', label: '桌位分租', sheetLabel: '桌位分租' },
+    { code: 'hourly', label: '時租', sheetLabel: '時租' },
+    { code: 'share', label: '合租', sheetLabel: '合租' },
+    { code: 'whole', label: '整間', sheetLabel: '整間' },
+    { code: 'wanted', label: '有人求租', sheetLabel: '有人求租' },
   ],
-} as const satisfies Record<ListingType, readonly { code: string; label: string }[]>
+} as const satisfies Record<
+  ListingType,
+  readonly { code: string; label: string; sheetLabel: string }[]
+>
 
 export const CATEGORIES = [
   { code: 'nail', label: '美甲', icon: 'nail', colors: PALETTE.pink },
@@ -118,8 +121,6 @@ export const THREADS_HOSTS = [
 
 // 列表頁:每批顯示筆數、關鍵字上限、「新」的天數
 export const LIST_BATCH_SIZE = 20
-// 首頁「本週新收錄」顯示幾則
-export const HOME_LATEST_COUNT = 3
 export const KEYWORD_MAX_LENGTH = 30
 export const NEW_WITHIN_DAYS = 7
 
