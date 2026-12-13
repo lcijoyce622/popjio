@@ -1,0 +1,24 @@
+name: 暫時探測 Threads
+
+on:
+  push:
+    branches: [claude/happy-rubin-3r9gqd]
+    paths: [tools/ops/probe-threads.ts, .github/workflows/probe-threads.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx tsx tools/ops/probe-threads.ts
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}
