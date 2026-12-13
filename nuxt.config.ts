@@ -8,6 +8,14 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'zh-Hant-TW' },
       title: '揪學 Popjio',
+      // 進站全畫面動畫:沒開「減少動態效果」才在 <html> 加 has-splash class(app/components/common/Splash.vue);
+      // 寫在 <head> 讓第一次畫出畫面前就決定,CSP 雜湊由 scripts/csp-hash.mjs 自動算進去
+      script: [
+        {
+          innerHTML:
+            "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('has-splash')",
+        },
+      ],
     },
   },
   // 字型切片維持獨立檔:CSP font-src 只允許 'self',且只下載用到的字

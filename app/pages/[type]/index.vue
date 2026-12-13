@@ -115,6 +115,7 @@ function clearFilters() {
     <CommonListingsState :status="viewStatus" loading-label="正在整理這週的貼文…" />
 
     <div v-if="viewStatus === 'empty'" class="state state-empty">
+      <CommonPopjioSad />
       <b class="t-dialog">這個條件目前沒有刊登</b>
       <p class="t-body">換個類別或地區試試。資料每週更新一次。</p>
       <button type="button" class="btn primary" @click="clearFilters">清除篩選</button>

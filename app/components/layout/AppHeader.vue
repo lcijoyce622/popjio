@@ -1,6 +1,5 @@
 <!-- 斷點數字對應 shared/constants/layout.ts:手機 max-width 767、平板 768~1099、電腦 min-width 1100 -->
 <script setup lang="ts">
-import logoUrl from '~/assets/images/popjio-logo.svg'
 import { LISTING_TYPES, type ListingType } from '#shared/constants/listing'
 import { sharedQuery } from '#shared/rules/filter'
 import { toListingType } from '#shared/rules/labels'
@@ -21,6 +20,10 @@ const entryLabel = (t: { code: ListingType; label: string }) => {
   return n === undefined ? undefined : `${t.label},${n} 則`
 }
 
+// 首頁的頁首 logo 播一次頂球;整頁載入時等全畫面動畫結束才開始(站內回首頁時它早已結束,馬上播)
+const splashDone = useSplashDone()
+const playLogo = computed(() => route.path === '/' && splashDone.value)
+
 // 手機上四個入口那排左右滑;電腦窄視窗也能用滑鼠滾輪與拖曳滑
 const entriesEl = ref<HTMLElement | null>(null)
 useHorizontalScroll(entriesEl)
@@ -28,8 +31,8 @@ useHorizontalScroll(entriesEl)
 
 <template>
   <header class="hd">
-    <NuxtLink class="logo" to="/">
-      <img :src="logoUrl" alt="揪學 Popjio 首頁" width="40" height="40" />
+    <NuxtLink class="logo" to="/" aria-label="揪學 Popjio 首頁">
+      <CommonPopjioLogo class="logo-mark" :play="playLogo" />
       <b aria-hidden="true">揪學</b>
       <i aria-hidden="true">Popjio</i>
     </NuxtLink>
@@ -85,8 +88,10 @@ useHorizontalScroll(entriesEl)
   text-decoration: none;
 }
 
-.logo img {
+.logo-mark {
   align-self: center;
+  width: 40px;
+  height: 40px;
 }
 
 .logo b {
