@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockThreads } from './helpers/threads'
 
 // 範例資料的組成見 .git/task/T-003/brief.md「範例資料」;卡片是 article.post,裡面的連結指到 /p/<id>
 const cards = (page: Page) => page.locator('article.post')
@@ -116,8 +117,8 @@ test.describe('ACT-07 一次 20 則、滑到底再 20 則(AC-9)', () => {
 })
 
 test.describe('ACT-08 返回停在原本位置(AC-10)', () => {
-  // 詳情頁(T-004)還沒做,點卡片是整頁載入 404,返回時是否停在原位取決於瀏覽器暫存,較慢的機器不穩定;T-004 做好後啟用,並加上 CPU 調慢一起驗
-  test.fixme('點第 30 張再上一頁', async ({ page }) => {
+  // 從詳情頁返回時,第 30 張要還在畫面上
+  async function backToSameSpot(page: Page) {
     await page.goto('/course')
     await expect(cards(page)).toHaveCount(20)
     await scrollToBottom(page)
@@ -130,6 +131,20 @@ test.describe('ACT-08 返回停在原本位置(AC-10)', () => {
     await expect(page).toHaveURL(/\/course$/)
     await expect(cards(page)).toHaveCount(40)
     await expect(cards(page).nth(29)).toBeInViewport()
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await mockThreads(page)
+  })
+
+  test('點第 30 張再上一頁', async ({ page }) => {
+    await backToSameSpot(page)
+  })
+
+  test('CPU 調慢 4 倍,點第 30 張再上一頁', async ({ page }) => {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+    await backToSameSpot(page)
   })
 })
 
@@ -222,7 +237,7 @@ test.describe('ERR-04 入口網址不存在(規格:錯誤)', () => {
       ).__vue_app__
       app.config.globalProperties.$router.push('/abc')
     })
-    await expect(page.locator('body')).toContainText('404')
+    await expect(page.getByText('找不到這個頁面', { exact: true })).toBeVisible()
   })
 })
 
@@ -387,5 +402,92 @@ test.describe('UI-21 選了類別時卡片圖示與標籤以選的類別為先(�
         .locator('article.post', { has: page.locator('a[href="/p/LIST007"]') })
         .locator('.badge.cat'),
     ).toHaveText(['彩妝新秘', '美容護膚'])
+  })
+})
+
+test.describe('REG-04 手機篩選列只能左右滑、捲軸是 4px 細條(T-004 使用者回報)', () => {
+  test('375 寬的 /space', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/space')
+    const rows = page.locator('.filters .row')
+    await expect(rows.first()).toBeVisible()
+    const metrics = await rows.evaluateAll((els) =>
+      els.map((el) => {
+        const style = getComputedStyle(el)
+        return {
+          vertical: el.scrollHeight - el.clientHeight,
+          overflowY: style.overflowY,
+          scrollbar: style.scrollbarWidth,
+          padTop: style.paddingTop,
+        }
+      }),
+    )
+    for (const m of metrics) {
+      expect(m.vertical).toBe(0)
+      expect(m.overflowY).toBe('hidden')
+      expect(m.scrollbar).toBe('auto')
+      expect(m.padTop).toBe('4px')
+    }
+    // 自動測試的瀏覽器不畫捲軸,量不到實際高度;改查全站樣式表裡的捲軸規則
+    const rule = await page.evaluate(() => {
+      for (const sheet of [...document.styleSheets]) {
+        for (const r of [...sheet.cssRules]) {
+          if (r instanceof CSSStyleRule && r.selectorText === '::-webkit-scrollbar') {
+            return { height: r.style.height, width: r.style.width }
+          }
+        }
+      }
+      return null
+    })
+    expect(rule).toEqual({ height: '4px', width: '4px' })
+  })
+})
+
+test.describe('REG-05 手機頁首入口列不顯示捲軸(T-004 使用者決定)', () => {
+  test('375 寬的 /course', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/course')
+    const entries = page.locator('header .entries')
+    await expect(entries).toBeVisible()
+    expect(await entries.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe('none')
+  })
+})
+
+test.describe('ACT-13 電腦上滑鼠滾輪讓篩選列左右捲(T-004 使用者要求)', () => {
+  test('600 寬的 /course 類別列', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 })
+    await page.goto('/course')
+    const row = page.locator('.filters .row[aria-label="類別"]')
+    await expect(row).toBeVisible()
+    const box = (await row.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.wheel(0, 200)
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    // 捲到最右邊後,滾輪交回整頁往下捲
+    await row.evaluate((el) => (el.scrollLeft = el.scrollWidth))
+    await page.mouse.wheel(0, 200)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  })
+})
+
+test.describe('ACT-14 電腦上按住拖曳篩選列、放開不算點選(T-004 使用者要求)', () => {
+  test('600 寬的 /course 類別列', async ({ page }) => {
+    await page.setViewportSize({ width: 600, height: 900 })
+    await page.goto('/course')
+    const row = page.locator('.filters .row[aria-label="類別"]')
+    await expect(row).toBeVisible()
+    const box = (await row.boundingBox())!
+    const y = box.y + box.height / 2
+    await page.mouse.move(box.x + box.width - 40, y)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 200, y, { steps: 8 })
+    await page.mouse.up()
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100)
+    await expect(page).toHaveURL(/\/course$/)
+    await expect(row.locator('.chip[aria-pressed="true"]')).toHaveCount(0)
+    // 沒拖曳的單純點一下照樣選得到
+    await row.locator('.chip').first().click()
+    await expect(page).toHaveURL(/cat=/)
   })
 })

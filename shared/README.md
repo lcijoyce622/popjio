@@ -7,10 +7,12 @@
 - `constants/layout.ts`:`BREAKPOINTS`(平板 768、電腦 1100;手機為 767 以下)。
 - `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼、網站顯示名稱 `label`、試算表「類型」欄寫法 `sheetLabel`);`LISTING_SUBTYPES`(細項;同樣有網站顯示名稱 `label` 與試算表「細項」欄寫法 `sheetLabel`,「找學生」兩項的 label 是學生、學徒)、`CATEGORIES`、`COUNTIES`、`UNKNOWN_COUNTY`、字數與帳號格式上限、`TIMEZONE`、`LIST_BATCH_SIZE`。
 - `constants/sheet.ts`:試算表分頁名稱、欄位標題對照(`MAIN_COLUMNS`、`BLOCKLIST_COLUMNS`)、狀態、跳過原因文字。
+- `constants/detail.ts`:`EMBED_TIMEOUT_MS`(嵌入逾時 8 秒)、`EMBED_POLL_MS`、`THREADS_EMBED_SCRIPT`(官方嵌入程式網址)。
+- `constants/storage.ts`:`STORAGE_KEYS`(瀏覽器儲存的鍵名)。
 - `types/listing.ts`:`Listing`、`ListingsFile`、`SheetRows`、`BuildError`、`BuildSummary`、`ListFilters`(列表篩選條件)等資料型別。
 - `rules/date.ts`:台北日期、加天數、試算表日期格式、`daysBetween`(相差天數)、`formatUpdatedOn`(更新日顯示)、`formatBuiltAt`(打包時間顯示)。
 - `rules/account.ts`:帳號正規化。
-- `rules/permalink.ts`:Threads 貼文網址拆解。
+- `rules/permalink.ts`:Threads 貼文網址拆解、`threadsProfileUrl`(Threads 帳號頁網址)。
 - `rules/text.ts`:違規內容檢查、開頭一小段、費用、行政區。
 - `rules/sheet.ts`:`mapSheetTable`(試算表儲存格依標題轉成列)。
 - `rules/parse.ts`:`parseMainRow`(總表一列轉成刊登)。
@@ -18,8 +20,11 @@
 - `rules/summary.ts`:`formatSummary`、`formatBuildError`(執行摘要文字)。
 - `rules/filter.ts`:列表篩選與排序(`filterListings`、`sortListings`、`latestPerType`:四種入口各取最新一則)、網址參數與篩選條件互轉(`parseListQuery`、`toListQuery`、`sharedQuery`)、`isNew`(是否本週新增)、`filterSubtypes`(各入口可選的細項,只有找空間有)。
 - `rules/labels.ts`:代碼查中文名稱(`typeLabel`、`subtypeLabel`、`categoryLabel`、`countyLabel`)、`toListingType`(網址參數轉入口代碼,不合法回 null)。
-- `rules/listings-view.ts`:`pickListings`(每頁只帶需要的資料;meta 範圍多帶 `counts`,每種入口的刊登數)、`toListingsStatus`(讀取狀態)。
+- `rules/listings-view.ts`:`pickListings`(每頁只帶需要的資料;meta 範圍多帶 `counts`,每種入口的刊登數)、`toListingsStatus`(讀取狀態)、`pickListing`(詳情頁只留一則)、`toListingStatus`(詳情頁讀取狀態,含 `missing`)。
 - `rules/listing-card.ts`:`describeListing`(卡片要顯示的標籤與文字)。
+- `rules/links.ts`:`listingPath`(詳情頁網址)、`contactLinks`(聯絡連結,每項重新檢查)、`reportLink`(檢舉表單網址,只收 https)、`isListingPath`(網址是不是詳情頁)、`contactButtons`(聯絡區主按鈕與次按鈕的組合)。
+- `rules/detail.ts`:`describeDetail`(詳情頁的標籤與欄位)。
+- `rules/leave-confirm.ts`:`needsLeaveConfirm`(離站提醒一天一次的判斷)。
 
 ## 改的時候要注意
 

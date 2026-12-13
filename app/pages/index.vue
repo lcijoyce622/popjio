@@ -12,6 +12,10 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
   path: '/course',
   query: toListQuery({ ...EMPTY_FILTERS, categories: [code] }),
 })
+
+// 依類別逛那排在窄畫面左右滑;電腦上也能用滑鼠滾輪與拖曳滑
+const chipsRow = ref<HTMLElement | null>(null)
+useHorizontalScroll(chipsRow)
 </script>
 
 <template>
@@ -29,7 +33,7 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
 
       <section class="browse">
         <h2>依類別逛</h2>
-        <div class="chips">
+        <div ref="chipsRow" class="chips">
           <NuxtLink v-for="c in CATEGORIES" :key="c.code" class="chip" :to="categoryTo(c.code)">
             <ListingCategoryBlob :code="c.code" size="sm" />
             {{ c.label }}

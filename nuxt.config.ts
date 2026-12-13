@@ -17,6 +17,10 @@ export default defineNuxtConfig({
     googleSaReadonlyJson: '',
     // GitHub Actions 的執行摘要檔路徑;本機為空字串,只印到打包輸出
     buildSummaryPath: process.env.GITHUB_STEP_SUMMARY ?? '',
+    public: {
+      // 檢舉／下架申請表單網址;沒設定就不顯示入口。執行時由 NUXT_PUBLIC_FORM_URL_REPORT 覆蓋
+      formUrlReport: '',
+    },
   },
   nitro: {
     prerender: {

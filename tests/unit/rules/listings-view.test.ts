@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { pickListings, toListingsStatus } from '../../../shared/rules/listings-view'
+import {
+  pickListing,
+  pickListings,
+  toListingStatus,
+  toListingsStatus,
+} from '../../../shared/rules/listings-view'
 import type { Listing, ListingsFile } from '../../../shared/types/listing'
 
 const base: Listing = {
@@ -76,5 +81,36 @@ describe('UNIT-15 pickListings', () => {
   it('其他範圍不帶 counts', () => {
     expect(pickListings(file, 'model').counts).toBeUndefined()
     expect(pickListings(file, 'latest').counts).toBeUndefined()
+  })
+})
+
+describe('UNIT-05 pickListing、toListingStatus(AC-9、規格:錯誤)', () => {
+  const file: ListingsFile = {
+    items: [
+      { ...base, id: 'SAMPLE01' },
+      { ...base, id: 'SAMPLE02' },
+    ],
+    updatedOn: '2026-12-07',
+    builtAt: '2026-12-11T17:11:00.000Z',
+  }
+
+  it('找得到回該則與 builtAt;找不到 item 是 null', () => {
+    expect(pickListing(file, 'SAMPLE01')).toEqual({
+      builtAt: '2026-12-11T17:11:00.000Z',
+      item: { ...base, id: 'SAMPLE01' },
+    })
+    expect(pickListing(file, 'NOPE')).toEqual({
+      builtAt: '2026-12-11T17:11:00.000Z',
+      item: null,
+    })
+  })
+
+  it('狀態:loading、error、missing、ready', () => {
+    const found = pickListing(file, 'SAMPLE01')
+    const none = pickListing(file, 'NOPE')
+    expect(toListingStatus({ pending: true })).toBe('loading')
+    expect(toListingStatus({ pending: false, error: new Error('x'), data: null })).toBe('error')
+    expect(toListingStatus({ pending: false, error: null, data: none })).toBe('missing')
+    expect(toListingStatus({ pending: false, error: null, data: found })).toBe('ready')
   })
 })

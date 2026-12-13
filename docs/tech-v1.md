@@ -55,6 +55,8 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 常數與型別 | 類型、細項、類別、縣市、上限、逾時、儲存鍵名 | 共用 | `shared/constants/`、`shared/types/` | 新增 |
 | 首頁與列表 | 入口、依類別逛、本週新收錄;篩選、搜尋、只看本週新增、沒結果 | 選入口、篩選 | `app/pages/index.vue`、`app/pages/[type]/index.vue` | 新增 |
 | 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語 | 看內容、聯絡 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
+| 錯誤頁 | 下架、找不到頁面、讀不到資料三種畫面 | 共用 | `app/error.vue` | 新增 |
+| 打包只讀一次 | 打包期間同一份資料只讀一次試算表 | 共用(打包時) | `server/services/prerender-once.ts` | 新增 |
 | 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次 | 聯絡 | `app/composables/useLeaveConfirm.ts` | 新增 |
 | 收藏與分享 | 收藏存在瀏覽器;分享目前網址 | 再回來 | `app/composables/useFavorites.ts`、`app/pages/favorites.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
@@ -205,6 +207,41 @@ function useListings(scope: ListingsScope): { status: ComputedRef<ListingsStatus
 function useToday(builtAt: MaybeRefOrGetter<string | undefined>): ComputedRef<string>  // 打包出的畫面用打包當天,掛上後換成瀏覽器的台北今天
 function useInfiniteList<T>(items: MaybeRefOrGetter<readonly T[]>, batchSize: number): { visible: ComputedRef<T[]>; hasMore: ComputedRef<boolean>; sentinel: Ref<HTMLElement | null> }  // 滑到底多顯示一批;已顯示筆數依網址記住
 function useListFilters(type: MaybeRefOrGetter<ListingType>): ComputedRef<ListFilters>  // 目前網址的篩選條件;掛上前回 EMPTY_FILTERS
+
+// shared/rules/links.ts(T-004):連結一律由這裡組出,每項重新檢查
+interface ContactLinks { post: string | null; threads: string | null; ig: string | null }
+function listingPath(id: string): string                           // /p/ + encodeURIComponent(id)
+function contactLinks(listing: Pick<Listing, 'permalink' | 'threads' | 'ig'>): ContactLinks  // 不合格的項目回 null
+function reportLink(url: string): string | null                    // 去前後空白後以 https:// 開頭才回,否則 null
+function isListingPath(path: string): boolean                      // 網址是不是詳情頁(跟 listingPath 共用 /p/ 前綴)
+interface ContactButtons { main: { href: string; kind: 'post' | 'threads' } | null; threads: string | null; ig: string | null }
+function contactButtons(links: ContactLinks): ContactButtons       // 有原貼文以原貼文為主、threads 另給;沒有則以 Threads 為主、threads 為 null
+
+// shared/rules/permalink.ts
+function threadsProfileUrl(account: string): string                // https://www.threads.com/@<account>;permalink 與 links 共用
+
+// shared/rules/detail.ts(T-004)
+interface DetailField { label: string; value: string }
+interface DetailText { badges: CardBadge[]; fields: DetailField[]; isSelf: boolean; account: string | null }
+function describeDetail(listing: Listing, today: string): DetailText  // fields 依序類型、類別、地區、費用(有值才放)、收錄日、來源
+
+// shared/rules/leave-confirm.ts(T-004)
+function needsLeaveConfirm(lastConfirmedOn: string | null, today: string): boolean  // lastConfirmedOn !== today
+
+// shared/rules/listings-view.ts(T-004 新增)
+interface ListingPick { builtAt: string; item: Listing | null }
+type ListingStatus = 'loading' | 'ready' | 'missing' | 'error'
+function pickListing(file: ListingsFile, id: string): ListingPick
+function toListingStatus(input: { pending: boolean; error?: unknown; data?: ListingPick | null }): ListingStatus
+
+// app/composables/(T-004)
+function useListing(id: string): { status: ComputedRef<ListingStatus>; listing: ComputedRef<Listing | null>; builtAt: ComputedRef<string | undefined> }  // 打包時只留這一則
+function useThreadsEmbed(container: Ref<HTMLElement | null>, permalink: MaybeRefOrGetter<string>): { status: Ref<'loading' | 'shown' | 'failed'>; reload: () => Promise<void> }  // 官方 embed.js 只載一次;容器內小視窗高度大於 0 算顯示,EMBED_TIMEOUT_MS 內沒有算失敗
+function useLeaveConfirm(): { state: Ref<'closed' | 'open'>; pendingUrl: Ref<string | null>; request(url: string, trigger: HTMLElement): void; confirm(): void; cancel(): void }  // 今天(台北)確認過就直接開新分頁,沒有先跳提醒;儲存不能用時當作沒確認過
+// useListings 另回 loaded(useAsyncData 的回傳值,可 await),給列表頁打包時登記詳情網址用
+
+// server/services/prerender-once.ts(T-004)
+function prerenderOnce<T>(key: string, fn: () => Promise<T>): Promise<T>  // 打包期間同一個 key 只跑一次(失敗也重用),否則每次跑
 ```
 
 - 打包遇到 `BuildError` 就失敗,舊版網站繼續上線;Actions 的執行摘要顯示原因。
@@ -306,7 +343,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 | 要驗證什麼 | 怎麼試 | 試不成功的備案 | 由哪張單先做 | 結果 |
 |---|---|---|---|---|
 | GitHub Actions 用唯讀服務帳號讀得到試算表,打包加部署 5 分鐘內完成;手機 App 按得到「更新網站」 | 建測試試算表,推一次、手機按一次,各計時 | 改用 Cloudflare 自己的打包 + 部署網址 | T-002 | 通過(2026-12-12):手機按「更新網站」38 秒、推程式 46 秒,都讀真試算表 |
-| Threads 嵌入在站內換頁後能重新顯示;失敗時偵測得到 | 嵌入元件站內換頁五次、斷網一次 | 改用直接嵌入貼文的嵌入頁(小視窗) | T-004 | 待試 |
+| Threads 嵌入在站內換頁後能重新顯示;失敗時偵測得到 | 嵌入元件站內換頁五次、斷網一次 | 改用直接嵌入貼文的嵌入頁(小視窗) | T-004 | 通過(2026-12-13):官方嵌入程式 `embed.js` 只載一次,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描,A、B 兩則來回五次都顯示;以「小視窗高度大於 0」判定顯示,擋掉 Threads 網路時 8 秒判定失敗;程式沒下載成功時要移掉標籤重抓,重新載入才會成功 |
 | Google 表單能做到哪些檢查(分支、類別最多 3 個、帳號格式、說明字數) | 照產品規劃的欄位建表單,逐條試填違規內容 | 做不到的改由打包檢查與人工審核擋 | T-007 | 待試 |
 | GA4 在同意前完全不載入,同意後事件正常 | 預覽環境開 GA4 即時報表,拒絕/同意各試一次 | — | T-008 | 待試 |
 | Threads 關鍵字搜尋 API 申請得到權限、搜得到美業貼文;權杖 60 天換新 | 建 Meta 應用程式、送審、用三個關鍵字試搜 | 改成手動搜尋 + 營運工具幫忙寫入 | T-010 | 待試 |
@@ -345,3 +382,4 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 - 2026-12-12(T-002):正式站與測試站先共用同一組 `SHEET_ID` 祕密;正式上線前另開單拆開。
 - 2026-12-12:打包與營運工具共用一個服務帳號,試算表權限改成編輯者,金鑰放 GitHub 祕密 `GOOGLE_SA_READONLY_JSON`(名稱沿用);打包程式維持只要唯讀範圍,「匯入 Muse CSV」寫入時才要寫入範圍(專案負責人決定)。不採用:另建只放本機的編輯服務帳號(匯入要在 GitHub Actions 執行)。代價:這把金鑰外流時對方能改試算表。
 - 2026-12-12(T-002 試做 1):打包與部署維持由 GitHub Actions 執行。實測手機按「更新網站」38 秒、推程式自動部署 46 秒跑完,遠低於 5 分鐘。不採用:改用 Cloudflare 自己的打包與部署網址(備案,不需要)。
+- 2026-12-13(T-004 試做 2):Threads 嵌入用官方嵌入程式,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描;顯示與否看程式插入的小視窗高度是否大於 0,8 秒內沒有就算失敗。不採用:直接放貼文的嵌入頁當小視窗(高度要自己猜,長貼文會被切掉或留白)。

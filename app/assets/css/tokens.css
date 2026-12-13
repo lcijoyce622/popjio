@@ -13,11 +13,13 @@
   --bg-3: #fff6dd;
   --card: rgba(255, 255, 255, 0.92);
   --line: #fbe3ea;
+  --scrollbar: rgba(240, 80, 127, 0.2);
   /* 警示 */
   --warn-bg: #fff1cc;
   --warn-line: #e09a00;
   --warn-ink: #4a3300;
   --warn-title: #8a5a00;
+  --warn-icon: #d48800;
   /* 圓角 */
   --r-pill: 999px;
   --r-card: 24px;

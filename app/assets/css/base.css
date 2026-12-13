@@ -58,6 +58,31 @@ b,
   }
 }
 
+/* 全站捲軸:透明底、淺粉半透明 4px 細條,只當「還能滑」的提示,不打算讓人點(使用者決定,2026-12-13)
+   Chrome、Safari 用 ::-webkit-scrollbar 指定 4px;不支援的瀏覽器(Firefox)改用標準屬性的 thin。
+   兩種寫法不能同時給 Chrome:有標準屬性時它會忽略 ::-webkit-scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: var(--r-pill);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+}
+
 /* 共用元件(照 design/design-system.html 的元件與按鈕厚度) */
 :focus-visible {
   outline: 3px solid var(--ink);

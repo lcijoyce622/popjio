@@ -160,9 +160,12 @@ test.describe('UI-12 網址不會被補上結尾斜線(AC-3)', () => {
 
 test.describe('ERR-07 首頁資料下載失敗(AC-13)', () => {
   test('從 /course 點 logo 回首頁,資料讀不到', async ({ page }) => {
+    // 首頁資料要在打開列表頁之前就擋:列表頁的 logo 連結會先預先下載首頁資料,晚擋就可能拿到已下載的那份
+    await page.route(/\/_payload\.json(\?.*)?$/, (r) =>
+      new URL(r.request().url()).pathname === '/_payload.json' ? r.abort() : r.continue(),
+    )
     await page.goto('/course')
     await expect(cards(page).first()).toBeVisible()
-    await page.route('**/_payload.json*', (r) => r.abort())
     await page.route('**/data/listings.json', (r) => r.abort())
     await page.getByRole('link', { name: '揪學 Popjio 首頁' }).click()
     await expect(page.locator('svg.psad')).toBeVisible()

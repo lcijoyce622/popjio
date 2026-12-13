@@ -30,6 +30,7 @@
 | 要加的東西 | 放哪 | 命名 |
 |---|---|---|
 | 新頁面 | `app/pages/` | 路由路徑(四個入口的列表共用 `app/pages/[type]/index.vue`) |
+| 全站錯誤頁(下架、找不到頁面、讀不到資料) | `app/error.vue` | 依網址和狀態碼決定顯示哪一種 |
 | 全站變數、字型、基本樣式 | `app/assets/css/` | 小寫檔名 |
 | 版面共用元件(頁首、頁尾) | `app/components/layout/` | `PascalCase.vue` |
 | 跨頁共用的小元件(載入中、出錯 logo) | `app/components/common/` | `PascalCase.vue` |
@@ -38,8 +39,9 @@
 | 讀寫瀏覽器或外部服務的邏輯 | `app/composables/` | `useXxx.ts` |
 | 新判斷、計算 | `shared/rules/` | 動詞開頭的 `camelCase` 函式 |
 | 新類型、類別、上限 | `shared/constants/` | 大寫常數 |
-| 打包時讀外部資料、寫執行摘要 | `server/services/` | 小寫連字號檔名 |
+| 打包時讀外部資料、寫執行摘要、打包期間只執行一次的快取 | `server/services/` | 小寫連字號檔名 |
 | 打包產生的資料檔(只接設定、呼叫服務與規則、回傳) | `server/routes/` | 輸出的路徑 |
+| 詳情頁要打包哪些網址 | 由列表頁 `app/pages/[type]/index.vue` 在打包時登記;列表頁改名或不打包,詳情頁會整批消失而不報錯,由 `tests/e2e/detail.spec.ts` 的 STATE-02「每一則都有產生頁面」守住 | — |
 | 打包用的範例資料 | `server/sample/` | 小寫檔名 |
 | 營運指令 | `tools/ops/` | 指令名 |
 

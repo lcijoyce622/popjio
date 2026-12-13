@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { describeListing } from '#shared/rules/listing-card'
+import { listingPath } from '#shared/rules/links'
 import type { CategoryCode } from '#shared/constants/listing'
 import type { Listing } from '#shared/types/listing'
 
@@ -14,23 +15,14 @@ const text = computed(() => describeListing(props.listing, props.today, props.fo
 
 <template>
   <article class="post">
-    <NuxtLink class="post-link" :to="'/p/' + listing.id">
+    <NuxtLink class="post-link" :to="listingPath(listing.id)">
       <p class="t-tiny meta">
         <span>{{ text.place }}<template v-if="text.isSelf">・自助刊登</template></span>
         <span class="ago">{{ text.ago }}</span>
       </p>
       <div class="top">
         <ListingCategoryBlob v-if="text.mainCategory" :code="text.mainCategory" size="md" />
-        <div class="tags">
-          <span
-            v-for="b in text.badges"
-            :key="b.kind + b.text"
-            class="badge"
-            :class="{ new: b.kind === 'new', org: b.kind === 'org', cat: b.kind === 'category' }"
-          >
-            {{ b.text }}
-          </span>
-        </div>
+        <ListingBadges class="tags" :badges="text.badges" />
       </div>
       <p class="snip t-body">{{ listing.excerpt }}</p>
     </NuxtLink>
@@ -96,9 +88,6 @@ const text = computed(() => describeListing(props.listing, props.today, props.fo
 }
 
 .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
   flex: 1;
   padding-top: 2px;
 }
