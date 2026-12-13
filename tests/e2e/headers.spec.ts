@@ -24,16 +24,18 @@ test.describe('ACT-09 嚴格 CSP 下頁面正常運作', () => {
     const messages: string[] = []
     page.on('console', (msg) => messages.push(msg.text()))
 
-    await page.goto('/')
-    await page.waitForLoadState('networkidle')
+    for (const path of ['/', '/course']) {
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
 
-    expect(messages.filter((m) => m.includes('Content Security Policy'))).toEqual([])
-    const hasVue = await page.evaluate(() => {
-      const el = document.querySelector('#__nuxt') as
-        (HTMLElement & { __vue_app__?: unknown }) | null
-      return Boolean(el && el.__vue_app__)
-    })
-    expect(hasVue).toBe(true)
+      expect(messages.filter((m) => m.includes('Content Security Policy'))).toEqual([])
+      const hasVue = await page.evaluate(() => {
+        const el = document.querySelector('#__nuxt') as
+          (HTMLElement & { __vue_app__?: unknown }) | null
+        return Boolean(el && el.__vue_app__)
+      })
+      expect(hasVue).toBe(true)
+    }
 
     const headers = fs.readFileSync('.output/public/_headers', 'utf8')
     expect(headers).not.toContain('__INLINE_SCRIPT_HASHES__')

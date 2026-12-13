@@ -19,6 +19,11 @@ export default defineNuxtConfig({
     buildSummaryPath: process.env.GITHUB_STEP_SUMMARY ?? '',
   },
   nitro: {
-    prerender: { routes: ['/', '/data/listings.json'], crawlLinks: false },
+    prerender: {
+      routes: ['/', '/course', '/model', '/seeking', '/space', '/data/listings.json'],
+      crawlLinks: false,
+      // 不加時 /course 會打包成 course/index.html,wrangler 會把 /course 轉到 /course/
+      autoSubfolderIndex: false,
+    },
   },
 })

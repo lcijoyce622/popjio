@@ -22,8 +22,8 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 |---|---|---|
 | 刊登 | `Listing` | 網站上的一則內容,不分來源 |
 | 來源 | `source` | `curated`(營運者整理的公開貼文)、`self`(自助刊登) |
-| 入口(類型) | `type` | `course` 我想學(老師招生)、`model` 徵模特、`seeking` 有人想學、`space` 找空間 |
-| 細項 | `subtype` | course:`class` 課程、`trial` 體驗課;seeking:`teacher` 想找老師、`apprentice` 想當學徒;space:`desk` 桌位分租、`hourly` 時租、`share` 合租、`whole` 整間、`wanted` 有人求租;model 沒有細項 |
+| 入口(類型) | `type` | `course` 找老師(老師招生)、`model` 徵模特、`seeking` 找學生(想學的人發文)、`space` 找空間;試算表「類型」欄照舊填我想學、徵模特、有人想學、找空間(`sheetLabel`) |
+| 細項 | `subtype` | course:`class` 課程、`trial` 體驗課;seeking:`teacher` 想找老師、`apprentice` 想當學徒(網站顯示成學生、學徒,試算表照舊填想找老師、想當學徒,即 `sheetLabel`);space:`desk` 桌位分租、`hourly` 時租、`share` 合租、`whole` 整間、`wanted` 有人求租;model 沒有細項 |
 | 類別 | `categories` | 美甲、美睫、按摩美體、美容護膚、霧眉紋繡、熱蠟除毛、彩妝新秘(代碼集中定義) |
 | 縣市、行政區 | `county`、`district` | 縣市為全台 22 縣市或「未提」;行政區選填 |
 | 開頭一小段 | `excerpt` | 整理的貼文:原文開頭;自助刊登:本人寫的說明 |
@@ -88,8 +88,10 @@ flowchart LR
 
 ```ts
 // shared/constants/listing.ts(T-001 建立):入口類型代碼與顯示名稱的唯一來源
-// LISTING_TYPES = [{ code: 'course', label: '我想學' }, { code: 'model', label: '徵模特' },
-//   { code: 'seeking', label: '有人想學' }, { code: 'space', label: '找空間' }] as const
+// LISTING_TYPES = [{ code: 'course', label: '找老師', sheetLabel: '我想學' }, { code: 'model', label: '徵模特', sheetLabel: '徵模特' },
+//   { code: 'seeking', label: '找學生', sheetLabel: '有人想學' }, { code: 'space', label: '找空間', sheetLabel: '找空間' }] as const
+// label 是網站上顯示的名稱,sheetLabel 是試算表「類型」欄的寫法(讀試算表時用它對照)
+// LISTING_SUBTYPES 每一項同樣有 label、sheetLabel:seeking 的 label 是學生、學徒,sheetLabel 是想找老師、想當學徒;其他細項兩者相同
 // type ListingType = (typeof LISTING_TYPES)[number]['code']
 
 // shared/types/listing.ts(T-002 建立;實際欄位以檔案為準)
@@ -152,6 +154,57 @@ interface BuildError {
   code: 'SHEET_UNREACHABLE' | 'SHEET_FORMAT'   // 讀不到、缺必要欄位
   message: string
 }
+
+// shared/types/listing.ts(T-003):列表頁的篩選條件
+interface ListFilters {
+  categories: CategoryCode[]    // 多選,任一符合即可;空陣列代表不限
+  county: CountyCode | ''
+  q: string                     // 關鍵字,最多 KEYWORD_MAX_LENGTH 個字
+  subtype: string | ''          // 只有「找空間」用
+  onlyNew: boolean              // 只看本週新增
+}
+
+// shared/rules/date.ts(T-003 新增)
+function daysBetween(from: string, to: string): number           // 兩個 YYYY-MM-DD 相差天數(to - from)
+function formatUpdatedOn(date: string | null): string | null     // 2026-12-07 → 12/7(一);null 回 null
+function formatBuiltAt(iso: string): string | null               // 打包時間轉台北時間 MM/DD HH:mm;不合法回 null
+
+// shared/rules/filter.ts(T-003):列表篩選,畫面與網址參數都用這一份
+const EMPTY_FILTERS: ListFilters                                  // 不限的條件
+function parseListQuery(query: Record<string, unknown>, type: ListingType): ListFilters  // 網址參數 → 條件;只收常數表內的值,subtype 只在 space 有效
+function toListQuery(f: ListFilters): Record<string, string>      // 條件 → 網址參數(cat、county、q、sub、new);只寫有值的鍵
+function sharedQuery(f: ListFilters): Record<string, string>      // 換入口時帶過去的參數:同 toListQuery 但不含 sub
+function isNew(listedAt: string, today: string): boolean          // 收錄日離今天不到 NEW_WITHIN_DAYS 天(未來日期也算新)
+function filterListings(items: readonly Listing[], type: ListingType, f: ListFilters, today: string): Listing[]
+function sortListings(items: readonly Listing[]): Listing[]       // 收錄日新的在前;同一天照原順序
+function latestPerType(items: readonly Listing[]): Listing[]      // 依 LISTING_TYPES 順序(找老師、徵模特、找學生、找空間)各取排序後最新一則;某入口沒有就跳過
+function filterSubtypes(type: ListingType): readonly { code: string; label: string }[]  // 該入口可選的細項;只有 space 有,其他回空陣列
+
+// shared/rules/labels.ts(T-003):代碼查名稱,畫面與規則共用
+function typeLabel(code: string): string                            // 入口中文名;查不到回 ''
+function subtypeLabel(code: string | null): string                  // 細項中文名;查不到回 ''
+function categoryLabel(code: string): string                        // 類別中文名;查不到回 ''
+function countyLabel(code: string): string                          // 縣市中文名;查不到(含 unknown)回 ''
+function toListingType(value: unknown): ListingType | null          // 網址參數轉入口代碼;不是四個入口回 null
+
+// shared/constants/listing.ts:LIST_BATCH_SIZE = 20(列表每批筆數)
+
+// shared/rules/listings-view.ts(T-003):每頁只帶自己需要的資料與讀取狀態
+type ListingsScope = 'meta' | 'latest' | ListingType              // meta 只留 builtAt、updatedOn,另帶 counts(每種入口的刊登數,頁首用);latest 是四種入口各最新一則(latestPerType)
+type ListingsStatus = 'loading' | 'ready' | 'empty' | 'error'
+function pickListings(file: ListingsFile, scope: ListingsScope): ListingsFile
+function toListingsStatus(input: { pending: boolean; error?: unknown; data?: { items: readonly unknown[] } | null }): ListingsStatus
+
+// shared/rules/listing-card.ts(T-003):卡片要顯示的文字,元件只負責排版
+interface CardBadge { text: string; kind: 'new' | 'type' | 'org' | 'category' }
+interface CardText { badges: CardBadge[]; place: string; ago: string; isSelf: boolean }
+function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」
+
+// app/composables/(T-003)
+function useListings(scope: ListingsScope): { status: ComputedRef<ListingsStatus>; file: Ref<ListingsFile | undefined>; refresh: () => Promise<void> }  // 讀 /data/listings.json,打包時就只留 scope 要的部分
+function useToday(builtAt: MaybeRefOrGetter<string | undefined>): ComputedRef<string>  // 打包出的畫面用打包當天,掛上後換成瀏覽器的台北今天
+function useInfiniteList<T>(items: MaybeRefOrGetter<readonly T[]>, batchSize: number): { visible: ComputedRef<T[]>; hasMore: ComputedRef<boolean>; sentinel: Ref<HTMLElement | null> }  // 滑到底多顯示一批;已顯示筆數依網址記住
+function useListFilters(type: MaybeRefOrGetter<ListingType>): ComputedRef<ListFilters>  // 目前網址的篩選條件;掛上前回 EMPTY_FILTERS
 ```
 
 - 打包遇到 `BuildError` 就失敗,舊版網站繼續上線;Actions 的執行摘要顯示原因。

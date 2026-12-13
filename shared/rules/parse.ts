@@ -24,14 +24,14 @@ const pass = <T>(value: T): Step<T> => ({ ok: true, value })
 const fail = <T>(reason: SkipReasonKey): Step<T> => ({ ok: false, reason })
 
 function parseType(raw: string): Step<ListingType> {
-  const found = LISTING_TYPES.find((t) => t.label === raw)
+  const found = LISTING_TYPES.find((t) => t.sheetLabel === raw)
   return found ? pass(found.code) : fail('type')
 }
 
 function parseSubtype(type: ListingType, raw: string): Step<string | null> {
-  const options: readonly { code: string; label: string }[] = LISTING_SUBTYPES[type]
+  const options: readonly { code: string; sheetLabel: string }[] = LISTING_SUBTYPES[type]
   if (options.length === 0) return raw === '' ? pass(null) : fail('subtypeForModel')
-  const found = options.find((s) => s.label === raw)
+  const found = options.find((s) => s.sheetLabel === raw)
   return found ? pass(found.code) : fail('subtype')
 }
 
