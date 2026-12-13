@@ -1,8 +1,18 @@
+<script setup lang="ts">
+import { formatBuiltAt } from '#shared/rules/date'
+
+const { file } = useListings('meta')
+const builtAt = computed(() => (file.value ? formatBuiltAt(file.value.builtAt) : null))
+</script>
+
 <template>
   <footer class="ft">
     <b>揪學 Popjio</b>
-    <NuxtLink class="linkbtn push" to="/about">收錄與下架</NuxtLink>
-    <NuxtLink class="linkbtn" to="/disclaimer">免責聲明</NuxtLink>
+    <span v-if="builtAt" class="t-tiny">網站最後更新:{{ builtAt }}</span>
+    <span class="links push">
+      <NuxtLink class="linkbtn" to="/about">收錄與下架</NuxtLink>
+      <NuxtLink class="linkbtn" to="/disclaimer">免責聲明</NuxtLink>
+    </span>
   </footer>
 </template>
 
@@ -17,14 +27,16 @@
   font-size: 13px;
 }
 
+.links {
+  display: flex;
+  gap: 20px;
+}
+
 .push {
   margin-left: auto;
 }
 
-.linkbtn {
-  color: var(--pri-text);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.ft .linkbtn {
+  font-size: 0.8125rem;
 }
 </style>

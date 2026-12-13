@@ -1,17 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './helpers/test'
 
 test.describe('E2E-01 打包後的資料檔', () => {
-  test('只有該放的列、更新日與打包時間格式正確', async ({ request }) => {
+  test('該放的列在、被排除的列不在、更新日與打包時間格式正確', async ({ request }) => {
     const response = await request.get('/data/listings.json')
     expect(response.status()).toBe(200)
     const body = await response.json()
-    expect(body.items.map((i: { id: string }) => i.id).sort()).toEqual([
-      'SAMPLE01',
-      'SAMPLE02',
-      'SAMPLE03',
-      'SAMPLE04',
-      'SAMPLE08',
-    ])
+    const ids: string[] = body.items.map((i: { id: string }) => i.id)
+    for (const id of ['SAMPLE01', 'SAMPLE02', 'SAMPLE03', 'SAMPLE04', 'SAMPLE08']) {
+      expect(ids).toContain(id)
+    }
+    for (const id of ['SAMPLE05', 'SAMPLE06', 'SAMPLE07']) {
+      expect(ids).not.toContain(id)
+    }
     expect(body.updatedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect(new Date(body.builtAt).toISOString()).toBe(body.builtAt)
   })

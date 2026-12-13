@@ -3,6 +3,11 @@ import { normalizeAccount } from './account'
 
 const PATH_PATTERN = /^\/@([^/]+)\/post\/([A-Za-z0-9_-]+)\/?$/
 
+// Threads 帳號頁網址(帳號要先過 normalizeAccount)
+export function threadsProfileUrl(account: string): string {
+  return `https://www.threads.com/@${account}`
+}
+
 export interface ParsedPermalink {
   account: string
   code: string
@@ -24,5 +29,5 @@ export function parsePermalink(raw: string): ParsedPermalink | null {
   const account = normalizeAccount(decodeURIComponent(match[1]!))
   if (!account) return null
   const code = match[2]!
-  return { account, code, url: `https://www.threads.com/@${account}/post/${code}` }
+  return { account, code, url: `${threadsProfileUrl(account)}/post/${code}` }
 }

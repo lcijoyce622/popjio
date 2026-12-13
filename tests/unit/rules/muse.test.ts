@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { parseCsv, tableToRecords } from '../../../shared/rules/csv'
+import {
+  findColumnMismatches,
+  isPastedCsvColumn,
+  joinPastedCsvColumn,
+  parseCsv,
+  parseCsvChecked,
+  tableToRecords,
+} from '../../../shared/rules/csv'
 import { convertMuseRecords, convertMuseRow } from '../../../shared/rules/muse'
 import {
   limitLineBreaks,
@@ -193,6 +200,9 @@ describe('其他欄位', () => {
   it('費用超過 30 字或看不出來留空', () => {
     expect(resolveFee('每堂 1,200 元')).toBe('每堂 1,200 元')
     expect(resolveFee('未提')).toBe('')
+    expect(resolveFee('摘要看不出來')).toBe('')
+    expect(resolveFee('課程費 摘要看不出來;政府補助最高 30,000')).toBe('')
+    expect(resolveFee('抓不到')).toBe('')
     expect(resolveFee('一'.repeat(31))).toBe('')
   })
 
@@ -210,7 +220,7 @@ describe('convertMuseRow', () => {
       ok: true,
       row: {
         line: 2,
-        key: URL,
+        key: 'ABC123',
         cells: {
           貼文網址: URL,
           收錄日: '2026-12-01',
@@ -245,6 +255,7 @@ describe('convertMuseRow', () => {
       ok: false,
     })
     expect(convertMuseRow(record({ 重複標記: '重複' }), 3)).toMatchObject({ ok: false })
+    expect(convertMuseRow(record({ 重複標記: '無' }), 3)).toMatchObject({ ok: true })
     expect(convertMuseRow(record({ 發文日期: '' }), 4)).toMatchObject({ ok: false })
   })
 
@@ -252,5 +263,78 @@ describe('convertMuseRow', () => {
     const { rows, skipped } = convertMuseRecords([record(), record({ 貼文連結: `${URL}?xmt=1` })])
     expect(rows).toHaveLength(1)
     expect(skipped).toEqual([{ line: 3, reason: '貼文連結和第 2 列重複' }])
+  })
+
+  it('貼文狀態已刪除另外列出,不轉換;寫法不對就跳過', () => {
+    const { rows, skipped, deleted, checkedOnly } = convertMuseRecords([
+      record({ 貼文狀態: '已刪除', 內容: '', 發文日期: '' }),
+      record({ 貼文連結: 'https://www.threads.com/@a.b/post/NEW1', 貼文狀態: '存在' }),
+      record({ 貼文連結: 'https://www.threads.com/@a.b/post/NEW2', 貼文狀態: '無法確認' }),
+      record({ 貼文連結: 'https://www.threads.com/@a.b/post/NEW3', 貼文狀態: '刪了' }),
+      record({ 貼文連結: 'https://www.threads.net/@renamed/post/ABC123' }),
+    ])
+    expect(deleted).toEqual([{ line: 2, key: 'ABC123' }])
+    expect(rows.map((r) => r.key)).toEqual(['NEW1', 'NEW2'])
+    expect(skipped).toEqual([
+      { line: 5, reason: '貼文狀態不是存在、已刪除、無法確認或空白' },
+      { line: 6, reason: '貼文連結和第 2 列重複' },
+    ])
+    expect(checkedOnly).toBe(0)
+  })
+
+  it('沒有內容欄的 CSV 只看已刪除', () => {
+    const only = (link: string, state: string) => ({ 貼文連結: link, 貼文狀態: state })
+    const result = convertMuseRecords(
+      [only(URL, '已刪除'), only('https://www.threads.com/@a.b/post/X1', '存在'), only('x', '')],
+      { hasContent: false },
+    )
+    expect(result).toEqual({
+      rows: [],
+      deleted: [{ line: 2, key: 'ABC123' }],
+      checkedOnly: 1,
+      skipped: [{ line: 4, reason: '貼文連結不是 Threads 貼文' }],
+    })
+  })
+})
+
+describe('貼在 A 欄的 CSV', () => {
+  const header = '批次,貼文連結,內容'
+  const pasted = [
+    [header],
+    ['1,https://www.threads.com/@a/post/X,"第一段,有逗號'],
+    [],
+    ['第二段"'],
+    ['2,https://www.threads.com/@a/post/Y,短'],
+  ]
+
+  it('只有 A 欄且 A1 是標題才認得;多欄格式不受影響', () => {
+    expect(isPastedCsvColumn(pasted, '貼文連結')).toBe(true)
+    expect(
+      isPastedCsvColumn(
+        [
+          ['批次', '貼文連結'],
+          ['1', 'x'],
+        ],
+        '貼文連結',
+      ),
+    ).toBe(false)
+    expect(isPastedCsvColumn([[header], ['a', 'b']], '貼文連結')).toBe(false)
+    expect(isPastedCsvColumn([['隨便一行,沒有標題']], '貼文連結')).toBe(false)
+  })
+
+  it('A 欄接回 CSV,空白列當空字串,引號內的換行與逗號保留', () => {
+    const parsed = parseCsvChecked(joinPastedCsvColumn(pasted))
+    expect(parsed.unclosedQuote).toBe(false)
+    expect(parsed.rows).toEqual([
+      ['批次', '貼文連結', '內容'],
+      ['1', 'https://www.threads.com/@a/post/X', '第一段,有逗號\n\n第二段'],
+      ['2', 'https://www.threads.com/@a/post/Y', '短'],
+    ])
+    expect(findColumnMismatches(parsed.rows)).toEqual([])
+  })
+
+  it('引號沒關上、格數不同會被找出來', () => {
+    expect(parseCsvChecked('a,b\n1,"沒關').unclosedQuote).toBe(true)
+    expect(findColumnMismatches([['a', 'b'], ['1'], ['1', '2']])).toEqual([{ index: 2, cells: 1 }])
   })
 })

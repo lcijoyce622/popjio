@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CATEGORIES,
   COUNTIES,
+  COUNTY_REGIONS,
   LISTING_SUBTYPES,
   LISTING_TYPES,
 } from '../../shared/constants/listing'
@@ -10,7 +11,14 @@ import { MAIN_COLUMNS } from '../../shared/constants/sheet'
 describe('LISTING_TYPES', () => {
   it('代碼與文字依序為四個入口', () => {
     expect(LISTING_TYPES.map((t) => t.code)).toEqual(['course', 'model', 'seeking', 'space'])
-    expect(LISTING_TYPES.map((t) => t.label)).toEqual(['我想學', '徵模特', '有人想學', '找空間'])
+    expect(LISTING_TYPES.map((t) => t.label)).toEqual(['找老師', '徵模特', '找學生', '找空間'])
+    // 試算表「類型」欄照舊填這幾個字
+    expect(LISTING_TYPES.map((t) => t.sheetLabel)).toEqual([
+      '我想學',
+      '徵模特',
+      '有人想學',
+      '找空間',
+    ])
     expect(LISTING_TYPES.map((t) => t.icon)).toEqual(['book', 'hand', 'ask', 'home'])
   })
 })
@@ -42,6 +50,19 @@ describe('UNIT-01 常數表內容', () => {
   })
 })
 
+describe('找學生細項:網站顯示名詞,試算表照舊', () => {
+  it('seeking 的 label 與 sheetLabel', () => {
+    expect(LISTING_SUBTYPES.seeking.map((s) => s.label)).toEqual(['學生', '學徒'])
+    expect(LISTING_SUBTYPES.seeking.map((s) => s.sheetLabel)).toEqual(['想找老師', '想當學徒'])
+  })
+
+  it('其他細項的 sheetLabel 等於 label', () => {
+    for (const s of [...LISTING_SUBTYPES.course, ...LISTING_SUBTYPES.space]) {
+      expect(s.sheetLabel).toBe(s.label)
+    }
+  })
+})
+
 describe('UNIT-02 總表欄位對照', () => {
   it('必要與選填的標題', () => {
     expect(MAIN_COLUMNS.filter((c) => c.required).map((c) => c.header)).toEqual([
@@ -65,5 +86,21 @@ describe('UNIT-02 總表欄位對照', () => {
     for (const internal of ['備註', '退回原因', '按讚數', '留言數']) {
       expect(headers).not.toContain(internal)
     }
+  })
+})
+
+describe('UNIT-01 常數表顏色與縣市分組', () => {
+  it('每個類型、類別的 colors 都是兩個 #RRGGBB', () => {
+    for (const item of [...LISTING_TYPES, ...CATEGORIES]) {
+      expect(item.colors).toHaveLength(2)
+      for (const color of item.colors) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/)
+    }
+  })
+
+  it('COUNTY_REGIONS 攤平後排序等於 COUNTIES 的代碼排序', () => {
+    const flat = COUNTY_REGIONS.flatMap((r) => [...r.counties])
+    expect(flat).toHaveLength(22)
+    expect(new Set(flat).size).toBe(22)
+    expect([...flat].sort()).toEqual(COUNTIES.map((c) => c.code).sort())
   })
 })

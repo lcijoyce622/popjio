@@ -23,6 +23,8 @@ export interface ListingsFile {
   items: Listing[]
   updatedOn: string | null
   builtAt: string
+  // 只有 meta 範圍會填:每種入口的刊登數
+  counts?: Partial<Record<ListingType, number>>
 }
 
 export interface SkippedRow {
@@ -58,4 +60,12 @@ export interface BuildSummary {
   notActive: number
   blocked: number
   skipped: SkippedRow[]
+}
+
+export interface ListFilters {
+  categories: CategoryCode[]
+  county: CountyCode | ''
+  q: string
+  subtype: string | ''
+  onlyNew: boolean
 }

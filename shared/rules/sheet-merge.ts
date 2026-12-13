@@ -1,7 +1,8 @@
 // 轉好的列和總表現有內容比對,算出要更新哪些格、要新增哪些列(不碰網路)
-import { INTERNAL_HEADERS, LOCKED_STATUS } from '../constants/muse'
+import { INTERNAL_HEADERS, LOCKED_STATUS, REJECT_REASONS } from '../constants/muse'
+import { ACTIVE_STATUS } from '../constants/sheet'
 import { parseSheetDate } from './date'
-import { IMPORT_HEADERS, type ConvertedRow, type ImportHeader } from './muse'
+import { IMPORT_HEADERS, type ConvertedRow, type DeletedMark, type ImportHeader } from './muse'
 import { parsePermalink } from './permalink'
 
 export interface CellChange {
@@ -30,11 +31,16 @@ export type MergePlan =
       unchanged: number
       // 總表裡同一則貼文有好幾列:只更新第一列,其他列號列出來
       sheetDuplicates: { rowNumber: number; firstRowNumber: number }[]
+      // CSV 說已刪除、總表是上架的列:狀態改退回、退回原因改「貼文已刪除」
+      deletedUpdates: RowUpdate[]
+      // CSV 說已刪除但不改的列(總表沒有、或狀態不是上架)
+      deletedIgnored: { line: number; reason: string }[]
     }
   | { ok: false; missingHeaders: string[] }
 
+// 用貼文 ID 對應(帳號改名、threads.net、查詢字串都不影響)
 function sheetKey(raw: string): string {
-  return parsePermalink(raw)?.url ?? raw.trim()
+  return parsePermalink(raw)?.code ?? raw.trim()
 }
 
 // 日期寫法不同(2026/1/5 與 2026-01-05)視為相同
@@ -47,7 +53,16 @@ function sameValue(header: ImportHeader, before: string, after: string): boolean
   return false
 }
 
-export function planMerge(table: string[][], rows: ConvertedRow[]): MergePlan {
+export const DELETED_IGNORED = {
+  notFound: '總表沒有這則貼文,不新增',
+  notActive: (status: string) => `總表第 %ROW% 列狀態是「${status || '空白'}」,不是上架,不動`,
+} as const
+
+export function planMerge(
+  table: string[][],
+  rows: ConvertedRow[],
+  deleted: DeletedMark[] = [],
+): MergePlan {
   const headerRow = (table[0] ?? []).map((h) => h.trim())
   const columnOf = new Map<string, number>()
   headerRow.forEach((h, i) => {
@@ -85,8 +100,10 @@ export function planMerge(table: string[][], rows: ConvertedRow[]): MergePlan {
     const locked = (LOCKED_STATUS as readonly string[]).includes(before('狀態').trim())
     const changes: CellChange[] = []
     for (const header of IMPORT_HEADERS) {
-      // 貼文網址是對應用的鍵,不改寫法
-      if (header === '貼文網址') continue
+      // 貼文網址只在帳號改名時改(threads.net、查詢字串這類寫法不同不改)
+      if (header === '貼文網址') {
+        if (parsePermalink(before(header))?.url === row.cells[header]) continue
+      }
       // 已下架、失效是營運者手動改的,狀態與退回原因不動
       if (locked && (header === '狀態' || header === INTERNAL_HEADERS.rejectReason)) continue
       // 備註是營運者寫的,已經有內容就不蓋掉
@@ -99,7 +116,39 @@ export function planMerge(table: string[][], rows: ConvertedRow[]): MergePlan {
     if (changes.length > 0) updates.push({ rowNumber, line: row.line, changes })
     else unchanged++
   }
-  return { ok: true, updates, appends, unchanged, sheetDuplicates }
+  // 已刪除:只動上架列的狀態與退回原因,其他格不碰(CSV 那列可能只有網址)
+  const deletedUpdates: RowUpdate[] = []
+  const deletedIgnored: { line: number; reason: string }[] = []
+  for (const mark of deleted) {
+    const rowNumber = existing.get(mark.key)
+    if (rowNumber === undefined) {
+      deletedIgnored.push({ line: mark.line, reason: DELETED_IGNORED.notFound })
+      continue
+    }
+    const current = table[rowNumber - 1] ?? []
+    const status = (current[col('狀態')] ?? '').trim()
+    if (status !== ACTIVE_STATUS) {
+      const reason = DELETED_IGNORED.notActive(status).replace('%ROW%', String(rowNumber))
+      deletedIgnored.push({ line: mark.line, reason })
+      continue
+    }
+    const reasonHeader = INTERNAL_HEADERS.rejectReason
+    deletedUpdates.push({
+      rowNumber,
+      line: mark.line,
+      changes: [
+        { header: '狀態', column: col('狀態'), before: status, after: '退回' },
+        {
+          header: reasonHeader,
+          column: col(reasonHeader),
+          before: current[col(reasonHeader)] ?? '',
+          after: REJECT_REASONS.deleted,
+        },
+      ],
+    })
+  }
+
+  return { ok: true, updates, appends, unchanged, sheetDuplicates, deletedUpdates, deletedIgnored }
 }
 
 // 0 起算的欄號 → A1 的欄位字母(0 → A、26 → AA)

@@ -19,7 +19,8 @@ npm run dev   # http://localhost:3000
 
 - `npm run check`:型別檢查、lint、排版檢查
 - `npm run test:unit`:單元測試
-- `npm run test:e2e`:e2e 測試(會先打包再用 wrangler 起站)
+- `npm run test:e2e`:e2e 測試(會先打包再用 wrangler 起站;合併前的全套)
+- `npm run test:e2e:dev`:e2e 接開發伺服器跑(port 3101、範例資料,不打包;上線版限定的測試顯示略過)。後面可以接測試檔,只跑那個檔
 - `npm run format`:自動排版
 
 ## 分支

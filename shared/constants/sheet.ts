@@ -69,3 +69,6 @@ export const SKIP_REASONS = {
 } as const
 
 export type SkipReasonKey = Exclude<keyof typeof SKIP_REASONS, 'duplicate'>
+
+// 開發站讀到試算表後記住多久(毫秒):連開多頁不會一直重讀、被 Google 限流;打包和上線不記
+export const DEV_SHEET_CACHE_MS = 30000

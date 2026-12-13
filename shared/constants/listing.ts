@@ -1,8 +1,16 @@
+// 配色:類型與類別共用四組漸層(淺色、深色)
+const PALETTE = {
+  pink: ['#FF9DB9', '#F0507F'],
+  orange: ['#FFC98A', '#FF8A3D'],
+  green: ['#7EDCC4', '#22B594'],
+  blue: ['#8CCBFF', '#3E97F0'],
+} as const
+
 export const LISTING_TYPES = [
-  { code: 'course', label: '我想學', icon: 'book' },
-  { code: 'model', label: '徵模特', icon: 'hand' },
-  { code: 'seeking', label: '有人想學', icon: 'ask' },
-  { code: 'space', label: '找空間', icon: 'home' },
+  { code: 'course', label: '找老師', sheetLabel: '我想學', icon: 'book', colors: PALETTE.pink },
+  { code: 'model', label: '徵模特', sheetLabel: '徵模特', icon: 'hand', colors: PALETTE.orange },
+  { code: 'seeking', label: '找學生', sheetLabel: '有人想學', icon: 'ask', colors: PALETTE.green },
+  { code: 'space', label: '找空間', sheetLabel: '找空間', icon: 'home', colors: PALETTE.blue },
 ] as const
 
 export type ListingType = (typeof LISTING_TYPES)[number]['code']
@@ -10,31 +18,34 @@ export type ListingTypeIcon = (typeof LISTING_TYPES)[number]['icon']
 
 export const LISTING_SUBTYPES = {
   course: [
-    { code: 'class', label: '課程' },
-    { code: 'trial', label: '體驗課' },
+    { code: 'class', label: '課程', sheetLabel: '課程' },
+    { code: 'trial', label: '體驗課', sheetLabel: '體驗課' },
   ],
   model: [],
   seeking: [
-    { code: 'teacher', label: '想找老師' },
-    { code: 'apprentice', label: '想當學徒' },
+    { code: 'teacher', label: '學生', sheetLabel: '想找老師' },
+    { code: 'apprentice', label: '學徒', sheetLabel: '想當學徒' },
   ],
   space: [
-    { code: 'desk', label: '桌位分租' },
-    { code: 'hourly', label: '時租' },
-    { code: 'share', label: '合租' },
-    { code: 'whole', label: '整間' },
-    { code: 'wanted', label: '有人求租' },
+    { code: 'desk', label: '桌位分租', sheetLabel: '桌位分租' },
+    { code: 'hourly', label: '時租', sheetLabel: '時租' },
+    { code: 'share', label: '合租', sheetLabel: '合租' },
+    { code: 'whole', label: '整間', sheetLabel: '整間' },
+    { code: 'wanted', label: '有人求租', sheetLabel: '有人求租' },
   ],
-} as const satisfies Record<ListingType, readonly { code: string; label: string }[]>
+} as const satisfies Record<
+  ListingType,
+  readonly { code: string; label: string; sheetLabel: string }[]
+>
 
 export const CATEGORIES = [
-  { code: 'nail', label: '美甲' },
-  { code: 'lash', label: '美睫' },
-  { code: 'massage', label: '按摩美體' },
-  { code: 'skincare', label: '美容護膚' },
-  { code: 'brow', label: '霧眉紋繡' },
-  { code: 'wax', label: '熱蠟除毛' },
-  { code: 'makeup', label: '彩妝新秘' },
+  { code: 'nail', label: '美甲', icon: 'nail', colors: PALETTE.pink },
+  { code: 'lash', label: '美睫', icon: 'lash', colors: PALETTE.orange },
+  { code: 'massage', label: '按摩美體', icon: 'massage', colors: PALETTE.green },
+  { code: 'skincare', label: '美容護膚', icon: 'skincare', colors: PALETTE.blue },
+  { code: 'brow', label: '霧眉紋繡', icon: 'brow', colors: ['#FFD76A', '#F2A51D'] },
+  { code: 'wax', label: '熱蠟除毛', icon: 'wax', colors: ['#FFB199', '#F26A4B'] },
+  { code: 'makeup', label: '彩妝新秘', icon: 'makeup', colors: ['#F7A8D8', '#D64FA6'] },
 ] as const
 
 export type CategoryCode = (typeof CATEGORIES)[number]['code']
@@ -68,6 +79,26 @@ export const COUNTIES = [
   { code: 'lienchiang', label: '連江縣' },
 ] as const
 
+// 列表頁縣市下拉的分組
+export const COUNTY_REGIONS = [
+  {
+    label: '北部',
+    counties: [
+      'taipei',
+      'new-taipei',
+      'keelung',
+      'taoyuan',
+      'hsinchu-city',
+      'hsinchu-county',
+      'yilan',
+    ],
+  },
+  { label: '中部', counties: ['miaoli', 'taichung', 'changhua', 'nantou', 'yunlin'] },
+  { label: '南部', counties: ['chiayi-city', 'chiayi-county', 'tainan', 'kaohsiung', 'pingtung'] },
+  { label: '東部', counties: ['hualien', 'taitung'] },
+  { label: '離島', counties: ['penghu', 'kinmen', 'lienchiang'] },
+] as const
+
 export const UNKNOWN_COUNTY = { code: 'unknown', label: '未提' } as const
 
 export type CountyCode = (typeof COUNTIES)[number]['code'] | typeof UNKNOWN_COUNTY.code
@@ -87,5 +118,10 @@ export const THREADS_HOSTS = [
   'www.threads.net',
   'threads.net',
 ] as const
+
+// 列表頁:每批顯示筆數、關鍵字上限、「新」的天數
+export const LIST_BATCH_SIZE = 20
+export const KEYWORD_MAX_LENGTH = 30
+export const NEW_WITHIN_DAYS = 7
 
 export const TIMEZONE = 'Asia/Taipei'

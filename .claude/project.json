@@ -16,7 +16,8 @@
     "mrTarget": "dev",
     "mrTitle": "<ticket> <summary>",
     "commitFormat": "<ticket> <描述>",
-    "reviewer": ""
+    "reviewer": "",
+    "autoMerge": true
   },
   "commands": {
     "install": "npm ci",
@@ -27,16 +28,23 @@
       "npm run format:check"
     ],
     "test": "npm run test:unit && npm run test:e2e",
+    "testDev": "npm run test:e2e:dev",
     "build": "npm run generate"
   },
   "devServer": {
-    "port": 3000,
-    "url": "http://localhost:3000"
+    "port": 3001,
+    "url": "http://localhost:3001"
   },
   "variants": [],
   "ticketDir": "tickets/",
   "ticketPrefix": "T",
   "taskDir": "plan/",
+  "sizeRules": [
+    "外人送資料進來",
+    "改或刪試算表裡的正式資料",
+    "隱私或安全設定",
+    "新的資料結構"
+  ],
   "productDoc": "docs/product.md",
   "wishDir": "wishes/",
   "wishPrefix": "W",
@@ -46,7 +54,8 @@
   "localOnly": [
     "sandbox/",
     ".env*",
-    ".claude/settings.local.json"
+    ".claude/settings.local.json",
+    ".claude/launch.json"
   ],
   "impact": {
     "tool": "none"

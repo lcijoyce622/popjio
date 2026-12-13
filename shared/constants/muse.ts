@@ -5,6 +5,7 @@ export const MUSE_HEADERS = {
   batch: '批次',
   permalink: '貼文連結',
   postedAt: '發文日期',
+  contentKind: '內容類型',
   content: '內容',
   needUnified: '需求類型_統一',
   needRaw: '需求類型_原始',
@@ -19,9 +20,15 @@ export const MUSE_HEADERS = {
   likes: '愛心數',
   comments: '留言數',
   duplicate: '重複標記',
+  postState: '貼文狀態',
 } as const
 
-export const MUSE_REQUIRED_HEADERS = [MUSE_HEADERS.permalink, MUSE_HEADERS.content] as const
+// 貼文連結一定要有;內容與貼文狀態至少要有一欄(只有貼文狀態 = 只回報舊貼文有沒有被刪)
+export const MUSE_REQUIRED_HEADERS = [MUSE_HEADERS.permalink] as const
+export const MUSE_ONE_OF_HEADERS = [MUSE_HEADERS.content, MUSE_HEADERS.postState] as const
+
+// 「貼文狀態」的寫法;空白視為存在
+export const POST_STATES = { alive: '存在', deleted: '已刪除', unknown: '無法確認' } as const
 
 // 總表的內部欄位(不上網站,但匯入會寫)
 export const INTERNAL_HEADERS = {
@@ -41,6 +48,7 @@ export const REJECT_REASONS = {
   irrelevant: '內容不是這個需求',
   needUnknown: '需求類型無法判斷',
   excerptShort: '開頭一小段不到 10 字',
+  deleted: '貼文已刪除',
 } as const
 
 // 原始需求類型 → 總表類型;依序比對,先中先用
@@ -123,7 +131,13 @@ export const ORG_POSTER_KEYWORDS = ['補習班', '學校', '學院', '大學', '
 // 「主要內容是不是這個需求」填這些視為否
 export const NO_VALUES = ['否', '不是', 'no', 'n', 'false', '0', 'x'] as const
 
+// 「重複標記」填這些視為沒有重複(Muse 每週版填「無」)
+export const NOT_DUPLICATE_VALUES = [...NO_VALUES, '無', '沒有', 'none', '-'] as const
+
 // 「費用」填這些視為看不出來
+// Muse 抓不到值時填的字(例如「摘要看不出來」「抓不到」):費用含這些就當看不出來
+export const UNKNOWN_MARKERS = ['看不出來', '抓不到'] as const
+
 export const FEE_UNKNOWN_VALUES = [
   '',
   '未提',

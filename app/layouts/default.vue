@@ -1,5 +1,6 @@
 <template>
   <div class="site">
+    <CommonSplash />
     <div class="wrap">
       <LayoutAppHeader />
       <main>
@@ -7,6 +8,7 @@
       </main>
       <LayoutAppFooter />
     </div>
+    <CommonToast />
   </div>
 </template>
 

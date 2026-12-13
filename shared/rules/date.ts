@@ -39,3 +39,43 @@ export function parseSheetDate(raw: string): string | null {
   }
   return formatUtc(built)
 }
+
+const MS_PER_DAY = 86_400_000
+const WEEKDAYS = '日一二三四五六'
+
+function toUtcMs(date: string): number {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return Date.UTC(y, m - 1, d)
+}
+
+// 兩個 YYYY-MM-DD 相差的天數(to - from)
+export function daysBetween(from: string, to: string): number {
+  return Math.round((toUtcMs(to) - toUtcMs(from)) / MS_PER_DAY)
+}
+
+// 「更新日」顯示用:2026-12-07 → 12/7(一);沒有更新日回 null
+export function formatUpdatedOn(date: string | null): string | null {
+  if (date === null) return null
+  const ms = toUtcMs(date)
+  const day = new Date(ms)
+  return `${day.getUTCMonth() + 1}/${day.getUTCDate()}(${WEEKDAYS[day.getUTCDay()]})`
+}
+
+// 打包時間(ISO)轉成台北時間 MM/DD HH:mm;不合法回 null
+export function formatBuiltAt(iso: string): string | null {
+  const built = new Date(iso)
+  if (Number.isNaN(built.getTime())) return null
+  const parts = new Map(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: TIMEZONE,
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .formatToParts(built)
+      .map((p) => [p.type, p.value]),
+  )
+  return `${parts.get('month')}/${parts.get('day')} ${parts.get('hour')}:${parts.get('minute')}`
+}
