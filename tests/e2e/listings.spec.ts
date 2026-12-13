@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './helpers/test'
 
 test.describe('E2E-01 打包後的資料檔', () => {
   test('該放的列在、被排除的列不在、更新日與打包時間格式正確', async ({ request }) => {

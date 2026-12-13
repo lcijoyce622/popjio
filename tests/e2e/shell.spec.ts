@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './helpers/test'
 
 test.describe('UI-02 頁首頁尾內容', () => {
   test('連結文字與 href 完全相等', async ({ page }) => {

@@ -11,3 +11,4 @@ playwright-report/
 sandbox/
 .claude/settings.local.json
 .obsidian/
+.nuxt-e2e/

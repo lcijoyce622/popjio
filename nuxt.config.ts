@@ -2,6 +2,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-11',
   css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   modules: ['@nuxt/eslint'],
+  // 開發模式的 e2e(nuxt dev --envName e2e)用自己的暫存資料夾,跟平常開著的開發站分開
+  $env: { e2e: { buildDir: '.nuxt-e2e', devtools: { enabled: false } } },
   app: {
     head: {
       htmlAttrs: { lang: 'zh-Hant-TW' },

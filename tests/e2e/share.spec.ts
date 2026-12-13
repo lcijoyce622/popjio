@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './helpers/test'
 import { mockThreads } from './helpers/threads'
 
 // 範例資料的組成見 .git/task/T-005/brief.md「測試資料」
@@ -57,7 +57,7 @@ test.describe('電腦版分享(複製連結)', () => {
     await mockThreads(page)
     await page.goto('/p/SAMPLE01')
     await page.locator('.post-card').getByRole('button', { name: '分享', exact: true }).click()
-    expect(await clipboardText(page)).toBe('http://localhost:8787/p/SAMPLE01')
+    expect(await clipboardText(page)).toBe(new URL('/p/SAMPLE01', page.url()).href)
     await expect(toast(page)).toHaveText('已複製')
   })
 

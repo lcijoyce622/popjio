@@ -1,6 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import {
+  buildOnly,
+  expect,
+  STORAGE_BLOCKED_IN_DEV,
+  test,
+  type Locator,
+  type Page,
+} from './helpers/test'
 import { mockThreads } from './helpers/threads'
 import { blockStorage, failStorageWrite, seedStorage } from './helpers/storage'
 
@@ -302,6 +309,7 @@ const STORAGE_TOAST = '這個瀏覽器不能儲存收藏'
 
 test.describe('ERR-01 瀏覽器儲存被停用(AC-6)', () => {
   test('提示、愛心不變、仍能進詳情', async ({ page }) => {
+    buildOnly(STORAGE_BLOCKED_IN_DEV)
     await mockThreads(page)
     const errors = collectErrors(page)
     await blockStorage(page)
@@ -375,6 +383,7 @@ test.describe('ERR-06 儲存只放 id(規格:安全)', () => {
 
 test.describe('ERR-07 儲存停用時打開詳情頁(AC-6)', () => {
   test('詳情正常、沒有提示條', async ({ page }) => {
+    buildOnly(STORAGE_BLOCKED_IN_DEV)
     await mockThreads(page)
     const errors = collectErrors(page)
     await blockStorage(page)
@@ -397,6 +406,7 @@ test.describe('REG-02 首頁本週新收錄的卡片也有愛心(影響範圍)',
 })
 
 test.describe('REG-03 收藏頁的打包結果不含刊登資料(工程完成條件)', () => {
+  buildOnly()
   test('favorites.html 存在且不含 SAMPLE01、LIST001', () => {
     const file = path.join(OUTPUT, 'favorites.html')
     expect(fs.existsSync(file)).toBe(true)

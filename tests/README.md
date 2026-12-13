@@ -4,7 +4,7 @@
   - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share` 各一個測試檔。
   - `server/sheet-source.test.ts`:範例資料日期換算、讀不到試算表的錯誤。
   - `server/prerender-once.test.ts`:打包期間只跑一次、失敗重用、非打包每次都跑。
-- `e2e/`:Playwright(`npm run test:e2e`),只跑 Chromium,對 `npm run generate` 後用 `wrangler dev` 起的站測試(會套用 `_headers`)。
+- `e2e/`:Playwright,只跑 Chromium。`npm run test:e2e` 對 `npm run generate` 後用 `wrangler dev` 起的站測試(會套用 `_headers`,合併前的全套);`npm run test:e2e:dev` 接開發伺服器(`nuxt dev --port 3101 --envName e2e`,不打包,平常開發用)。
   - `shell.spec.ts`:頁首頁尾連結、三種寬度、主色與標題字型、手機按鈕可點範圍至少 44px。
   - `headers.spec.ts`:CSP 標頭、注入程式被擋、嚴格 CSP 下頁面正常。
   - `font.spec.ts`:粉圓體只載入用到的切片。
@@ -15,12 +15,16 @@
   - `favorites.spec.ts`:卡片愛心、收藏頁(分批、下架自動移除並提示、沒有收藏、讀不到資料時不清收藏)、看過、儲存停用或寫入失敗、儲存內容壞掉、打包結果不含刊登資料。
   - `share.spec.ts`:分享這一則、分享篩選結果(電腦複製、手機系統分享、取消與連按)、提示條兩秒消失、複製失敗。
   - `not-found.spec.ts`:已下架網址、不存在的網址、錯誤頁按鈕。
+  - `helpers/test.ts`:所有 spec 的 `test`、`expect` 都從這裡引入;`page.goto`、`page.reload` 開完頁面後等畫面接上互動(hydration)才往下。`buildOnly(reason?)`:開發模式跑時略過、只在打包版跑。
   - `helpers/storage.ts`:`seedStorage`(第一次載入前放好 localStorage,重新整理不覆蓋)、`blockStorage`(讀取就丟 SecurityError)、`failStorageWrite`(寫入丟 QuotaExceededError)。
   - `helpers/threads.ts`:攔截 threads.com／threads.net,換成假的 `embed.js`(iframe 高度 300 或 0)或全部擋掉,並記錄 `embed.js` 請求次數。
 
 ## 改的時候要注意
 
 - e2e 打包一律用範例資料(`playwright.config.ts` 的 `webServer.env` 帶 `NUXT_LISTINGS_SOURCE=sample`)。
-- e2e 會先打包再起站,第一次較慢;已有站在跑時會沿用,改了程式要先關掉。
+- `npm run test:e2e` 會先打包再起站,第一次較慢;已有站在跑時會沿用,改了程式要先關掉。平常改程式用 `npm run test:e2e:dev`。
+- 只有上線版才有的行為(CSP 與標頭、打包產物、靜態站回 404、自助刊登靠 404 頁補畫面、網址補斜線),測試開頭加 `buildOnly()`;開發模式本身做不到的情境(儲存停用時 Vue 除錯工具會出錯)加 `buildOnly(STORAGE_BLOCKED_IN_DEV)`。
+- 開發模式的 e2e 用自己的暫存資料夾 `.nuxt-e2e/`(`nuxt.config.ts` 的 `$env.e2e`)並關掉開發工具面板,平常的開發站(3001)開著也能跑。
+- 新寫的 spec 從 `./helpers/test` 引入 `test`、`expect`,不直接從 `@playwright/test` 引入。
 - e2e 不打真的 Threads:詳情頁的測試一律用 `helpers/threads.ts` 攔截。
 - 字型切片總數靠數 `.output/public` 的檔,打包前不會有。

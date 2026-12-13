@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './helpers/test'
 import { mockThreads } from './helpers/threads'
 
 // 範例資料的組成見 .git/task/T-003/brief.md「範例資料」;卡片是 article.post,裡面的連結指到 /p/<id>
