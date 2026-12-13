@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SITEMAP_PATHS } from '../../../shared/constants/seo'
-import { absoluteUrl, robotsTxt, sitemapXml } from '../../../shared/rules/seo'
+import { absoluteUrl, pageTitle, robotsTxt, sitemapXml } from '../../../shared/rules/seo'
 
 describe('UNIT-01 網址組法與 sitemap', () => {
   it('absoluteUrl 去掉結尾斜線再接路徑', () => {
@@ -34,5 +34,12 @@ describe('UNIT-02 robots', () => {
     expect(robotsTxt('https://popjio.com')).toBe(
       'User-agent: *\nAllow: /\nSitemap: https://popjio.com/sitemap.xml\n',
     )
+  })
+})
+
+describe('UNIT-01 標題組法(T-015)', () => {
+  it('站名本身不重複,其他頁加上站名', () => {
+    expect(pageTitle('揪學 Popjio')).toBe('揪學 Popjio')
+    expect(pageTitle('找老師')).toBe('找老師｜揪學 Popjio')
   })
 })

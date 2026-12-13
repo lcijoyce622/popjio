@@ -100,7 +100,7 @@ updated: 2026-12-14
   - 前置:打包後讀 `.output/public` 的 `index.html`、`course.html`、`about.html`、`disclaimer.html`
   - 預期:四頁的 `<meta name="description">` 都有值、彼此不同;`<title>` 分別含「揪學」「找老師」「收錄與下架」「免責聲明」
   - 判斷:正規表示式取值後比對;只在打包版跑
-- [ ] **SEO-02** 分享預覽(AC-4;自動＋手動) — ⚠️ 自動部分 ✅:`og:image` 是 `https://popjio.com/og.png`、`og:site_name`「揪學 Popjio」、`og:url` `https://popjio.com/`、`twitter:card` `summary_large_image`、`og.png` 存在(佐證:單元 165 passed、開發模式 e2e 134 passed、打包版全套 156 passed;來源:範例資料打包站;先失敗:`og:image` 不符,拿掉程式補跑)。手動部分(貼到 LINE 或 Threads 看預覽)測不到:要合併後預覽站部署才有公開網址,在等合併
+- [ ] **SEO-02** 分享預覽(AC-4;自動＋手動) — 自動部分 ✅:`og:image`、`og:site_name`、`og:url`、`twitter:card` 都對、`og.png` 存在(佐證:打包版全套 156 passed;先失敗:`og:image` 不符)。手動部分只測了列表頁:上線後把 `https://popjio.com/course` 貼到 Threads,預覽出現預覽圖(圖上有「揪學 Popjio」)與 `popjio.com`(截圖 `sandbox/T-006-Threads預覽-course.png`,2026-12-14);單上要的首頁網址還沒測,等 T-015 上線後一起測
   - 前置:打包後讀 `index.html`
   - 預期:`og:image` 是 `https://popjio.com/og.png`、`og:site_name` 是「揪學 Popjio」、`og:url` 是 `https://popjio.com/`、`twitter:card` 是 `summary_large_image`;`.output/public/og.png` 存在;手動:合併後把預覽站網址貼到 LINE 或 Threads,看到站名與預覽圖
   - 判斷:屬性全等、`fs.existsSync`;手動截圖
@@ -112,7 +112,7 @@ updated: 2026-12-14
   - 前置:暫時把 `nuxt.config.ts` 的 `siteUrl` 改成 `https://example.test` 打包一次,驗完改回(驗證時手動跑一次,不放進全套)
   - 預期:`index.html` 的 `og:image`、`og:url` 與 `sitemap.xml` 的網址都變成 `https://example.test` 開頭
   - 判斷:`toContain`;佐證附指令輸出
-- [ ] **DEP-01** 正式站接上 popjio.com(AC-7;手動) — 測不到:這張的部署設定要進到 main、正式站部署後才會接上 `popjio.com`,在等使用者決定上線時間;設定本身由 UNIT-03 與 `wrangler deploy --dry-run` 確認
+- [x] **DEP-01** 正式站接上 popjio.com(AC-7;手動) — ✅ 正式站部署紀錄 `Deployed popjio triggers … popjio.com (custom domain)`;`https://popjio.com` 首頁、列表、說明頁、sitemap、robots、`og.png` 都回 200,讀真試算表資料;預覽站仍是 `popjio-dev` 並帶 `noindex`(佐證:GitHub Actions 部署紀錄、`curl` 狀態碼,2026-12-14;T-015 補記)
   - 前置:這張的設定進到 main 並部署
   - 預期:`https://popjio.com` 回 200、內容是正式站;預覽站部署後 `popjio.com` 仍是正式站
   - 判斷:`curl -sI` 狀態碼;手動截圖。進 main 之前測不到,在等使用者決定上線時間
