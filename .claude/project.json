@@ -37,6 +37,12 @@
   "ticketDir": "tickets/",
   "ticketPrefix": "T",
   "taskDir": "plan/",
+  "sizeRules": [
+    "外人送資料進來",
+    "改或刪試算表裡的正式資料",
+    "隱私或安全設定",
+    "新的資料結構"
+  ],
   "productDoc": "docs/product.md",
   "wishDir": "wishes/",
   "wishPrefix": "W",
