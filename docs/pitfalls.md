@@ -18,3 +18,13 @@
 ## 打包時讀資料
 
 - **服務帳號金鑰被判成「不是有效的 JSON」**:Nuxt 會把內容是 JSON 的 `NUXT_` 環境變數自動轉成物件,`useRuntimeConfig()` 拿到的不是文字。→ 讀這類設定時文字和物件都要接受(`server/services/sheet-source.ts` 的 `parseServiceAccountKey`)。(T-002)
+- **改了網站顯示名稱,真資料整批讀不到**:試算表「類型」「細項」欄填的是中文字,讀的時候拿字去對照常數表。入口與細項的顯示名稱改過(我想學 → 找老師、想找老師 → 學生),但試算表沒改。→ 對照試算表一律用 `sheetLabel`,網站顯示用 `label`;改顯示名稱只動 `label`,跑 `parse` 的單元測試確認舊寫法照樣讀得到。(T-003)
+- **打包時每一頁都讀一次試算表**:每個預先產生的頁面在打包時各自呼叫 `/data/listings.json`,伺服器路由每次都重新讀試算表(T-003 時 7 頁讀 7 次)。詳情頁上百頁時會讀太多次、可能被 Google 限流或打包變慢。→ T-004 加詳情頁前,讓打包期間只讀一次並重複使用。(T-003)
+
+## 打包設定
+
+- **`/course` 被轉到 `/course/`**:靜態產生預設把每頁存成資料夾裡的 `index.html`,Cloudflare 會補上結尾斜線並轉址。→ `nuxt.config.ts` 的 `autoSubfolderIndex: false` 不要拿掉(頁面存成 `course.html`、資料在 `course/_payload.json`)。(T-003)
+
+## 共用樣式
+
+- **改一個樣式影響全站**:`app/assets/css/base.css` 的 `.btn`、`.chip`、`.badge`、`.input`、`select.input`、`.linkbtn` 與 `:focus-visible` 是全站共用,元件裡同名的私有樣式會跟它疊在一起(T-003 時頁尾 `.linkbtn` 就重複了一份)。→ 改這些樣式要看過首頁、列表頁、頁首頁尾三種寬度;元件需要不同時只覆寫差異,不要整份重抄。(T-003)
