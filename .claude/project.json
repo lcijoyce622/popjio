@@ -16,7 +16,8 @@
     "mrTarget": "dev",
     "mrTitle": "<ticket> <summary>",
     "commitFormat": "<ticket> <描述>",
-    "reviewer": ""
+    "reviewer": "",
+    "autoMerge": true
   },
   "commands": {
     "install": "npm ci",
