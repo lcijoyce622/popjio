@@ -1,6 +1,12 @@
 // Muse CSV 的一列轉成總表的一列;規則見 docs/sheet.md「整理資料的轉換規則」
 import { ACTIVE_STATUS } from '../constants/sheet'
-import { INTERNAL_HEADERS, MUSE_HEADERS, NO_VALUES, REJECT_REASONS } from '../constants/muse'
+import {
+  INTERNAL_HEADERS,
+  MUSE_HEADERS,
+  NO_VALUES,
+  POST_STATES,
+  REJECT_REASONS,
+} from '../constants/muse'
 import {
   makeExcerpt,
   resolveCategories,
@@ -37,7 +43,7 @@ export type ImportHeader = (typeof IMPORT_HEADERS)[number]
 
 export interface ConvertedRow {
   line: number // CSV 的列號(標題是第 1 列)
-  key: string // 統一格式的貼文網址,拿來對應總表
+  key: string // 貼文 ID(網址 /post/ 後面那段),拿來對應總表;帳號改名也對得到
   cells: Record<ImportHeader, string>
 }
 
@@ -51,7 +57,14 @@ export const SKIP_MESSAGES = {
   date: '發文日期看不出來',
   flagged: '重複標記有值',
   duplicate: (line: number) => `貼文連結和第 ${line} 列重複`,
+  postState: `貼文狀態不是${Object.values(POST_STATES).join('、')}或空白`,
 } as const
+
+// CSV 說已刪除的貼文:不轉換,只拿來把總表的上架列改成退回
+export interface DeletedMark {
+  line: number
+  key: string
+}
 
 const isNo = (value: string) =>
   (NO_VALUES as readonly string[]).includes(value.trim().toLowerCase())
@@ -96,7 +109,7 @@ export function convertMuseRow(
     ok: true,
     row: {
       line,
-      key: permalink.url,
+      key: permalink.code,
       cells: {
         貼文網址: permalink.url,
         收錄日: date,
@@ -118,28 +131,58 @@ export function convertMuseRow(
   }
 }
 
-// 整份 CSV 轉換;同一則貼文出現多次只留第一次
-export function convertMuseRecords(records: Record<string, string>[]): {
+// 整份 CSV 轉換;同一則貼文出現多次只留第一次。
+// 貼文狀態是已刪除的另外列出(不轉換);沒有內容欄的 CSV 只看已刪除,其他列算「只有檢查結果」
+export function convertMuseRecords(
+  records: Record<string, string>[],
+  options: { hasContent?: boolean } = {},
+): {
   rows: ConvertedRow[]
   skipped: SkippedRow[]
+  deleted: DeletedMark[]
+  checkedOnly: number
 } {
+  const hasContent = options.hasContent ?? true
   const rows: ConvertedRow[] = []
   const skipped: SkippedRow[] = []
+  const deleted: DeletedMark[] = []
+  let checkedOnly = 0
   const seen = new Map<string, number>()
+  const states = Object.values(POST_STATES) as string[]
   records.forEach((record, index) => {
     const line = index + 2
-    const result = convertMuseRow(record, line)
-    if (!result.ok) {
-      skipped.push(result.skipped)
+    const state = (record[MUSE_HEADERS.postState] ?? '').trim()
+    if (state && !states.includes(state)) {
+      skipped.push({ line, reason: SKIP_MESSAGES.postState })
       return
     }
-    const first = seen.get(result.row.key)
+    let key: string
+    let row: ConvertedRow | undefined
+    if (state === POST_STATES.deleted || !hasContent) {
+      const permalink = parsePermalink(record[MUSE_HEADERS.permalink] ?? '')
+      if (!permalink) {
+        skipped.push({ line, reason: SKIP_MESSAGES.permalink })
+        return
+      }
+      key = permalink.code
+    } else {
+      const result = convertMuseRow(record, line)
+      if (!result.ok) {
+        skipped.push(result.skipped)
+        return
+      }
+      row = result.row
+      key = row.key
+    }
+    const first = seen.get(key)
     if (first !== undefined) {
       skipped.push({ line, reason: SKIP_MESSAGES.duplicate(first) })
       return
     }
-    seen.set(result.row.key, line)
-    rows.push(result.row)
+    seen.set(key, line)
+    if (row) rows.push(row)
+    else if (state === POST_STATES.deleted) deleted.push({ line, key })
+    else checkedOnly++
   })
-  return { rows, skipped }
+  return { rows, skipped, deleted, checkedOnly }
 }

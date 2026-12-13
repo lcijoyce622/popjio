@@ -210,7 +210,7 @@ describe('convertMuseRow', () => {
       ok: true,
       row: {
         line: 2,
-        key: URL,
+        key: 'ABC123',
         cells: {
           貼文網址: URL,
           收錄日: '2026-12-01',
@@ -252,5 +252,36 @@ describe('convertMuseRow', () => {
     const { rows, skipped } = convertMuseRecords([record(), record({ 貼文連結: `${URL}?xmt=1` })])
     expect(rows).toHaveLength(1)
     expect(skipped).toEqual([{ line: 3, reason: '貼文連結和第 2 列重複' }])
+  })
+
+  it('貼文狀態已刪除另外列出,不轉換;寫法不對就跳過', () => {
+    const { rows, skipped, deleted, checkedOnly } = convertMuseRecords([
+      record({ 貼文狀態: '已刪除', 內容: '', 發文日期: '' }),
+      record({ 貼文連結: 'https://www.threads.com/@a.b/post/NEW1', 貼文狀態: '存在' }),
+      record({ 貼文連結: 'https://www.threads.com/@a.b/post/NEW2', 貼文狀態: '無法確認' }),
+      record({ 貼文連結: 'https://www.threads.com/@a.b/post/NEW3', 貼文狀態: '刪了' }),
+      record({ 貼文連結: 'https://www.threads.net/@renamed/post/ABC123' }),
+    ])
+    expect(deleted).toEqual([{ line: 2, key: 'ABC123' }])
+    expect(rows.map((r) => r.key)).toEqual(['NEW1', 'NEW2'])
+    expect(skipped).toEqual([
+      { line: 5, reason: '貼文狀態不是存在、已刪除、無法確認或空白' },
+      { line: 6, reason: '貼文連結和第 2 列重複' },
+    ])
+    expect(checkedOnly).toBe(0)
+  })
+
+  it('沒有內容欄的 CSV 只看已刪除', () => {
+    const only = (link: string, state: string) => ({ 貼文連結: link, 貼文狀態: state })
+    const result = convertMuseRecords(
+      [only(URL, '已刪除'), only('https://www.threads.com/@a.b/post/X1', '存在'), only('x', '')],
+      { hasContent: false },
+    )
+    expect(result).toEqual({
+      rows: [],
+      deleted: [{ line: 2, key: 'ABC123' }],
+      checkedOnly: 1,
+      skipped: [{ line: 4, reason: '貼文連結不是 Threads 貼文' }],
+    })
   })
 })
