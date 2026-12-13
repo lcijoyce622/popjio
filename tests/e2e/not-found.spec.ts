@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { buildOnly, expect, test } from './helpers/test'
 
 test.describe('UI-06 已下架網址(AC-9)', () => {
+  buildOnly()
   test('/p/SAMPLE05', async ({ page }) => {
     // 範例資料狀態「已下架」,沒有產生這頁,會先拿到 404.html 再由畫面顯示
     const response = await page.goto('/p/SAMPLE05')

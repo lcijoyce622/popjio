@@ -12,8 +12,9 @@
 
 - `services/sheet-source.ts`:`readSheet(config)`。`source` 為 `sample` 讀 `sample/sheet.json`,其他讀 Google 試算表(唯讀服務帳號,逾時 20 秒);失敗回 `SHEET_UNREACHABLE`,訊息不含金鑰內容。
 - `services/build-summary.ts`:`writeBuildSummary(text, summaryPath)`,印到打包輸出;`summaryPath`(由 `runtimeConfig.buildSummaryPath` 帶入 `GITHUB_STEP_SUMMARY`)有值時追加寫進去。
-- `services/prerender-once.ts`:`prerenderOnce(key, fn)`,打包期間同一個 key 只跑一次、重複使用結果(失敗也重用);開發模式每次都跑。
-- `routes/data/listings.json.ts`:`/data/listings.json`,打包時預先產生,整段包在 `prerenderOnce` 裡所以打包期間只讀一次試算表;讀不到試算表就丟 500,讓打包失敗。
+- `services/prerender-once.ts`:`prerenderOnce(key, fn)`,打包期間同一個 key 只跑一次、重複使用結果(失敗也重用);開發模式交給 `devCache`。
+- `services/dev-cache.ts`:`devCache(key, fn)`,開發站同一個 key 在 30 秒(`DEV_SHEET_CACHE_MS`)內重用結果,還在讀的那次也共用;失敗不記住。打包和上線每次都跑。`createShortCache(ttlMs, now)` 可以換時鐘(測試用)。
+- `routes/data/listings.json.ts`:`/data/listings.json`,打包時預先產生。讀試算表包在 `prerenderOnce`(打包期間只讀一次)和 `devCache`(開發站 30 秒內只讀一次;真的去讀時開發站紀錄印 `[listings] 讀試算表`)裡;讀不到試算表就丟 500,讓打包失敗。
 - `sample/sheet.json`:範例資料,收錄日的 `{{today-N}}` 會換成台北今天往前推 N 天。
 
 ## 環境變數(私有設定,不放 `public`)

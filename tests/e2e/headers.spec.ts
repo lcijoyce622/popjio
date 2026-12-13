@@ -1,5 +1,8 @@
 import fs from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { buildOnly, expect, test } from './helpers/test'
+
+// 整個檔都是上線版限定(標頭、打包產物)
+buildOnly()
 
 test.describe('ACT-03 內容安全政策', () => {
   test('標頭含 default-src self;注入外部程式被擋', async ({ page }) => {

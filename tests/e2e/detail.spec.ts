@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { unflatten } from 'devalue'
-import { expect, test, type Page } from '@playwright/test'
+import { buildOnly, expect, STORAGE_BLOCKED_IN_DEV, test, type Page } from './helpers/test'
 import { mockThreads } from './helpers/threads'
 
 // 範例資料的組成見 .git/task/T-004/brief.md「測試資料」;e2e 的 Threads 一律攔截,不打真的網路
@@ -112,6 +112,7 @@ test.describe('UI-02 沒寫費用就沒有費用欄(需求 1)', () => {
 })
 
 test.describe('UI-03 自助刊登:本人說明、沒有嵌入(AC-2)', () => {
+  buildOnly()
   test('/p/S-20261211-153045', async ({ page }) => {
     const embedRequests: string[] = []
     page.on('request', (req) => {
@@ -168,6 +169,7 @@ test.describe('UI-08 不收錄標記與檢舉入口(AC-10、需求 8)', () => {
 })
 
 test.describe('UI-09 詳情頁只帶一則資料(效能、AC-1)', () => {
+  buildOnly()
   test('SAMPLE01 的 _payload.json', () => {
     const raw = fs.readFileSync(path.join(OUTPUT, 'p/SAMPLE01/_payload.json'), 'utf8')
     const payload = unflatten(JSON.parse(raw), { ShallowReactive: (v: unknown) => v }) as {
@@ -192,6 +194,7 @@ test.describe('STATE-01 讀資料狀態(規格:錯誤)', () => {
 })
 
 test.describe('STATE-02 每一則上架的都有產生詳情頁(AC-1)', () => {
+  buildOnly()
   test('逐一檢查 .output/public/p', () => {
     const body = JSON.parse(fs.readFileSync(path.join(OUTPUT, 'data/listings.json'), 'utf8')) as {
       items: { id: string }[]
@@ -396,6 +399,7 @@ test.describe('ERR-02 離開詳情頁時嵌入計時器停掉(規格:狀態)', (
 
 test.describe('ERR-03 瀏覽器儲存不能用(AC-5、規格:錯誤)', () => {
   test('localStorage 丟錯,照樣提醒、照樣開新分頁', async ({ page, context }) => {
+    buildOnly(STORAGE_BLOCKED_IN_DEV)
     const errors: Error[] = []
     page.on('pageerror', (e) => errors.push(e))
     await mockThreads(context)
@@ -455,6 +459,7 @@ test.describe('ERR-04 所有外部連結格式(AC-11、規格:安全)', () => {
   })
 
   test('自助刊登(有 Threads)、自助刊登(只有 IG)', async ({ page }) => {
+    buildOnly()
     await mockThreads(page)
     await addListings(page, () => [
       selfListing({ id: 'S-20261211-153045' }),
@@ -470,6 +475,7 @@ test.describe('ERR-04 所有外部連結格式(AC-11、規格:安全)', () => {
 })
 
 test.describe('ERR-05 自助說明裡的角括號照原樣顯示(規格:安全)', () => {
+  buildOnly()
   test('excerpt 含 <b>', async ({ page }) => {
     await mockThreads(page)
     let excerpt = '一般文字測試文字十個字以上'
@@ -493,6 +499,7 @@ test.describe('REG-01 卡片連結(影響範圍:ListingCard.vue)', () => {
 })
 
 test.describe('REG-03 CSP 下詳情頁正常(影響範圍:scripts/csp-hash.mjs)', () => {
+  buildOnly()
   test('/p/SAMPLE01 沒有 CSP 違規訊息', async ({ page }) => {
     const messages: string[] = []
     page.on('console', (msg) => messages.push(msg.text()))

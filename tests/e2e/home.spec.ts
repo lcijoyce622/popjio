@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { buildOnly, expect, test, type Page } from './helpers/test'
 
 const cards = (page: Page) => page.locator('article.post')
 
@@ -152,6 +152,7 @@ test.describe('UI-11 每頁只帶自己需要的資料(作法選擇)', () => {
 })
 
 test.describe('UI-12 網址不會被補上結尾斜線(AC-3)', () => {
+  buildOnly()
   test('/course 直接 200', async ({ request }) => {
     const res = await request.get('/course', { maxRedirects: 0 })
     expect(res.status()).toBe(200)

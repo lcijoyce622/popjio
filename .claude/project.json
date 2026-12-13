@@ -28,6 +28,7 @@
       "npm run format:check"
     ],
     "test": "npm run test:unit && npm run test:e2e",
+    "testDev": "npm run test:e2e:dev",
     "build": "npm run generate"
   },
   "devServer": {
