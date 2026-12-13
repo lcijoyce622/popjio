@@ -2,6 +2,7 @@
 <!-- 版面照 design/mockups/v1-visual.html 列表(手機)、v1-desktop.html 列表(平板、電腦) -->
 <script setup lang="ts">
 import { LIST_BATCH_SIZE } from '#shared/constants/listing'
+import { TYPE_DESCRIPTIONS } from '#shared/constants/seo'
 import {
   EMPTY_FILTERS,
   filterListings,
@@ -24,7 +25,7 @@ const type = toListingType(route.params.type)
 if (!type) throw createError({ statusCode: 404, statusMessage: '找不到這個入口' })
 const title = typeLabel(type)
 
-useHead({ title })
+usePageSeo({ title, description: TYPE_DESCRIPTIONS[type] })
 
 const { status, file, loaded } = useListings(type)
 const nuxtApp = useNuxtApp()

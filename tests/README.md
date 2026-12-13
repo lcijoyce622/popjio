@@ -1,7 +1,7 @@
 # tests/
 
-- `unit/`:Vitest 單元測試(`npm run test:unit`)。`layout.test.ts` 測斷點常數,`rules/` 下每個檔對應一份規則函式的測試(含 `labels.test.ts` 代碼查名稱)。`listing.test.ts` 測入口類型、細項、類別、縣市常數與總表欄位對照。
-  - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share` 各一個測試檔。
+- `unit/`:Vitest 單元測試(`npm run test:unit`)。`deploy-config.test.ts` 檢查部署設定:`popjio.com` 只綁在正式站、部署設定不另外寫正式網址。`layout.test.ts` 測斷點常數,`rules/` 下每個檔對應一份規則函式的測試(含 `labels.test.ts` 代碼查名稱)。`listing.test.ts` 測入口類型、細項、類別、縣市常數與總表欄位對照。
+  - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share`、`seo` 各一個測試檔。
   - `server/sheet-source.test.ts`:範例資料日期換算、讀不到試算表的錯誤。
   - `server/prerender-once.test.ts`:打包期間只跑一次、失敗重用、非打包每次都跑。
 - `e2e/`:Playwright,只跑 Chromium。`npm run test:e2e` 對 `npm run generate` 後用 `wrangler dev` 起的站測試(會套用 `_headers`,合併前的全套);`npm run test:e2e:dev` 接開發伺服器(`nuxt dev --port 3101 --envName e2e`,不打包,平常開發用)。
@@ -15,6 +15,7 @@
   - `favorites.spec.ts`:卡片愛心、收藏頁(分批、下架自動移除並提示、沒有收藏、讀不到資料時不清收藏)、看過、儲存停用或寫入失敗、儲存內容壞掉、打包結果不含刊登資料。
   - `share.spec.ts`:分享這一則、分享篩選結果(電腦複製、手機系統分享、取消與連按)、提示條兩秒消失、複製失敗。
   - `not-found.spec.ts`:已下架網址、不存在的網址、錯誤頁按鈕。
+  - `info.spec.ts`:收錄與下架、免責聲明(段落、表單入口新分頁、三種寬度)、每頁標題描述、分享預覽標籤、sitemap 與 robots(後三項讀打包產物,只在打包版跑)。
   - `splash.spec.ts`:進站全畫面動畫(播完消失、站內換頁不播、點一下跳過、減少動態效果不播、關掉 JavaScript 不擋內容)、首頁頁首 logo 頂球、空狀態哭臉、「去逛逛」沒底線。
   - `helpers/test.ts`:所有 spec 的 `test`、`expect` 都從這裡引入;`page.goto`、`page.reload` 開完頁面後等畫面接上互動(hydration)才往下。`buildOnly(reason?)`:開發模式跑時略過、只在打包版跑。選項 `splash`(預設 `false`):為 `false` 時進站全畫面動畫一開始就關掉(看到 `<html>` 有 `has-splash` 就拿掉),測動畫的測試用 `test.use({ splash: true })`。
   - `helpers/storage.ts`:`seedStorage`(第一次載入前放好 localStorage,重新整理不覆蓋)、`blockStorage`(讀取就丟 SecurityError)、`failStorageWrite`(寫入丟 QuotaExceededError)。

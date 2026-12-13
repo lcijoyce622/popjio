@@ -31,7 +31,12 @@ jobs:
       - run: npm run setup
       - run: npm run check
       - run: npm run test:unit
-      - run: npm run generate
+      # 預覽站的分享預覽圖、sitemap 換成預覽站網址;正式站不設,用 nuxt.config.ts 的 siteUrl(換網址只改那一處)
+      - run: |
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            export NUXT_PUBLIC_SITE_URL=https://popjio-dev.lcijoyce622.workers.dev
+          fi
+          npm run generate
         env:
           NUXT_SHEET_ID: ${{ secrets.SHEET_ID }}
           NUXT_GOOGLE_SA_READONLY_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}
@@ -39,9 +44,16 @@ jobs:
         if: github.ref_name == 'dev'
         run: |
           printf '\n/*\n  X-Robots-Tag: noindex\n' >> .output/public/_headers
-      - name: 部署到 Cloudflare
-        run: npx wrangler deploy --name "$WORKER_NAME"
+      # 正式站用 wrangler.jsonc 的 production 設定(接上 popjio.com);預覽站只換名字,不帶網域
+      - name: 部署到 Cloudflare(正式站)
+        if: github.ref_name == 'main'
+        run: npx wrangler deploy --env production
         env:
-          WORKER_NAME: ${{ github.ref_name == 'main' && 'popjio' || 'popjio-dev' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: 部署到 Cloudflare(預覽站)
+        if: github.ref_name != 'main'
+        run: npx wrangler deploy --env "" --name popjio-dev
+        env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

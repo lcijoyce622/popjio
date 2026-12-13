@@ -158,13 +158,19 @@ test.describe('UI-05 詐騙警語與免責連結(需求 6)', () => {
 })
 
 test.describe('UI-08 不收錄標記與檢舉入口(AC-10、需求 8)', () => {
-  test('原始碼有 noindex;沒設定表單網址就沒有檢舉入口', async ({ page }) => {
+  test('原始碼有 noindex;有設定表單網址就有檢舉入口,新分頁開到該網址', async ({ page }) => {
     const html = fs.readFileSync(path.join(OUTPUT, 'p/SAMPLE01.html'), 'utf8')
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
     await mockThreads(page)
     await page.goto('/p/SAMPLE01')
     await expect(page.locator('section.warn')).toBeVisible()
-    await expect(page.getByText('檢舉／這是我的貼文,申請下架')).toHaveCount(0)
+    // T-006 起 e2e 帶測試用表單網址;沒設定時隱藏改由單元測試 reportLink('') 守住
+    const report = page.getByRole('link', { name: '檢舉／這是我的貼文,申請下架' })
+    await expect(report).toHaveAttribute(
+      'href',
+      'https://docs.google.com/forms/d/e/TEST-REPORT/viewform',
+    )
+    await expect(report).toHaveAttribute('target', '_blank')
   })
 })
 
@@ -428,6 +434,8 @@ test.describe('ERR-04 所有外部連結格式(AC-11、規格:安全)', () => {
     /^https:\/\/www\.threads\.com\/@[a-z0-9._]+\/post\/[A-Za-z0-9_-]+$/,
     /^https:\/\/www\.threads\.com\/@[a-z0-9._]+$/,
     /^https:\/\/www\.instagram\.com\/[a-z0-9._]+\/$/,
+    // AC-11:設定提供的表單網址除外(e2e 帶的測試值,見 playwright.config.ts)
+    /^https:\/\/docs\.google\.com\/forms\/d\/e\/TEST-REPORT\/viewform$/,
   ]
 
   async function expectLinksValid(page: Page) {

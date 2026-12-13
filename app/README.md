@@ -7,10 +7,12 @@
 - `app.vue`:根元件,只放 `<NuxtLayout><NuxtPage /></NuxtLayout>`。
 - `pages/index.vue`:首頁,只組合 `components/home/` 的區塊加上「依類別逛」。
 - `pages/[type]/index.vue`:四個入口共用的列表頁(篩選、搜尋、只看本週新增);打包時順便登記這一類每一則的詳情頁網址。
-- `pages/favorites.vue`:我的收藏(說明、卡片、「這則已下架」灰色列、沒有收藏、分批顯示)。
+- `pages/favorites.vue`:我的收藏(說明、卡片、下架的收藏自動移除並提示、沒有收藏、分批顯示)。
+- `pages/about.vue`、`pages/disclaimer.vue`:收錄與下架、免責聲明(每段一張 `InfoCard`);下架與自助刊登表單網址來自設定 `formUrlReport`、`formUrlPost`,沒設定就不顯示按鈕。
+- `components/info/InfoCard.vue`:說明頁的白色卡片段落,prop `title`。
 - `pages/p/[id].vue`:詳情頁(嵌入或自助說明、欄位、聯絡區、詐騙警語、檢舉入口、離站提醒);下架或打錯編號交給 `error.vue`。
 - `error.vue`:全站錯誤頁,依網址分「這則已下架」(`/p/` 開頭的 404)、「找不到這個頁面」、「資料暫時讀不到」。
-- `composables/`:`useListings`(讀資料檔並依頁面只留需要的部分;頁首、頁尾用 meta 範圍共用同一份快取;多回 `loaded` 給打包時等資料)、`useListing`(詳情頁只留一則)、`useThreadsEmbed`(Threads 嵌入的載入、逾時、重新載入)、`useLeaveConfirm`(離站提醒:一天一次,台北日期)、`useToday`(畫面用的「今天」)、`useListFilters`(目前網址的篩選條件)、`useInfiniteList`(滑到底多顯示一批,已顯示筆數依網址記住)、`useScrolledPast`(目標元素完全捲出畫面上方時回 true,列表頁用來決定要不要顯示目前條件列)、`useHorizontalScroll`(橫向捲動列在電腦上用滑鼠滾輪左右捲、按住拖曳,拖完不算點選;首頁依類別逛、列表篩選列、頁首入口在用)、`useStoredIds`(瀏覽器儲存的 id 清單,讀寫都包 try/catch)、`useFavorites`(收藏)、`useSeen`(看過)、`useToast`(底部提示條狀態)、`useShare`(手機系統分享、其他複製連結)、`useFavoriteListings`(收藏頁的資料與狀態)、`useSplashDone`(進站全畫面動畫結束了沒,頁首 logo 等它結束才頂球)。
+- `composables/`:`useListings`(讀資料檔並依頁面只留需要的部分;頁首、頁尾用 meta 範圍共用同一份快取;多回 `loaded` 給打包時等資料)、`useListing`(詳情頁只留一則)、`useThreadsEmbed`(Threads 嵌入的載入、逾時、重新載入)、`useLeaveConfirm`(離站提醒:一天一次,台北日期)、`useToday`(畫面用的「今天」)、`useListFilters`(目前網址的篩選條件)、`useInfiniteList`(滑到底多顯示一批,已顯示筆數依網址記住)、`useScrolledPast`(目標元素完全捲出畫面上方時回 true,列表頁用來決定要不要顯示目前條件列)、`useHorizontalScroll`(橫向捲動列在電腦上用滑鼠滾輪左右捲、按住拖曳,拖完不算點選;首頁依類別逛、列表篩選列、頁首入口在用)、`useStoredIds`(瀏覽器儲存的 id 清單,讀寫都包 try/catch)、`useFavorites`(收藏)、`useSeen`(看過)、`useToast`(底部提示條狀態)、`useShare`(手機系統分享、其他複製連結)、`useFavoriteListings`(收藏頁的資料與狀態)、`useSplashDone`(進站全畫面動畫結束了沒,頁首 logo 等它結束才頂球)、`usePageSeo`(每頁標題、描述與分享預覽;網址從設定 `siteUrl` 組,`app.vue` 設全站預設)。
 - `utils/entry-icon-paths.ts`:四個入口圖示的線條路徑,給 `EntryIcon` 用。
 - `layouts/default.vue`:全站外框,組合進站全畫面動畫、頁首、內容、頁尾(一般頁與錯誤頁都用它)。
 - `components/layout/AppHeader.vue`:頁首(logo,在首頁等進站動畫結束後頂球一次;四個入口與各入口筆數、我的收藏);入口由 `shared/constants/listing.ts` 的 `LISTING_TYPES` 產生。

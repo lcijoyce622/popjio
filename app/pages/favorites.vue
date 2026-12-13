@@ -2,8 +2,9 @@
 <!-- 版面照 design/mockups/v1-visual.html 我的收藏、v1-desktop.html 我的收藏 -->
 <script setup lang="ts">
 import { LIST_BATCH_SIZE } from '#shared/constants/listing'
+import { FAVORITES_DESCRIPTION } from '#shared/constants/seo'
 
-useHead({ title: '我的收藏' })
+usePageSeo({ title: '我的收藏', description: FAVORITES_DESCRIPTION })
 
 const { status, listings, removedCount, dismissRemoved, builtAt } = useFavoriteListings()
 const today = useToday(builtAt)
