@@ -15,6 +15,7 @@
   - `favorites.spec.ts`:卡片愛心、收藏頁(分批、下架自動移除並提示、沒有收藏、讀不到資料時不清收藏)、看過、儲存停用或寫入失敗、儲存內容壞掉、打包結果不含刊登資料。
   - `share.spec.ts`:分享這一則、分享篩選結果(電腦複製、手機系統分享、取消與連按)、提示條兩秒消失、複製失敗。
   - `not-found.spec.ts`:已下架網址、不存在的網址、錯誤頁按鈕。
+  - `dialog-og.spec.ts`:離站提醒打開時的焦點(點擊放在對話框本身、鍵盤放在「我知道了,前往」)、頁面與分享預覽標題帶站名(讀打包產物)。
   - `info.spec.ts`:收錄與下架、免責聲明(段落、表單入口新分頁、三種寬度)、每頁標題描述、分享預覽標籤、sitemap 與 robots(後三項讀打包產物,只在打包版跑)。
   - `splash.spec.ts`:進站全畫面動畫(播完消失、站內換頁不播、點一下跳過、減少動態效果不播、關掉 JavaScript 不擋內容)、首頁頁首 logo 頂球、空狀態哭臉、「去逛逛」沒底線。
   - `helpers/test.ts`:所有 spec 的 `test`、`expect` 都從這裡引入;`page.goto`、`page.reload` 開完頁面後等畫面接上互動(hydration)才往下。`buildOnly(reason?)`:開發模式跑時略過、只在打包版跑。選項 `splash`(預設 `false`):為 `false` 時進站全畫面動畫一開始就關掉(看到 `<html>` 有 `has-splash` 就拿掉),測動畫的測試用 `test.use({ splash: true })`。

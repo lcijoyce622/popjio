@@ -1,3 +1,10 @@
+import { SITE_NAME } from '../constants/seo'
+
+// 頁面標題:站名本身不重複,其他頁是「<頁名>｜揪學 Popjio」
+export function pageTitle(title: string): string {
+  return title === SITE_NAME ? SITE_NAME : `${title}｜${SITE_NAME}`
+}
+
 // 正式網址接路徑:網址結尾的斜線先拿掉
 export function absoluteUrl(siteUrl: string, path: string): string {
   return siteUrl.replace(/\/+$/, '') + path

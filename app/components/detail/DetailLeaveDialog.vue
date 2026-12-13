@@ -10,8 +10,12 @@ watch(
   () => props.open,
   (open) => {
     if (open) {
+      // 用鍵盤選到聯絡按鈕打開的,焦點直接移到「我知道了,前往」;手指、滑鼠點開的,焦點放在對話框本身,
+      // 不然手機 Safari 會把程式移過去的焦點也畫出黑框(T-015)
+      const byKeyboard = document.activeElement?.matches(':focus-visible') ?? false
       dialogEl.value?.showModal()
-      goBtn.value?.focus()
+      if (byKeyboard) goBtn.value?.focus()
+      else dialogEl.value?.focus()
     } else if (dialogEl.value?.open) {
       dialogEl.value.close()
     }
@@ -26,7 +30,13 @@ function onCancel(event: Event) {
 </script>
 
 <template>
-  <dialog ref="dialogEl" class="leave" aria-labelledby="leave-title" @cancel="onCancel">
+  <dialog
+    ref="dialogEl"
+    class="leave"
+    tabindex="-1"
+    aria-labelledby="leave-title"
+    @cancel="onCancel"
+  >
     <h3 id="leave-title" class="wt t-dialog">
       <CommonWarnIcon />
       要離開揪學了,小心詐騙
@@ -49,6 +59,11 @@ function onCancel(event: Event) {
 </template>
 
 <style scoped>
+/* 對話框本身取得焦點時不畫框(焦點框留給裡面的按鈕) */
+.leave:focus-visible {
+  outline: none;
+}
+
 .leave {
   width: min(420px, calc(100% - 32px));
   border: 0;
