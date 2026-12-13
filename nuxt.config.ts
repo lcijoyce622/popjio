@@ -30,11 +30,27 @@ export default defineNuxtConfig({
     public: {
       // 檢舉／下架申請表單網址;沒設定就不顯示入口。執行時由 NUXT_PUBLIC_FORM_URL_REPORT 覆蓋
       formUrlReport: '',
+      // 自助刊登表單網址(T-007 建);沒設定就不顯示入口。執行時由 NUXT_PUBLIC_FORM_URL_POST 覆蓋
+      formUrlPost: '',
+      // 正式網址:分享預覽圖、每頁網址、sitemap 都從這裡組;預覽站打包時由 NUXT_PUBLIC_SITE_URL 換成預覽站網址
+      siteUrl: 'https://popjio.com',
     },
   },
   nitro: {
     prerender: {
-      routes: ['/', '/course', '/model', '/seeking', '/space', '/favorites', '/data/listings.json'],
+      routes: [
+        '/',
+        '/course',
+        '/model',
+        '/seeking',
+        '/space',
+        '/favorites',
+        '/about',
+        '/disclaimer',
+        '/data/listings.json',
+        '/sitemap.xml',
+        '/robots.txt',
+      ],
       crawlLinks: false,
       // 不加時 /course 會打包成 course/index.html,wrangler 會把 /course 轉到 /course/
       autoSubfolderIndex: false,

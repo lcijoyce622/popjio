@@ -2,4 +2,11 @@
   "name": "popjio",
   "compatibility_date": "2026-12-11",
   "assets": { "directory": ".output/public", "not_found_handling": "404-page" },
+  // 正式站:部署時加 --env production,網站接上 popjio.com;預覽站用 --name popjio-dev,不帶網域
+  "env": {
+    "production": {
+      "name": "popjio",
+      "routes": [{ "pattern": "popjio.com", "custom_domain": true }],
+    },
+  },
 }

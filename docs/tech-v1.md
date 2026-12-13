@@ -61,7 +61,7 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 收藏與分享 | 收藏與看過存在瀏覽器;分享目前網址;底部提示條 | 再回來 | `app/composables/useFavorites.ts`、`useSeen.ts`、`useShare.ts`、`useToast.ts`、`useFavoriteListings.ts`、`app/pages/favorites.vue`、`app/components/common/Toast.vue`、`ShareButton.vue`、`app/components/listing/FavoriteButton.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
 | 統計 | cookie 同意提示;同意後才載入 GTM／GA4;送事件 | 看成效 | `app/plugins/analytics.client.ts`、`app/composables/useAnalytics.ts` | 新增 |
-| 打包與部署 | GitHub Actions:推程式、手動「更新網站」、每天一次 → 打包 → 部署到 Cloudflare | 上線 | `.github/workflows/deploy.yml` | 新增 |
+| 打包與部署 | GitHub Actions:推程式、手動「更新網站」、每天一次 → 打包 → 部署到 Cloudflare;正式站用 `wrangler.jsonc` 的 `env.production`(接上 `popjio.com`),預覽站 `--env "" --name popjio-dev`(不帶網域,打包時 `NUXT_PUBLIC_SITE_URL` 換成預覽站網址)(T-006) | 上線 | `.github/workflows/deploy.yml`、`wrangler.jsonc` | 新增 |
 | 營運工具 | 本機指令:寫入每週資料、下架、檢查失效連結、觸發更新網站 | 審核整理、處理申請 | `tools/ops/` | 新增 |
 | 收資料工具 | 呼叫 Threads 關鍵字搜尋 API,輸出待整理清單 | 收資料 | `tools/collect/` | 新增 |
 | 試算表與表單 | 總表、排除名單、Google 表單與待審清單;操作說明 | 審核整理、填表、等審核 | 不在程式裡;操作說明 `docs/operations.md` | 新增 |
@@ -392,6 +392,7 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 
 ## 決策紀錄
 
+- 2026-12-14(T-006):正式網址集中在 `nuxt.config.ts` 的 `runtimeConfig.public.siteUrl`(預設 `https://popjio.com`),分享預覽、每頁網址、`sitemap.xml`、`robots.txt` 都從這裡組;部署設定不另外寫正式網址,只有預覽站打包時用環境變數換成預覽站網址。`popjio.com` 寫進 `wrangler.jsonc` 的正式站設定。不採用:在 Cloudflare 後台手動綁網域(設定不在程式碼裡,重建容易漏);sitemap 手寫在 `public/`(網址寫死)。
 - 2026-12-11(T-001):入口類型 `ListingType` 由 `shared/constants/listing.ts` 的 `LISTING_TYPES` 推導,不另外在型別檔寫一份;頁首入口讀同一張表。
 - 2026-12-11:資料放 Google 試算表,每次打包時讀取;營運者在手機改試算表並按「更新網站」,或由營運工具代改。不採用:執行時每 5 分鐘同步一份副本(多一套暫存與同步,免費方案運算時間可能不夠)、資料庫加管理後台(要多做登入、後台、備份)。重新考慮的時機:垃圾刊登多到人工審不完、營運者不只一人、或同時在架超過 5,000 則。
 - 2026-12-11:Nuxt 靜態產生,放 Cloudflare;打包由 GitHub Actions 執行(推程式、手動、每天一次)。不採用:Vue 單頁網站(搜尋引擎看不到內容)、伺服器端即時產生(要處理暫存與運算時間上限)。重新考慮的時機:要求下架即時生效。

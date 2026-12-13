@@ -8,6 +8,7 @@
 - `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼、網站顯示名稱 `label`、試算表「類型」欄寫法 `sheetLabel`);`LISTING_SUBTYPES`(細項;同樣有網站顯示名稱 `label` 與試算表「細項」欄寫法 `sheetLabel`,「找學生」兩項的 label 是學生、學徒)、`CATEGORIES`、`COUNTIES`、`UNKNOWN_COUNTY`、字數與帳號格式上限、`TIMEZONE`、`LIST_BATCH_SIZE`。
 - `constants/sheet.ts`:試算表分頁名稱、欄位標題對照(`MAIN_COLUMNS`、`BLOCKLIST_COLUMNS`)、狀態、跳過原因文字。
 - `constants/detail.ts`:`EMBED_TIMEOUT_MS`(嵌入逾時 8 秒)、`EMBED_POLL_MS`、`THREADS_EMBED_SCRIPT`(官方嵌入程式網址)。
+- `constants/seo.ts`:站名 `SITE_NAME`、預覽圖路徑 `OG_IMAGE_PATH`、各頁描述、`SITEMAP_PATHS`。
 - `constants/storage.ts`:`STORAGE_KEYS`(瀏覽器儲存的鍵名,含收藏、看過)、`StoredIdsKey`。
 - `types/listing.ts`:`Listing`、`ListingsFile`、`SheetRows`、`BuildError`、`BuildSummary`、`ListFilters`(列表篩選條件)等資料型別。
 - `rules/date.ts`:台北日期、加天數、試算表日期格式、`daysBetween`(相差天數)、`formatUpdatedOn`(更新日顯示)、`formatBuiltAt`(打包時間顯示)。
@@ -28,6 +29,7 @@
 - `rules/id-list.ts`:`StoredIdsStatus`(儲存讀得到沒有)、`parseIdList`(讀出存起來的 id 清單)、`toggleId`、`addRecent`、`removeIds`(收藏、看過共用)。
 - `rules/favorites.ts`:`splitFavorites`(收藏頁:還在的刊登與已下架的 id)、`toFavoritesStatus`(收藏頁狀態)。
 - `rules/share.ts`:`shareMethod`(手機系統分享或複製連結)。
+- `rules/seo.ts`:`absoluteUrl`(正式網址接路徑)、`sitemapXml`、`robotsTxt`。
 
 ## 改的時候要注意
 
