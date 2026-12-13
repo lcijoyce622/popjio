@@ -30,8 +30,8 @@
     "build": "npm run generate"
   },
   "devServer": {
-    "port": 3000,
-    "url": "http://localhost:3000"
+    "port": 3001,
+    "url": "http://localhost:3001"
   },
   "variants": [],
   "ticketDir": "tickets/",
@@ -46,7 +46,8 @@
   "localOnly": [
     "sandbox/",
     ".env*",
-    ".claude/settings.local.json"
+    ".claude/settings.local.json",
+    ".claude/launch.json"
   ],
   "impact": {
     "tool": "none"
