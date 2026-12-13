@@ -5,6 +5,7 @@ export const MUSE_HEADERS = {
   batch: '批次',
   permalink: '貼文連結',
   postedAt: '發文日期',
+  contentKind: '內容類型',
   content: '內容',
   needUnified: '需求類型_統一',
   needRaw: '需求類型_原始',
@@ -130,7 +131,13 @@ export const ORG_POSTER_KEYWORDS = ['補習班', '學校', '學院', '大學', '
 // 「主要內容是不是這個需求」填這些視為否
 export const NO_VALUES = ['否', '不是', 'no', 'n', 'false', '0', 'x'] as const
 
+// 「重複標記」填這些視為沒有重複(Muse 每週版填「無」)
+export const NOT_DUPLICATE_VALUES = [...NO_VALUES, '無', '沒有', 'none', '-'] as const
+
 // 「費用」填這些視為看不出來
+// Muse 抓不到值時填的字(例如「摘要看不出來」「抓不到」):費用含這些就當看不出來
+export const UNKNOWN_MARKERS = ['看不出來', '抓不到'] as const
+
 export const FEE_UNKNOWN_VALUES = [
   '',
   '未提',

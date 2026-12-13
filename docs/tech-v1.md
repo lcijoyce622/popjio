@@ -22,8 +22,8 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 |---|---|---|
 | 刊登 | `Listing` | 網站上的一則內容,不分來源 |
 | 來源 | `source` | `curated`(營運者整理的公開貼文)、`self`(自助刊登) |
-| 入口(類型) | `type` | `course` 我想學(老師招生)、`model` 徵模特、`seeking` 有人想學、`space` 找空間 |
-| 細項 | `subtype` | course:`class` 課程、`trial` 體驗課;seeking:`teacher` 想找老師、`apprentice` 想當學徒;space:`desk` 桌位分租、`hourly` 時租、`share` 合租、`whole` 整間、`wanted` 有人求租;model 沒有細項 |
+| 入口(類型) | `type` | `course` 找老師(老師招生)、`model` 徵模特、`seeking` 找學生(想學的人發文)、`space` 找空間;試算表「類型」欄照舊填我想學、徵模特、有人想學、找空間(`sheetLabel`) |
+| 細項 | `subtype` | course:`class` 課程、`trial` 體驗課;seeking:`teacher` 想找老師、`apprentice` 想當學徒(網站顯示成學生、學徒,試算表照舊填想找老師、想當學徒,即 `sheetLabel`);space:`desk` 桌位分租、`hourly` 時租、`share` 合租、`whole` 整間、`wanted` 有人求租;model 沒有細項 |
 | 類別 | `categories` | 美甲、美睫、按摩美體、美容護膚、霧眉紋繡、熱蠟除毛、彩妝新秘(代碼集中定義) |
 | 縣市、行政區 | `county`、`district` | 縣市為全台 22 縣市或「未提」;行政區選填 |
 | 開頭一小段 | `excerpt` | 整理的貼文:原文開頭;自助刊登:本人寫的說明 |
@@ -55,8 +55,10 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 常數與型別 | 類型、細項、類別、縣市、上限、逾時、儲存鍵名 | 共用 | `shared/constants/`、`shared/types/` | 新增 |
 | 首頁與列表 | 入口、依類別逛、本週新收錄;篩選、搜尋、只看本週新增、沒結果 | 選入口、篩選 | `app/pages/index.vue`、`app/pages/[type]/index.vue` | 新增 |
 | 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語 | 看內容、聯絡 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
+| 錯誤頁 | 下架、找不到頁面、讀不到資料三種畫面 | 共用 | `app/error.vue` | 新增 |
+| 打包只讀一次 | 打包期間同一份資料只讀一次試算表 | 共用(打包時) | `server/services/prerender-once.ts` | 新增 |
 | 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次 | 聯絡 | `app/composables/useLeaveConfirm.ts` | 新增 |
-| 收藏與分享 | 收藏存在瀏覽器;分享目前網址 | 再回來 | `app/composables/useFavorites.ts`、`app/pages/favorites.vue` | 新增 |
+| 收藏與分享 | 收藏與看過存在瀏覽器;分享目前網址;底部提示條 | 再回來 | `app/composables/useFavorites.ts`、`useSeen.ts`、`useShare.ts`、`useToast.ts`、`useFavoriteListings.ts`、`app/pages/favorites.vue`、`app/components/common/Toast.vue`、`ShareButton.vue`、`app/components/listing/FavoriteButton.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
 | 統計 | cookie 同意提示;同意後才載入 GTM／GA4;送事件 | 看成效 | `app/plugins/analytics.client.ts`、`app/composables/useAnalytics.ts` | 新增 |
 | 打包與部署 | GitHub Actions:推程式、手動「更新網站」、每天一次 → 打包 → 部署到 Cloudflare | 上線 | `.github/workflows/deploy.yml` | 新增 |
@@ -88,8 +90,10 @@ flowchart LR
 
 ```ts
 // shared/constants/listing.ts(T-001 建立):入口類型代碼與顯示名稱的唯一來源
-// LISTING_TYPES = [{ code: 'course', label: '我想學' }, { code: 'model', label: '徵模特' },
-//   { code: 'seeking', label: '有人想學' }, { code: 'space', label: '找空間' }] as const
+// LISTING_TYPES = [{ code: 'course', label: '找老師', sheetLabel: '我想學' }, { code: 'model', label: '徵模特', sheetLabel: '徵模特' },
+//   { code: 'seeking', label: '找學生', sheetLabel: '有人想學' }, { code: 'space', label: '找空間', sheetLabel: '找空間' }] as const
+// label 是網站上顯示的名稱,sheetLabel 是試算表「類型」欄的寫法(讀試算表時用它對照)
+// LISTING_SUBTYPES 每一項同樣有 label、sheetLabel:seeking 的 label 是學生、學徒,sheetLabel 是想找老師、想當學徒;其他細項兩者相同
 // type ListingType = (typeof LISTING_TYPES)[number]['code']
 
 // shared/types/listing.ts(T-002 建立;實際欄位以檔案為準)
@@ -152,6 +156,117 @@ interface BuildError {
   code: 'SHEET_UNREACHABLE' | 'SHEET_FORMAT'   // 讀不到、缺必要欄位
   message: string
 }
+
+// shared/types/listing.ts(T-003):列表頁的篩選條件
+interface ListFilters {
+  categories: CategoryCode[]    // 多選,任一符合即可;空陣列代表不限
+  county: CountyCode | ''
+  q: string                     // 關鍵字,最多 KEYWORD_MAX_LENGTH 個字
+  subtype: string | ''          // 只有「找空間」用
+  onlyNew: boolean              // 只看本週新增
+}
+
+// shared/rules/date.ts(T-003 新增)
+function daysBetween(from: string, to: string): number           // 兩個 YYYY-MM-DD 相差天數(to - from)
+function formatUpdatedOn(date: string | null): string | null     // 2026-12-07 → 12/7(一);null 回 null
+function formatBuiltAt(iso: string): string | null               // 打包時間轉台北時間 MM/DD HH:mm;不合法回 null
+
+// shared/rules/filter.ts(T-003):列表篩選,畫面與網址參數都用這一份
+const EMPTY_FILTERS: ListFilters                                  // 不限的條件
+function parseListQuery(query: Record<string, unknown>, type: ListingType): ListFilters  // 網址參數 → 條件;只收常數表內的值,subtype 只在 space 有效
+function toListQuery(f: ListFilters): Record<string, string>      // 條件 → 網址參數(cat、county、q、sub、new);只寫有值的鍵
+function sharedQuery(f: ListFilters): Record<string, string>      // 換入口時帶過去的參數:同 toListQuery 但不含 sub
+function isNew(listedAt: string, today: string): boolean          // 收錄日離今天不到 NEW_WITHIN_DAYS 天(未來日期也算新)
+function filterListings(items: readonly Listing[], type: ListingType, f: ListFilters, today: string): Listing[]
+function sortListings(items: readonly Listing[]): Listing[]       // 收錄日新的在前;同一天照原順序
+function latestPerType(items: readonly Listing[]): Listing[]      // 依 LISTING_TYPES 順序(找老師、徵模特、找學生、找空間)各取排序後最新一則;某入口沒有就跳過
+function filterSubtypes(type: ListingType): readonly { code: string; label: string }[]  // 該入口可選的細項;只有 space 有,其他回空陣列
+
+// shared/rules/labels.ts(T-003):代碼查名稱,畫面與規則共用
+function typeLabel(code: string): string                            // 入口中文名;查不到回 ''
+function subtypeLabel(code: string | null): string                  // 細項中文名;查不到回 ''
+function categoryLabel(code: string): string                        // 類別中文名;查不到回 ''
+function countyLabel(code: string): string                          // 縣市中文名;查不到(含 unknown)回 ''
+function toListingType(value: unknown): ListingType | null          // 網址參數轉入口代碼;不是四個入口回 null
+
+// shared/constants/listing.ts:LIST_BATCH_SIZE = 20(列表每批筆數)
+
+// shared/rules/listings-view.ts(T-003):每頁只帶自己需要的資料與讀取狀態
+type ListingsScope = 'meta' | 'latest' | ListingType              // meta 只留 builtAt、updatedOn,另帶 counts(每種入口的刊登數,頁首用);latest 是四種入口各最新一則(latestPerType)
+type ListingsStatus = 'loading' | 'ready' | 'empty' | 'error'
+function pickListings(file: ListingsFile, scope: ListingsScope): ListingsFile
+function toListingsStatus(input: { pending: boolean; error?: unknown; data?: { items: readonly unknown[] } | null }): ListingsStatus
+
+// shared/rules/listing-card.ts(T-003):卡片要顯示的文字,元件只負責排版
+interface CardBadge { text: string; kind: 'new' | 'type' | 'org' | 'category' }
+interface CardText { badges: CardBadge[]; place: string; ago: string; isSelf: boolean }
+function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」
+
+// app/composables/(T-003)
+function useListings(scope: ListingsScope): { status: ComputedRef<ListingsStatus>; file: Ref<ListingsFile | undefined>; refresh: () => Promise<void> }  // 讀 /data/listings.json,打包時就只留 scope 要的部分
+function useToday(builtAt: MaybeRefOrGetter<string | undefined>): ComputedRef<string>  // 打包出的畫面用打包當天,掛上後換成瀏覽器的台北今天
+function useInfiniteList<T>(items: MaybeRefOrGetter<readonly T[]>, batchSize: number): { visible: ComputedRef<T[]>; hasMore: ComputedRef<boolean>; sentinel: Ref<HTMLElement | null> }  // 滑到底多顯示一批;已顯示筆數依網址記住
+function useListFilters(type: MaybeRefOrGetter<ListingType>): ComputedRef<ListFilters>  // 目前網址的篩選條件;掛上前回 EMPTY_FILTERS
+
+// shared/rules/links.ts(T-004):連結一律由這裡組出,每項重新檢查
+interface ContactLinks { post: string | null; threads: string | null; ig: string | null }
+function listingPath(id: string): string                           // /p/ + encodeURIComponent(id)
+function contactLinks(listing: Pick<Listing, 'permalink' | 'threads' | 'ig'>): ContactLinks  // 不合格的項目回 null
+function reportLink(url: string): string | null                    // 去前後空白後以 https:// 開頭才回,否則 null
+function isListingPath(path: string): boolean                      // 網址是不是詳情頁(跟 listingPath 共用 /p/ 前綴)
+interface ContactButtons { main: { href: string; kind: 'post' | 'threads' } | null; threads: string | null; ig: string | null }
+function contactButtons(links: ContactLinks): ContactButtons       // 有原貼文以原貼文為主、threads 另給;沒有則以 Threads 為主、threads 為 null
+
+// shared/rules/permalink.ts
+function threadsProfileUrl(account: string): string                // https://www.threads.com/@<account>;permalink 與 links 共用
+
+// shared/rules/detail.ts(T-004)
+interface DetailField { label: string; value: string }
+interface DetailText { badges: CardBadge[]; fields: DetailField[]; isSelf: boolean; account: string | null }
+function describeDetail(listing: Listing, today: string): DetailText  // fields 依序類型、類別、地區、費用(有值才放)、收錄日、來源
+
+// shared/rules/leave-confirm.ts(T-004)
+function needsLeaveConfirm(lastConfirmedOn: string | null, today: string): boolean  // lastConfirmedOn !== today
+
+// shared/rules/listings-view.ts(T-004 新增)
+interface ListingPick { builtAt: string; item: Listing | null }
+type ListingStatus = 'loading' | 'ready' | 'missing' | 'error'
+function pickListing(file: ListingsFile, id: string): ListingPick
+function toListingStatus(input: { pending: boolean; error?: unknown; data?: ListingPick | null }): ListingStatus
+
+// app/composables/(T-004)
+function useListing(id: string): { status: ComputedRef<ListingStatus>; listing: ComputedRef<Listing | null>; builtAt: ComputedRef<string | undefined> }  // 打包時只留這一則
+function useThreadsEmbed(container: Ref<HTMLElement | null>, permalink: MaybeRefOrGetter<string>): { status: Ref<'loading' | 'shown' | 'failed'>; reload: () => Promise<void> }  // 官方 embed.js 只載一次;容器內小視窗高度大於 0 算顯示,EMBED_TIMEOUT_MS 內沒有算失敗
+function useLeaveConfirm(): { state: Ref<'closed' | 'open'>; pendingUrl: Ref<string | null>; request(url: string, trigger: HTMLElement): void; confirm(): void; cancel(): void }  // 今天(台北)確認過就直接開新分頁,沒有先跳提醒;儲存不能用時當作沒確認過
+// useListings 另回 loaded(useAsyncData 的回傳值,可 await),給列表頁打包時登記詳情網址用
+
+// shared/rules/id-list.ts(T-005)
+type StoredIdsStatus = 'unknown' | 'ready' | 'unavailable'           // 還沒讀、讀到了、瀏覽器不給存取
+function parseIdList(raw: string | null): string[]                 // null、壞掉的 JSON、不是陣列都回 [];只留非空字串,重複的留第一次出現的
+function toggleId(list: readonly string[], id: string): string[]   // 有就拿掉、沒有放最前面
+function addRecent(list: readonly string[], id: string, limit: number): string[]  // 放最前面(已有就移到最前面),只留 limit 個
+function removeIds(list: readonly string[], ids: readonly string[]): string[]
+
+// shared/rules/favorites.ts(T-005)
+interface FavoriteSplit { listings: Listing[]; goneIds: string[] }  // goneIds = 資料裡找不到(已下架)
+type FavoritesStatus = 'loading' | 'ready' | 'empty' | 'error'
+function splitFavorites(ids: readonly string[], items: readonly Listing[]): FavoriteSplit  // 照收藏順序
+function toFavoritesStatus(input: { storage: StoredIdsStatus; ids: readonly string[]; pending: boolean; error?: unknown; hasData: boolean }): FavoritesStatus  // 儲存未讀 → loading;沒收藏 → empty(不等資料);資料讀取中 → loading;失敗 → error
+
+// shared/rules/share.ts(T-005)
+type ShareMethod = 'system' | 'copy'
+function shareMethod(env: { canShare: boolean; coarse: boolean }): ShareMethod  // 有系統分享而且是觸控螢幕才 system
+
+// app/composables/(T-005)
+function useStoredIds(key: StoredIdsKey): { status: ComputedRef<StoredIdsStatus>; ids: ComputedRef<string[]>; load(): void; save(next: string[]): boolean }  // load 只讀一次;save 失敗回 false 並改 unavailable
+function useFavorites(): { status: ComputedRef<StoredIdsStatus>; ids: ComputedRef<string[]>; isFavorite(id: string): boolean; toggle(id: string): void; removeMany(ids: readonly string[]): void }  // 存不進去時提示「這個瀏覽器不能儲存收藏」
+function useSeen(): { isSeen(id: string): boolean; markSeen(id: string): void }  // 最多 SEEN_LIMIT 則,存不進去不提示
+function useToast(): { toast: Readonly<Ref<{ message: string; seq: number } | null>>; show(message: string): void }  // 顯示 TOAST_MS 毫秒,新的蓋掉舊的
+function useShare(): { share(): Promise<void> }  // 手機系統分享、其他複製 window.location.href;進行中不重複觸發
+function useFavoriteListings(): { status: ComputedRef<FavoritesStatus>; listings: ComputedRef<Listing[]>; removedCount: Readonly<Ref<number>>; dismissRemoved(): void; builtAt: ComputedRef<string | undefined> }  // 在瀏覽器端讀整份資料檔;已下架的自動從收藏移除,removedCount 記移除幾則(資料讀不到時不移除)
+
+// server/services/prerender-once.ts(T-004)
+function prerenderOnce<T>(key: string, fn: () => Promise<T>): Promise<T>  // 打包期間同一個 key 只跑一次(失敗也重用),否則每次跑
 ```
 
 - 打包遇到 `BuildError` 就失敗,舊版網站繼續上線;Actions 的執行摘要顯示原因。
@@ -178,7 +293,7 @@ interface BuildError {
 
 欄位用標題名稱對應;多的欄位忽略;缺必要欄位就是 `SHEET_FORMAT`。打包只取公開欄位,內部欄位不會被帶出去。
 
-瀏覽器儲存(`localStorage`,鍵名集中在常數檔):收藏的 `id`、離站提醒最後確認日期、cookie 同意結果。
+瀏覽器儲存(`localStorage`,鍵名集中在常數檔):收藏的 `id`、看過的 `id`(最多 500 則)、離站提醒最後確認日期、cookie 同意結果。
 
 ## 擴充點
 
@@ -212,7 +327,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 | `id` 重複 | 保留第一筆,列在執行摘要 |
 | 帳號在排除名單 | 打包排除(包含已經上架的) |
 | 原作者刪文 | `check-links` 每週把打不開的改成失效 |
-| 收藏的 `id` 已不在 | 收藏頁顯示灰色「這則已下架」 |
+| 收藏的 `id` 已不在 | 打開收藏頁時自動從收藏移除,提示「有 N 則收藏已經下架,已幫你從收藏移除」(T-005 使用者決定,2026-12-13);資料讀不到時不移除 |
 | 詳情網址的 `id` 已不在 | 404 頁(出錯版 logo +「這則已下架」) |
 | Threads 嵌入載不出來 | 見「狀態」 |
 | GTM 被擋 | 網站功能不受影響 |
@@ -252,8 +367,8 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 
 | 要驗證什麼 | 怎麼試 | 試不成功的備案 | 由哪張單先做 | 結果 |
 |---|---|---|---|---|
-| GitHub Actions 用唯讀服務帳號讀得到試算表,打包加部署 5 分鐘內完成;手機 App 按得到「更新網站」 | 建測試試算表,推一次、手機按一次,各計時 | 改用 Cloudflare 自己的打包 + 部署網址 | T-002 | 待試 |
-| Threads 嵌入在站內換頁後能重新顯示;失敗時偵測得到 | 嵌入元件站內換頁五次、斷網一次 | 改用直接嵌入貼文的嵌入頁(小視窗) | T-004 | 待試 |
+| GitHub Actions 用唯讀服務帳號讀得到試算表,打包加部署 5 分鐘內完成;手機 App 按得到「更新網站」 | 建測試試算表,推一次、手機按一次,各計時 | 改用 Cloudflare 自己的打包 + 部署網址 | T-002 | 通過(2026-12-12):手機按「更新網站」38 秒、推程式 46 秒,都讀真試算表 |
+| Threads 嵌入在站內換頁後能重新顯示;失敗時偵測得到 | 嵌入元件站內換頁五次、斷網一次 | 改用直接嵌入貼文的嵌入頁(小視窗) | T-004 | 通過(2026-12-13):官方嵌入程式 `embed.js` 只載一次,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描,A、B 兩則來回五次都顯示;以「小視窗高度大於 0」判定顯示,擋掉 Threads 網路時 8 秒判定失敗;程式沒下載成功時要移掉標籤重抓,重新載入才會成功 |
 | Google 表單能做到哪些檢查(分支、類別最多 3 個、帳號格式、說明字數) | 照產品規劃的欄位建表單,逐條試填違規內容 | 做不到的改由打包檢查與人工審核擋 | T-007 | 待試 |
 | GA4 在同意前完全不載入,同意後事件正常 | 預覽環境開 GA4 即時報表,拒絕/同意各試一次 | — | T-008 | 待試 |
 | Threads 關鍵字搜尋 API 申請得到權限、搜得到美業貼文;權杖 60 天換新 | 建 Meta 應用程式、送審、用三個關鍵字試搜 | 改成手動搜尋 + 營運工具幫忙寫入 | T-010 | 待試 |
@@ -291,3 +406,5 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 - 2026-12-12(T-002):內容不自動到期,舊內容靠失效檢查與下架收起(使用者決定)。不採用:30 天到期。
 - 2026-12-12(T-002):正式站與測試站先共用同一組 `SHEET_ID` 祕密;正式上線前另開單拆開。
 - 2026-12-12:打包與營運工具共用一個服務帳號,試算表權限改成編輯者,金鑰放 GitHub 祕密 `GOOGLE_SA_READONLY_JSON`(名稱沿用);打包程式維持只要唯讀範圍,「匯入 Muse CSV」寫入時才要寫入範圍(專案負責人決定)。不採用:另建只放本機的編輯服務帳號(匯入要在 GitHub Actions 執行)。代價:這把金鑰外流時對方能改試算表。
+- 2026-12-12(T-002 試做 1):打包與部署維持由 GitHub Actions 執行。實測手機按「更新網站」38 秒、推程式自動部署 46 秒跑完,遠低於 5 分鐘。不採用:改用 Cloudflare 自己的打包與部署網址(備案,不需要)。
+- 2026-12-13(T-004 試做 2):Threads 嵌入用官方嵌入程式,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描;顯示與否看程式插入的小視窗高度是否大於 0,8 秒內沒有就算失敗。不採用:直接放貼文的嵌入頁當小視窗(高度要自己猜,長貼文會被切掉或留白)。

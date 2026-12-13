@@ -1,6 +1,6 @@
 # 揪學 Popjio 架構
 
-更新:2026-12-11。來源:`docs/tech-v1.md`。
+更新:2026-12-13(T-005)。來源:`docs/tech-v1.md`。
 
 ## 分層
 
@@ -29,15 +29,21 @@
 
 | 要加的東西 | 放哪 | 命名 |
 |---|---|---|
-| 新頁面 | `app/pages/` | 路由路徑 |
+| 新頁面 | `app/pages/` | 路由路徑(四個入口的列表共用 `app/pages/[type]/index.vue`) |
+| 全站錯誤頁(下架、找不到頁面、讀不到資料) | `app/error.vue` | 依網址和狀態碼決定顯示哪一種 |
 | 全站變數、字型、基本樣式 | `app/assets/css/` | 小寫檔名 |
 | 版面共用元件(頁首、頁尾) | `app/components/layout/` | `PascalCase.vue` |
+| 跨頁共用的小元件(載入中、出錯 logo) | `app/components/common/` | `PascalCase.vue` |
+| 刊登相關元件(卡片、篩選、類別色塊) | `app/components/listing/` | `PascalCase.vue` |
 | 新元件 | `app/components/<區塊>/` | `PascalCase.vue` |
 | 讀寫瀏覽器或外部服務的邏輯 | `app/composables/` | `useXxx.ts` |
+| 存在瀏覽器的 `id` 清單(收藏、看過) | 一律透過 `app/composables/useStoredIds.ts`;鍵名放 `shared/constants/storage.ts`,清單的加入、移除放 `shared/rules/id-list.ts` | — |
+| 全站提示條 | 元件 `app/components/common/Toast.vue` 只掛在 `app/layouts/default.vue`;其他地方用 `useToast().show()` 呼叫(不走這個版面的頁面看不到提示) | — |
 | 新判斷、計算 | `shared/rules/` | 動詞開頭的 `camelCase` 函式 |
 | 新類型、類別、上限 | `shared/constants/` | 大寫常數 |
-| 打包時讀外部資料、寫執行摘要 | `server/services/` | 小寫連字號檔名 |
+| 打包時讀外部資料、寫執行摘要、打包期間只執行一次的快取 | `server/services/` | 小寫連字號檔名 |
 | 打包產生的資料檔(只接設定、呼叫服務與規則、回傳) | `server/routes/` | 輸出的路徑 |
+| 詳情頁要打包哪些網址 | 由列表頁 `app/pages/[type]/index.vue` 在打包時登記;列表頁改名或不打包,詳情頁會整批消失而不報錯,由 `tests/e2e/detail.spec.ts` 的 STATE-02「每一則都有產生頁面」守住 | — |
 | 打包用的範例資料 | `server/sample/` | 小寫檔名 |
 | 營運指令 | `tools/ops/` | 指令名 |
 
@@ -46,6 +52,8 @@
 - 錯誤格式:成功與失敗用 `{ ok: true, ... } | { ok: false, error }` 區分;打包錯誤為 `BuildError`(見 `docs/tech-v1.md`)。
 - 常數和設定:集中在 `shared/constants/`(畫面斷點也放 `shared/constants/layout.ts`);環境變數只在 `nuxt.config` 讀。
 - 狀態:流程用字串聯集表示(例如 `'loading' | 'ready' | 'empty' | 'error'`),不用多個布林值拼。
+- 元件可以直接用讀寫瀏覽器儲存的組合函式(例如愛心按鈕用 `useFavorites`、刊登卡片用 `useSeen`),不必從頁面一層層傳 props;讀寫的細節仍集中在組合函式。
+- 刊登卡片 `app/components/listing/ListingCard.vue` 有三處在用:首頁「本週新收錄」、列表頁、收藏頁。收藏頁 `app/pages/favorites.vue` 的卡片格線與斷點是從列表頁 `app/pages/[type]/index.vue` 複製的,改其中一邊的欄數或斷點,另一邊要一起改。
 
 ## 長太大的警訊
 

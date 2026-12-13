@@ -18,3 +18,25 @@
 ## 打包時讀資料
 
 - **服務帳號金鑰被判成「不是有效的 JSON」**:Nuxt 會把內容是 JSON 的 `NUXT_` 環境變數自動轉成物件,`useRuntimeConfig()` 拿到的不是文字。→ 讀這類設定時文字和物件都要接受(`server/services/sheet-source.ts` 的 `parseServiceAccountKey`)。(T-002)
+- **改了網站顯示名稱,真資料整批讀不到**:試算表「類型」「細項」欄填的是中文字,讀的時候拿字去對照常數表。入口與細項的顯示名稱改過(我想學 → 找老師、想找老師 → 學生),但試算表沒改。→ 對照試算表一律用 `sheetLabel`,網站顯示用 `label`;改顯示名稱只動 `label`,跑 `parse` 的單元測試確認舊寫法照樣讀得到。(T-003)
+- **開發站截圖時被 Google 限流**:開發模式原本每打開一頁就重讀一次試算表,連續開很多頁(批次截圖)會被 Google 暫時擋下(HTTP 429),頁面變成「資料暫時讀不到」。→ 已改(T-013):`server/services/dev-cache.ts` 讓開發站 30 秒內只讀一次;改了試算表要等 30 秒再重新整理才看得到。還是被擋時等一兩分鐘再試。(T-005)
+- **開發模式的 e2e 點太快**:開發模式畫面接上互動(hydration)比打包版慢,測試一開頁就點會點空(按了沒反應、篩選沒套用)。→ spec 一律從 `tests/e2e/helpers/test.ts` 引入 `test`,它在 `goto`、`reload` 後等接上互動。(T-013)
+- **瀏覽器儲存停用時開發站整頁壞掉**:vue-router 開發版會載入 Vue 除錯工具,它一開始就讀 localStorage,儲存停用時丟錯、畫面不會接上互動;上線版沒有這個工具。→ 這類測試標 `buildOnly(STORAGE_BLOCKED_IN_DEV)`,只在打包版跑。(T-013)
+- **打包時每一頁都讀一次試算表**:每個預先產生的頁面在打包時各自呼叫 `/data/listings.json`,伺服器路由每次都重新讀試算表(T-003 時 7 頁讀 7 次)。詳情頁上百頁時會讀太多次、可能被 Google 限流或打包變慢。→ 已改(T-004):`server/services/prerender-once.ts` 讓打包期間同一個 key 只讀一次並重複使用,開發模式照舊每次重讀。(T-003)
+
+## 打包設定
+
+- **`/course` 被轉到 `/course/`**:靜態產生預設把每頁存成資料夾裡的 `index.html`,Cloudflare 會補上結尾斜線並轉址。→ `nuxt.config.ts` 的 `autoSubfolderIndex: false` 不要拿掉(頁面存成 `course.html`、資料在 `course/_payload.json`)。(T-003)
+
+## 共用樣式
+
+- **改一個樣式影響全站**:`app/assets/css/base.css` 的 `.btn`、`.chip`、`.badge`、`.input`、`select.input`、`.linkbtn` 與 `:focus-visible` 是全站共用,元件裡同名的私有樣式會跟它疊在一起(T-003 時頁尾 `.linkbtn` 就重複了一份)。→ 改這些樣式要看過首頁、列表頁、頁首頁尾三種寬度;元件需要不同時只覆寫差異,不要整份重抄。(T-003)
+- **滑鼠點卡片瞬間閃黑框**:卡片焦點框原本寫成「卡片連結有焦點就畫」,滑鼠點下去連結也會取得焦點。→ 焦點框一律掛在 `:focus-visible`(只在鍵盤操作時成立),卡片是 `.post:has(.post-link:focus-visible)`;卡片裡再加按鈕,也要自己用 `:focus-visible` 畫框。(T-005)
+- **樣式整段沒生效、也沒有錯誤**:Vue 檔裡寫在 `</style>` 後面的 CSS 不會被套用,打包和 lint 都不會報錯;T-003 的手機篩選列上下留白就這樣被格式工具擠到區塊外,篩選列變成可以上下滑。→ 改完樣式在瀏覽器量一次計算後的值,不要只看程式碼。(T-004)
+
+## 自動測試
+
+- **比對動畫名稱一定失敗**:寫在元件 scoped 樣式裡的 `@keyframes`,打包後名稱會加上雜湊(`btn-pop-xxxx`)。→ 測試比對開頭(`/^btn-pop/`),不用全等。(T-005)
+- **模擬手機的測試開不起來**:`devices['iPhone 13']` 預設用 webkit,專案只裝 chromium。→ 改成 `test.use({ viewport, hasTouch: true, isMobile: true })`,要判斷觸控的先斷言 `matchMedia('(pointer: coarse)')`。(T-005)
+- **手機連本機站測分享只會失敗**:系統分享 `navigator.share` 和剪貼簿 `navigator.clipboard` 只在 https(或 localhost)開放,手機用 `http://<電腦 IP>` 連本機站會拿不到,畫面出現「複製失敗」。→ 真手機測分享用預覽站(https)。(T-005)
+- **擋網路的測試偶爾失敗**:頁面上看得到的站內連結(例如頁首 logo)會先預先下載目標頁的資料;等頁面顯示後才擋網路,預先下載有時已經完成,換頁時就拿到資料,測不到「讀不到資料」。→ 擋網路一律在打開第一個頁面之前就裝好,只擋要測的那一頁的資料。(T-004)

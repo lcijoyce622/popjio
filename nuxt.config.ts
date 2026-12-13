@@ -2,6 +2,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-11',
   css: ['~/assets/css/fonts.css', '~/assets/css/tokens.css', '~/assets/css/base.css'],
   modules: ['@nuxt/eslint'],
+  // 開發模式的 e2e(nuxt dev --envName e2e)用自己的暫存資料夾,跟平常開著的開發站分開
+  $env: { e2e: { buildDir: '.nuxt-e2e', devtools: { enabled: false } } },
   app: {
     head: {
       htmlAttrs: { lang: 'zh-Hant-TW' },
@@ -17,8 +19,17 @@ export default defineNuxtConfig({
     googleSaReadonlyJson: '',
     // GitHub Actions 的執行摘要檔路徑;本機為空字串,只印到打包輸出
     buildSummaryPath: process.env.GITHUB_STEP_SUMMARY ?? '',
+    public: {
+      // 檢舉／下架申請表單網址;沒設定就不顯示入口。執行時由 NUXT_PUBLIC_FORM_URL_REPORT 覆蓋
+      formUrlReport: '',
+    },
   },
   nitro: {
-    prerender: { routes: ['/', '/data/listings.json'], crawlLinks: false },
+    prerender: {
+      routes: ['/', '/course', '/model', '/seeking', '/space', '/favorites', '/data/listings.json'],
+      crawlLinks: false,
+      // 不加時 /course 會打包成 course/index.html,wrangler 會把 /course 轉到 /course/
+      autoSubfolderIndex: false,
+    },
   },
 })

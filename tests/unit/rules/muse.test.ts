@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { parseCsv, tableToRecords } from '../../../shared/rules/csv'
+import {
+  findColumnMismatches,
+  isPastedCsvColumn,
+  joinPastedCsvColumn,
+  parseCsv,
+  parseCsvChecked,
+  tableToRecords,
+} from '../../../shared/rules/csv'
 import { convertMuseRecords, convertMuseRow } from '../../../shared/rules/muse'
 import {
   limitLineBreaks,
@@ -193,6 +200,9 @@ describe('其他欄位', () => {
   it('費用超過 30 字或看不出來留空', () => {
     expect(resolveFee('每堂 1,200 元')).toBe('每堂 1,200 元')
     expect(resolveFee('未提')).toBe('')
+    expect(resolveFee('摘要看不出來')).toBe('')
+    expect(resolveFee('課程費 摘要看不出來;政府補助最高 30,000')).toBe('')
+    expect(resolveFee('抓不到')).toBe('')
     expect(resolveFee('一'.repeat(31))).toBe('')
   })
 
@@ -245,6 +255,7 @@ describe('convertMuseRow', () => {
       ok: false,
     })
     expect(convertMuseRow(record({ 重複標記: '重複' }), 3)).toMatchObject({ ok: false })
+    expect(convertMuseRow(record({ 重複標記: '無' }), 3)).toMatchObject({ ok: true })
     expect(convertMuseRow(record({ 發文日期: '' }), 4)).toMatchObject({ ok: false })
   })
 
@@ -283,5 +294,47 @@ describe('convertMuseRow', () => {
       checkedOnly: 1,
       skipped: [{ line: 4, reason: '貼文連結不是 Threads 貼文' }],
     })
+  })
+})
+
+describe('貼在 A 欄的 CSV', () => {
+  const header = '批次,貼文連結,內容'
+  const pasted = [
+    [header],
+    ['1,https://www.threads.com/@a/post/X,"第一段,有逗號'],
+    [],
+    ['第二段"'],
+    ['2,https://www.threads.com/@a/post/Y,短'],
+  ]
+
+  it('只有 A 欄且 A1 是標題才認得;多欄格式不受影響', () => {
+    expect(isPastedCsvColumn(pasted, '貼文連結')).toBe(true)
+    expect(
+      isPastedCsvColumn(
+        [
+          ['批次', '貼文連結'],
+          ['1', 'x'],
+        ],
+        '貼文連結',
+      ),
+    ).toBe(false)
+    expect(isPastedCsvColumn([[header], ['a', 'b']], '貼文連結')).toBe(false)
+    expect(isPastedCsvColumn([['隨便一行,沒有標題']], '貼文連結')).toBe(false)
+  })
+
+  it('A 欄接回 CSV,空白列當空字串,引號內的換行與逗號保留', () => {
+    const parsed = parseCsvChecked(joinPastedCsvColumn(pasted))
+    expect(parsed.unclosedQuote).toBe(false)
+    expect(parsed.rows).toEqual([
+      ['批次', '貼文連結', '內容'],
+      ['1', 'https://www.threads.com/@a/post/X', '第一段,有逗號\n\n第二段'],
+      ['2', 'https://www.threads.com/@a/post/Y', '短'],
+    ])
+    expect(findColumnMismatches(parsed.rows)).toEqual([])
+  })
+
+  it('引號沒關上、格數不同會被找出來', () => {
+    expect(parseCsvChecked('a,b\n1,"沒關').unclosedQuote).toBe(true)
+    expect(findColumnMismatches([['a', 'b'], ['1'], ['1', '2']])).toEqual([{ index: 2, cells: 1 }])
   })
 })

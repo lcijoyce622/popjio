@@ -1,5 +1,8 @@
 import fs from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { buildOnly, expect, test } from './helpers/test'
+
+// 整個檔都是上線版限定(標頭、打包產物)
+buildOnly()
 
 test.describe('ACT-03 內容安全政策', () => {
   test('標頭含 default-src self;注入外部程式被擋', async ({ page }) => {
@@ -24,16 +27,18 @@ test.describe('ACT-09 嚴格 CSP 下頁面正常運作', () => {
     const messages: string[] = []
     page.on('console', (msg) => messages.push(msg.text()))
 
-    await page.goto('/')
-    await page.waitForLoadState('networkidle')
+    for (const path of ['/', '/course']) {
+      await page.goto(path)
+      await page.waitForLoadState('networkidle')
 
-    expect(messages.filter((m) => m.includes('Content Security Policy'))).toEqual([])
-    const hasVue = await page.evaluate(() => {
-      const el = document.querySelector('#__nuxt') as
-        (HTMLElement & { __vue_app__?: unknown }) | null
-      return Boolean(el && el.__vue_app__)
-    })
-    expect(hasVue).toBe(true)
+      expect(messages.filter((m) => m.includes('Content Security Policy'))).toEqual([])
+      const hasVue = await page.evaluate(() => {
+        const el = document.querySelector('#__nuxt') as
+          (HTMLElement & { __vue_app__?: unknown }) | null
+        return Boolean(el && el.__vue_app__)
+      })
+      expect(hasVue).toBe(true)
+    }
 
     const headers = fs.readFileSync('.output/public/_headers', 'utf8')
     expect(headers).not.toContain('__INLINE_SCRIPT_HASHES__')
