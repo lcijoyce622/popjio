@@ -1,6 +1,6 @@
 ---
 ticket: T-013
-status: shipped
+status: done
 size: 小
 mode: 放手
 branch: feat/T-013-dev-wait
