@@ -24,7 +24,7 @@ export default defineNuxtConfig({
   },
   nitro: {
     prerender: {
-      routes: ['/', '/course', '/model', '/seeking', '/space', '/data/listings.json'],
+      routes: ['/', '/course', '/model', '/seeking', '/space', '/favorites', '/data/listings.json'],
       crawlLinks: false,
       // 不加時 /course 會打包成 course/index.html,wrangler 會把 /course 轉到 /course/
       autoSubfolderIndex: false,

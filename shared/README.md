@@ -4,11 +4,11 @@
 
 ## 檔案
 
-- `constants/layout.ts`:`BREAKPOINTS`(平板 768、電腦 1100;手機為 767 以下)。
+- `constants/layout.ts`:`BREAKPOINTS`(平板 768、電腦 1100;手機為 767 以下)、`TOAST_MS`(提示條 2 秒)、`SEEN_LIMIT`(看過最多 500 則)。
 - `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼、網站顯示名稱 `label`、試算表「類型」欄寫法 `sheetLabel`);`LISTING_SUBTYPES`(細項;同樣有網站顯示名稱 `label` 與試算表「細項」欄寫法 `sheetLabel`,「找學生」兩項的 label 是學生、學徒)、`CATEGORIES`、`COUNTIES`、`UNKNOWN_COUNTY`、字數與帳號格式上限、`TIMEZONE`、`LIST_BATCH_SIZE`。
 - `constants/sheet.ts`:試算表分頁名稱、欄位標題對照(`MAIN_COLUMNS`、`BLOCKLIST_COLUMNS`)、狀態、跳過原因文字。
 - `constants/detail.ts`:`EMBED_TIMEOUT_MS`(嵌入逾時 8 秒)、`EMBED_POLL_MS`、`THREADS_EMBED_SCRIPT`(官方嵌入程式網址)。
-- `constants/storage.ts`:`STORAGE_KEYS`(瀏覽器儲存的鍵名)。
+- `constants/storage.ts`:`STORAGE_KEYS`(瀏覽器儲存的鍵名,含收藏、看過)、`StoredIdsKey`。
 - `types/listing.ts`:`Listing`、`ListingsFile`、`SheetRows`、`BuildError`、`BuildSummary`、`ListFilters`(列表篩選條件)等資料型別。
 - `rules/date.ts`:台北日期、加天數、試算表日期格式、`daysBetween`(相差天數)、`formatUpdatedOn`(更新日顯示)、`formatBuiltAt`(打包時間顯示)。
 - `rules/account.ts`:帳號正規化。
@@ -25,6 +25,9 @@
 - `rules/links.ts`:`listingPath`(詳情頁網址)、`contactLinks`(聯絡連結,每項重新檢查)、`reportLink`(檢舉表單網址,只收 https)、`isListingPath`(網址是不是詳情頁)、`contactButtons`(聯絡區主按鈕與次按鈕的組合)。
 - `rules/detail.ts`:`describeDetail`(詳情頁的標籤與欄位)。
 - `rules/leave-confirm.ts`:`needsLeaveConfirm`(離站提醒一天一次的判斷)。
+- `rules/id-list.ts`:`StoredIdsStatus`(儲存讀得到沒有)、`parseIdList`(讀出存起來的 id 清單)、`toggleId`、`addRecent`、`removeIds`(收藏、看過共用)。
+- `rules/favorites.ts`:`splitFavorites`(收藏頁:還在的刊登與已下架的 id)、`toFavoritesStatus`(收藏頁狀態)。
+- `rules/share.ts`:`shareMethod`(手機系統分享或複製連結)。
 
 ## 改的時候要注意
 
