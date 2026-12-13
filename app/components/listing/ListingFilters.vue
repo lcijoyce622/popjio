@@ -47,6 +47,14 @@ function onCounty(event: Event) {
   const value = (event.target as HTMLSelectElement).value
   update({ county: COUNTIES.find((c) => c.code === value)?.code ?? '' })
 }
+
+// 手機、平板時這幾排左右滑動;電腦上也能用滑鼠滾輪與拖曳滑
+const subtypeRow = ref<HTMLElement | null>(null)
+const categoryRow = ref<HTMLElement | null>(null)
+const extraRow = ref<HTMLElement | null>(null)
+useHorizontalScroll(subtypeRow)
+useHorizontalScroll(categoryRow)
+useHorizontalScroll(extraRow)
 </script>
 
 <template>
@@ -61,7 +69,7 @@ function onCounty(event: Event) {
       aria-label="搜尋關鍵字"
     />
 
-    <div v-if="subtypes.length > 0" class="row" role="group" aria-label="細項">
+    <div v-if="subtypes.length > 0" ref="subtypeRow" class="row" role="group" aria-label="細項">
       <button
         type="button"
         class="chip"
@@ -82,7 +90,7 @@ function onCounty(event: Event) {
       </button>
     </div>
 
-    <div class="row" role="group" aria-label="類別">
+    <div ref="categoryRow" class="row" role="group" aria-label="類別">
       <button
         v-for="c in CATEGORIES"
         :key="c.code"
@@ -105,7 +113,7 @@ function onCounty(event: Event) {
       </optgroup>
     </select>
 
-    <div class="row">
+    <div ref="extraRow" class="row">
       <button
         type="button"
         class="chip"
@@ -154,18 +162,24 @@ function onCounty(event: Event) {
   }
 }
 
-/* 手機、平板:類別與細項那排不換行,左右滑動 */
+/* 手機、平板:類別與細項那排不換行,只能左右滑動(捲軸樣式用全站的淺粉細條,base.css) */
 @media (max-width: 1099px) {
   .row {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .row .chip {
     flex: none;
   }
 }
-</style>
 
-/* 手機:標籤的可點範圍上下各多 4px,捲動容器上下留白補回來(用負邊界抵銷,版面不變) */ @media
-(max-width: 767px) { .row { padding-block: var(--s1); margin-block: calc(-1 * var(--s1)); } }
+/* 手機:標籤的可點範圍上下各多 4px,捲動容器上下留白補回來(用負邊界抵銷,版面不變) */
+@media (max-width: 767px) {
+  .row {
+    padding-block: var(--s1);
+    margin-block: calc(-1 * var(--s1));
+  }
+}
+</style>

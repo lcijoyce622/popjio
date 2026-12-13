@@ -9,7 +9,7 @@
 - `pages/[type]/index.vue`:四個入口共用的列表頁(篩選、搜尋、只看本週新增);打包時順便登記這一類每一則的詳情頁網址。
 - `pages/p/[id].vue`:詳情頁(嵌入或自助說明、欄位、聯絡區、詐騙警語、檢舉入口、離站提醒);下架或打錯編號交給 `error.vue`。
 - `error.vue`:全站錯誤頁,依網址分「這則已下架」(`/p/` 開頭的 404)、「找不到這個頁面」、「資料暫時讀不到」。
-- `composables/`:`useListings`(讀資料檔並依頁面只留需要的部分;頁首、頁尾用 meta 範圍共用同一份快取;多回 `loaded` 給打包時等資料)、`useListing`(詳情頁只留一則)、`useThreadsEmbed`(Threads 嵌入的載入、逾時、重新載入)、`useLeaveConfirm`(離站提醒:一天一次,台北日期)、`useToday`(畫面用的「今天」)、`useListFilters`(目前網址的篩選條件)、`useInfiniteList`(滑到底多顯示一批,已顯示筆數依網址記住)、`useScrolledPast`(目標元素完全捲出畫面上方時回 true,列表頁用來決定要不要顯示目前條件列)。
+- `composables/`:`useListings`(讀資料檔並依頁面只留需要的部分;頁首、頁尾用 meta 範圍共用同一份快取;多回 `loaded` 給打包時等資料)、`useListing`(詳情頁只留一則)、`useThreadsEmbed`(Threads 嵌入的載入、逾時、重新載入)、`useLeaveConfirm`(離站提醒:一天一次,台北日期)、`useToday`(畫面用的「今天」)、`useListFilters`(目前網址的篩選條件)、`useInfiniteList`(滑到底多顯示一批,已顯示筆數依網址記住)、`useScrolledPast`(目標元素完全捲出畫面上方時回 true,列表頁用來決定要不要顯示目前條件列)、`useHorizontalScroll`(橫向捲動列在電腦上用滑鼠滾輪左右捲、按住拖曳,拖完不算點選;首頁依類別逛、列表篩選列、頁首入口在用)。
 - `utils/entry-icon-paths.ts`:四個入口圖示的線條路徑,給 `EntryIcon` 用。
 - `layouts/default.vue`:全站外框,組合頁首、內容、頁尾。
 - `components/layout/AppHeader.vue`:頁首(logo、四個入口與各入口筆數、我的收藏);入口由 `shared/constants/listing.ts` 的 `LISTING_TYPES` 產生。

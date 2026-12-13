@@ -20,6 +20,10 @@ const entryLabel = (t: { code: ListingType; label: string }) => {
   const n = countOf(t.code)
   return n === undefined ? undefined : `${t.label},${n} 則`
 }
+
+// 手機上四個入口那排左右滑;電腦窄視窗也能用滑鼠滾輪與拖曳滑
+const entriesEl = ref<HTMLElement | null>(null)
+useHorizontalScroll(entriesEl)
 </script>
 
 <template>
@@ -29,7 +33,7 @@ const entryLabel = (t: { code: ListingType; label: string }) => {
       <b aria-hidden="true">揪學</b>
       <i aria-hidden="true">Popjio</i>
     </NuxtLink>
-    <nav class="entries" aria-label="四個入口">
+    <nav ref="entriesEl" class="entries" aria-label="四個入口">
       <NuxtLink
         v-for="t in LISTING_TYPES"
         :key="t.code"
@@ -228,6 +232,12 @@ const entryLabel = (t: { code: ListingType; label: string }) => {
     white-space: nowrap;
     padding: 5px 0;
     gap: var(--s1);
+    /* 頁首只有四個入口,右邊被切到的就看得出能滑;不顯示全站的淺粉捲軸(使用者決定,2026-12-13) */
+    scrollbar-width: none;
+  }
+
+  .entries::-webkit-scrollbar {
+    display: none;
   }
 
   .entries a {
