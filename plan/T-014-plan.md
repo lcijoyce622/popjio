@@ -1,6 +1,6 @@
 ---
 ticket: T-014
-status: shipped
+status: done
 size: 小
 mode: 放手
 branch: feat/T-014-logo-splash
@@ -33,6 +33,7 @@ updated: 2026-12-14
 6. `tests/e2e/helpers/test.ts`｜共用 `test`｜新增選項 `splash`(預設 `false`):為 `false` 時用 `addInitScript` 監看 `<html>`,一出現 `has-splash` 就拿掉(不往頁面插樣式)｜新寫,接在既有 `page` 包裝上｜SPL-01～08、REG-01
 7. 文件｜`app/README.md`、`tests/README.md`、`docs/pitfalls.md`(不改,S8 再判斷)｜新元件與測試輔助選項各一行｜—｜—
 
+
 ## 影響範圍
 
 - `app/assets/css/base.css` 的 `.btn` 加「不顯示底線」:頁首「我的收藏」(`app/components/layout/AppHeader.vue`)、詳情頁聯絡按鈕(`app/components/detail/DetailContact.vue`,原本就自己設沒有底線)外觀不變。
@@ -52,6 +53,8 @@ updated: 2026-12-14
 - S4 實作:主對話自己做(兩步【難】、其餘很短);停下來問 0 次、自己決定 0 次、升級 0 次。實作中調整:全畫面動畫改放 `app/layouts/default.vue`(一個地方涵蓋一般頁與錯誤頁);`<html>` 的 class 改名 `has-splash`(跟動畫元素的 `.splash` 撞名);頁首 logo 連結的名稱改用 `aria-label`;SPL-01、SPL-03 只在打包版跑(開發站接上互動比 1.8 秒動畫還久);測試輔助改成看到 `has-splash` 就拿掉,不往頁面插樣式(太早插會讓手機版 viewport 失效)。開發模式全部 e2e:125 過、19 略過。
 - S5 驗證:使用者看畫面回報重新整理看不到動畫:Vue scoped 樣式的 `:global(html.has-splash) .splash` 打包後只剩 `html.has-splash`,遮罩規則失效,改成 `:global(html.has-splash .splash)`(頁首同理);收遮罩的時機改成等實際動畫結束(`getAnimations().finished`),不再用固定 1.8 秒。開發站一開始版面未套樣式是開發模式樣式晚到,正式站不會。打包版全套 144 過。
 - S5 驗收把關(第 1 次):AC-5 ⚠️,整頁載入時頁首 logo 靠 `html.has-splash` 延後 1.8 秒,遮罩收起時延後跟著消失,動畫直接跳到結束。SPL-05 加「`playState` 是 `running`」(先失敗:`Expected: "running" Received: "finished"`),改成 `useSplashDone()` 控制何時加 `play`,拿掉 `--plogo-delay`;補 `app/README.md`、`tests/README.md`。重驗:開發模式 125 過(19 略過)、打包版全套 144 過(一次 `list.spec.ts` ERR-06 偶發失敗,單獨重跑 5 次全過,是踩雷紀錄「擋網路的測試偶爾失敗」那類,本單沒動)。
+- S7 送出:commit `d51e0fd`(程式與 plan);單在個人資料夾另外 commit。
+- S8 回饋:寫回踩雷紀錄(`:global` 吃掉選擇器、開發站看不到進站動畫、測試太早插元素讓手機版變寬)與架構文件(進站全畫面動畫放哪、`has-splash`、`useSplashDone`)(使用者同意,2026-12-14)。
 
 ## 修改檔案
 

@@ -30,12 +30,15 @@
 
 ## 共用樣式
 
+- **`:global(...)` 吃掉後面的選擇器**:Vue scoped 樣式寫 `:global(html.has-splash) .splash`,打包後只剩 `html.has-splash`,規則套到 `<html>` 上,打包、lint、型別檢查都不報錯;T-014 的進站遮罩因此從來沒顯示。→ 整段包進去寫成 `:global(html.has-splash .splash)`;改完到打包產物的 CSS 確認規則長相。(T-014)
+- **開發站看不到進站動畫**:開發模式的樣式是程式載入後才套上,套上時 1.8 秒的動畫已經播完,一開始還會短暫看到沒套樣式的版面。→ 看動畫用打包版(`npm run generate` 後 `npm run preview`)或預覽站;正式站樣式跟頁面一起載入,不會這樣。(T-014)
 - **改一個樣式影響全站**:`app/assets/css/base.css` 的 `.btn`、`.chip`、`.badge`、`.input`、`select.input`、`.linkbtn` 與 `:focus-visible` 是全站共用,元件裡同名的私有樣式會跟它疊在一起(T-003 時頁尾 `.linkbtn` 就重複了一份)。→ 改這些樣式要看過首頁、列表頁、頁首頁尾三種寬度;元件需要不同時只覆寫差異,不要整份重抄。(T-003)
 - **滑鼠點卡片瞬間閃黑框**:卡片焦點框原本寫成「卡片連結有焦點就畫」,滑鼠點下去連結也會取得焦點。→ 焦點框一律掛在 `:focus-visible`(只在鍵盤操作時成立),卡片是 `.post:has(.post-link:focus-visible)`;卡片裡再加按鈕,也要自己用 `:focus-visible` 畫框。(T-005)
 - **樣式整段沒生效、也沒有錯誤**:Vue 檔裡寫在 `</style>` 後面的 CSS 不會被套用,打包和 lint 都不會報錯;T-003 的手機篩選列上下留白就這樣被格式工具擠到區塊外,篩選列變成可以上下滑。→ 改完樣式在瀏覽器量一次計算後的值,不要只看程式碼。(T-004)
 
 ## 自動測試
 
+- **測試裡太早往頁面插元素,手機版版面變寬**:用 `addInitScript` 在頁面載入前把 `<style>` 插進 `<html>`,會打亂 `<head>`,手機版的 viewport 設定失效,寬度、欄數、行數的測試一起失敗。→ 測試要關掉某個效果時,改成監看並拿掉標記(`tests/e2e/helpers/test.ts` 的 `HIDE_SPLASH` 拿掉 `has-splash`),不往頁面插元素。(T-014)
 - **比對動畫名稱一定失敗**:寫在元件 scoped 樣式裡的 `@keyframes`,打包後名稱會加上雜湊(`btn-pop-xxxx`)。→ 測試比對開頭(`/^btn-pop/`),不用全等。(T-005)
 - **模擬手機的測試開不起來**:`devices['iPhone 13']` 預設用 webkit,專案只裝 chromium。→ 改成 `test.use({ viewport, hasTouch: true, isMobile: true })`,要判斷觸控的先斷言 `matchMedia('(pointer: coarse)')`。(T-005)
 - **手機連本機站測分享只會失敗**:系統分享 `navigator.share` 和剪貼簿 `navigator.clipboard` 只在 https(或 localhost)開放,手機用 `http://<電腦 IP>` 連本機站會拿不到,畫面出現「複製失敗」。→ 真手機測分享用預覽站(https)。(T-005)

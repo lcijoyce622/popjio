@@ -1,6 +1,6 @@
 # 揪學 Popjio 架構
 
-更新:2026-12-13(T-005)。來源:`docs/tech-v1.md`。
+更新:2026-12-14(T-014)。來源:`docs/tech-v1.md`。
 
 ## 分層
 
@@ -38,6 +38,7 @@
 | 新元件 | `app/components/<區塊>/` | `PascalCase.vue` |
 | 讀寫瀏覽器或外部服務的邏輯 | `app/composables/` | `useXxx.ts` |
 | 存在瀏覽器的 `id` 清單(收藏、看過) | 一律透過 `app/composables/useStoredIds.ts`;鍵名放 `shared/constants/storage.ts`,清單的加入、移除放 `shared/rules/id-list.ts` | — |
+| 進站全畫面動畫 | 元件 `app/components/common/Splash.vue` 掛在 `app/layouts/default.vue`(一般頁與錯誤頁都會播);顯示與否看 `<html>` 有沒有 `has-splash`,這個 class 由 `nuxt.config.ts` 的 `<head>` 內嵌程式加上(開減少動態效果、關掉 JavaScript 時不會有);要等動畫結束才做的事用 `useSplashDone()` | — |
 | 全站提示條 | 元件 `app/components/common/Toast.vue` 只掛在 `app/layouts/default.vue`;其他地方用 `useToast().show()` 呼叫(不走這個版面的頁面看不到提示) | — |
 | 新判斷、計算 | `shared/rules/` | 動詞開頭的 `camelCase` 函式 |
 | 新類型、類別、上限 | `shared/constants/` | 大寫常數 |
