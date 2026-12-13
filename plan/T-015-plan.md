@@ -1,6 +1,6 @@
 ---
 ticket: T-015
-status: shipped
+status: done
 size: 小
 mode: 放手
 branch: feat/T-015-dialog-og
@@ -49,6 +49,8 @@ updated: 2026-12-14
 - S2 釐清:判小;沒有待問。
 - S3 plan:作法 5 步;測試 UNIT、DLG、OG、TTL、REG。
 - S4 實作:主對話自己做;問 0 次、自己決定 0 次、升級 0 次。實作中調整:分頁標題改由 `app.vue` 的 `titleTemplate` 統一加站名(`usePageSeo` 只替 `og:title` 加,避免加兩次);預覽圖用 `design/og/v1.html#d3` 重新輸出。
+- S7 送出:commit `bad31a5`;使用者要求上預覽站與正式站(2026-12-14)。
+- S8 回饋:寫回踩雷紀錄「程式移過去的焦點,手機 Safari 也畫焦點框」(使用者同意,2026-12-14);TTL-01 手動、DOC-01 等上線後 Threads 實測。
 
 ## 修改檔案
 

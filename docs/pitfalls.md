@@ -30,6 +30,7 @@
 
 ## 共用樣式
 
+- **程式移過去的焦點,手機 Safari 也畫焦點框**:離站提醒打開時用程式把焦點移到「我知道了,前往」,iPhone 用手指點開也會出現黑框(`:focus-visible` 成立)。→ 打開前看觸發的按鈕是不是用鍵盤選到的(`document.activeElement` 符合 `:focus-visible`):是才把焦點移到按鈕,不是就放在對話框本身(`tabindex="-1"`、對話框不畫框),見 `app/components/detail/DetailLeaveDialog.vue`。(T-015)
 - **`:global(...)` 吃掉後面的選擇器**:Vue scoped 樣式寫 `:global(html.has-splash) .splash`,打包後只剩 `html.has-splash`,規則套到 `<html>` 上,打包、lint、型別檢查都不報錯;T-014 的進站遮罩因此從來沒顯示。→ 整段包進去寫成 `:global(html.has-splash .splash)`;改完到打包產物的 CSS 確認規則長相。(T-014)
 - **開發站看不到進站動畫**:開發模式的樣式是程式載入後才套上,套上時 1.8 秒的動畫已經播完,一開始還會短暫看到沒套樣式的版面。→ 看動畫用打包版(`npm run generate` 後 `npm run preview`)或預覽站;正式站樣式跟頁面一起載入,不會這樣。(T-014)
 - **改一個樣式影響全站**:`app/assets/css/base.css` 的 `.btn`、`.chip`、`.badge`、`.input`、`select.input`、`.linkbtn` 與 `:focus-visible` 是全站共用,元件裡同名的私有樣式會跟它疊在一起(T-003 時頁尾 `.linkbtn` 就重複了一份)。→ 改這些樣式要看過首頁、列表頁、頁首頁尾三種寬度;元件需要不同時只覆寫差異,不要整份重抄。(T-003)
