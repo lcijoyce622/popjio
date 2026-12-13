@@ -108,6 +108,7 @@ function clearFilters() {
         <button v-if="isFiltered(filters)" type="button" class="linkbtn" @click="clearFilters">
           清除篩選
         </button>
+        <CommonShareButton v-if="status !== 'loading' && status !== 'error'" variant="text" />
       </p>
     </div>
 

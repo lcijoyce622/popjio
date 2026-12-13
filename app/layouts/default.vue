@@ -7,6 +7,7 @@
       </main>
       <LayoutAppFooter />
     </div>
+    <CommonToast />
   </div>
 </template>
 

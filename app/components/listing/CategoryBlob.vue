@@ -3,12 +3,14 @@ import { CATEGORIES, type CategoryCode } from '#shared/constants/listing'
 
 const props = defineProps<{ code: CategoryCode; size: 'sm' | 'md' }>()
 
-// 圖示路徑照 design/design-system.html 的 ICON
+// 圖示路徑照 design/design-system.html 的 ICON(美甲在 T-005 換新版,設計規範同步改)
 const ICON_PATHS: Record<CategoryCode, string[]> = {
+  // 美甲:側面斜放的手指,長指甲蓋住指尖,右上一顆亮點(T-005 使用者選 E-4,2026-12-13)
   nail: [
-    'M10 3h4v6h-4z',
-    'M8 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z',
-    'M9.5 13v4',
+    'M20.0 16.2L15.1 11.2',
+    'M14.4 21.8L6.2 13.7A4 4 0 0 1 6.0 8.3',
+    'M12.0 14.3C13.2 14.2 15.8 11.7 14.8 9.8L8.9 3.9Q7.5 2.5 5.7 4.4Q3.8 6.2 5.2 7.6Z',
+    'M18.5 3.5v3M17 5h3',
   ],
   lash: ['M3 10c3 4.5 15 4.5 18 0', 'M6 13l-1.5 2.5M10 14.5l-.6 3M14 14.5l.6 3M18 13l1.5 2.5'],
   massage: [

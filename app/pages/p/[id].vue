@@ -12,6 +12,7 @@ const id = String(route.params.id)
 const { status, listing, builtAt } = useListing(id)
 const today = useToday(builtAt)
 const leave = useLeaveConfirm()
+const seen = useSeen()
 
 // 下架或打錯編號:交給全站錯誤頁顯示「這則已下架」
 watch(
@@ -22,6 +23,17 @@ watch(
     }
   },
   { immediate: true },
+)
+
+// 詳情資料讀到才記看過(讀不到、已下架不算)
+onMounted(() =>
+  watch(
+    status,
+    (s) => {
+      if (s === 'ready') seen.markSeen(id)
+    },
+    { immediate: true },
+  ),
 )
 
 const stateStatus = computed(() => (status.value === 'error' ? 'error' : 'loading'))
@@ -67,9 +79,13 @@ function goBack() {
         <h1 class="t-dialog">刊登內容</h1>
       </div>
 
-      <!-- 一張卡片包住標籤、費用與貼文(使用者決定,2026-12-13);收藏、分享按鈕由 T-005 放在卡片右上角 -->
+      <!-- 一張卡片包住標籤、費用與貼文(使用者決定,2026-12-13);右上角是分享與收藏 -->
       <section class="post-card">
-        <DetailFields :text="text" />
+        <div class="card-actions">
+          <CommonShareButton variant="icon" />
+          <ListingFavoriteButton :id="listing.id" />
+        </div>
+        <DetailFields class="fields" :text="text" />
         <DetailSelfPost v-if="text.isSelf" :excerpt="listing.excerpt" />
         <DetailEmbed
           v-else-if="links.post"
@@ -122,6 +138,7 @@ function goBack() {
 }
 
 .post-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--s3);
@@ -129,6 +146,19 @@ function goBack() {
   background: var(--card);
   border-radius: var(--r-card);
   box-shadow: var(--sh-card);
+}
+
+.card-actions {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+  display: flex;
+  gap: var(--s1);
+}
+
+/* 讓出右上角兩顆按鈕的位置,標籤換行時不壓到按鈕 */
+.fields {
+  padding-right: 84px;
 }
 
 /* 卡片底部:左邊對方帳號、右邊幾天前收錄(使用者決定,2026-12-13) */
