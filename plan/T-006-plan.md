@@ -1,6 +1,6 @@
 ---
 ticket: T-006
-status: shipped
+status: done
 size: 小
 mode: 放手
 branch: feat/T-006-info-seo
@@ -29,6 +29,8 @@ updated: 2026-12-14
 - S3 plan:作法 11 步;測試 UNIT、INFO、SEO、DEP、REG 五類。
 - S4 實作:主對話自己做;問 0 次、自己決定 0 次、升級 0 次。實作中調整:首頁不另外改,用 `app.vue` 的全站預設;說明頁卡片抽成 `InfoCard`;預覽站部署指令加 `--env ""`(明確指定不用 production 設定,`wrangler` 不再警告);詳情頁 ERR-04 的外部連結格式加上設定的表單網址(T-004 AC-11「設定提供的表單網址除外」)。`wrangler deploy --dry-run` 正式站與預覽站兩種都讀得到打包檔。開發模式 e2e 133 過、打包版全套 156 過(第一次全套 `list.spec.ts` ERR-06 偶發失敗,重跑全過)。
 - S5 驗收把關(第 1 次):AC-6 ❌(正式站部署設定另外寫死 `https://popjio.com`,改設定那一處正式站不會換;SEO-04 用環境變數打包繞過了),同時列在兩段判定不一樣,把關判對。多做的 `robots.txt`、「看到可疑內容」段:使用者決定保留並改單需求 1、5(2026-12-14)。修:`deploy.yml` 正式站不設網址、UNIT-03 加「不含 `https://popjio.com`」(先失敗);SEO-04 改成只改 `nuxt.config.ts` 實測;補 `app/README.md`(含 T-005 遺留的灰色列舊說明)、`server/README.md`、`shared/README.md`、`tests/README.md`、`docs/tech-v1.md`。重驗:單元 165、開發模式 e2e 134、打包版全套 156 全過。
+- S7 送出:commit `421f5ba`(程式與 plan)、`7ae89c9`(技術設計);使用者要求上預覽站與正式站(2026-12-14)。
+- S8 回饋:這次沒有要寫回專案知識的(部署拆正式站與預覽站已寫進技術設計決策紀錄);SEO-02 手動、DEP-01 在上線後驗。
 
 ## 作法
 
