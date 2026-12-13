@@ -1,0 +1,304 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// 範例資料的組成見 .git/task/T-003/brief.md「範例資料」;卡片是 article.post,裡面的連結指到 /p/<id>
+const cards = (page: Page) => page.locator('article.post')
+
+async function cardIds(page: Page): Promise<string[]> {
+  return cards(page)
+    .locator('a[href^="/p/"]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('href')!.replace('/p/', '')))
+}
+
+function decodedUrl(page: Page): string {
+  const url = new URL(page.url())
+  return decodeURIComponent(url.pathname + url.search)
+}
+
+const catButton = (page: Page, name: string) =>
+  page.locator('.filters').getByRole('button', { name, exact: true })
+
+const countySelect = (page: Page) => page.getByRole('combobox', { name: '縣市' })
+
+async function scrollToBottom(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+}
+
+test.describe('ACT-01 篩類別與縣市(AC-2)', () => {
+  test('美甲 + 美睫 + 臺中市', async ({ page }) => {
+    await page.goto('/course')
+    await catButton(page, '美甲').click()
+    await catButton(page, '美睫').click()
+    await countySelect(page).selectOption('taichung')
+    await expect
+      .poll(() => cardIds(page).then((ids) => ids.sort()))
+      .toEqual(['LIST002', 'LIST022', 'LIST030'])
+    await expect.poll(() => decodedUrl(page)).toBe('/course?cat=nail,lash&county=taichung')
+  })
+})
+
+test.describe('ACT-02 網址直接打開同樣結果(AC-3)', () => {
+  test('新的瀏覽器環境', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.goto('/course?cat=nail,lash&county=taichung')
+    await expect
+      .poll(() => cardIds(page).then((ids) => ids.sort()))
+      .toEqual(['LIST002', 'LIST022', 'LIST030'])
+    await expect(catButton(page, '美甲')).toHaveAttribute('aria-pressed', 'true')
+    await expect(catButton(page, '美睫')).toHaveAttribute('aria-pressed', 'true')
+    await expect(countySelect(page)).toHaveValue('taichung')
+    await context.close()
+  })
+})
+
+test.describe('ACT-03 換入口保留共同條件(AC-4)', () => {
+  test('點頁首徵模特', async ({ page }) => {
+    await page.goto('/course?cat=nail,lash&county=taichung&q=範例&new=1')
+    await page
+      .getByRole('navigation', { name: '四個入口' })
+      .getByRole('link', { name: '徵模特', exact: true })
+      .click()
+    await expect
+      .poll(() => decodedUrl(page))
+      .toBe('/model?cat=nail,lash&county=taichung&q=範例&new=1')
+    await expect(catButton(page, '美甲')).toHaveAttribute('aria-pressed', 'true')
+    await expect(catButton(page, '美睫')).toHaveAttribute('aria-pressed', 'true')
+    await expect(countySelect(page)).toHaveValue('taichung')
+  })
+})
+
+test.describe('ACT-04 找空間的細項(AC-5)', () => {
+  test('點時租', async ({ page }) => {
+    await page.goto('/space')
+    await page
+      .getByRole('group', { name: '細項' })
+      .getByRole('button', { name: '時租', exact: true })
+      .click()
+    await expect.poll(() => cardIds(page)).toEqual(['SAMPLE04'])
+    await expect.poll(() => decodedUrl(page)).toBe('/space?sub=hourly')
+
+    await page.goto('/course')
+    await expect(cards(page).first()).toBeVisible()
+    await expect(page.getByRole('group', { name: '細項' })).toHaveCount(0)
+  })
+})
+
+test.describe('ACT-05 關鍵字搜尋(AC-6)', () => {
+  test('證照', async ({ page }) => {
+    await page.goto('/course')
+    await page.getByRole('searchbox', { name: '搜尋關鍵字' }).fill('證照')
+    await expect
+      .poll(() => cardIds(page).then((ids) => ids.sort()))
+      .toEqual(['LIST007', 'LIST021', 'LIST035'])
+    await expect.poll(() => decodedUrl(page)).toBe('/course?q=證照')
+  })
+})
+
+test.describe('ACT-06 沒結果與清除篩選(AC-7)', () => {
+  test('/seeking?cat=nail', async ({ page }) => {
+    await page.goto('/seeking?cat=nail')
+    await expect(page.getByText('這個條件目前沒有刊登', { exact: true })).toBeVisible()
+    await page.locator('.state-empty').getByRole('button', { name: '清除篩選' }).click()
+    await expect(page).toHaveURL(/\/seeking$/)
+    await expect.poll(() => cardIds(page)).toContain('SAMPLE03')
+  })
+})
+
+test.describe('ACT-07 一次 20 則、滑到底再 20 則(AC-9)', () => {
+  test('20 → 40 → 50', async ({ page }) => {
+    await page.goto('/course')
+    await expect(cards(page)).toHaveCount(20)
+    await scrollToBottom(page)
+    await expect(cards(page)).toHaveCount(40)
+    await scrollToBottom(page)
+    await expect(cards(page)).toHaveCount(50)
+  })
+})
+
+test.describe('ACT-08 返回停在原本位置(AC-10)', () => {
+  test('點第 30 張再上一頁', async ({ page }) => {
+    await page.goto('/course')
+    await expect(cards(page)).toHaveCount(20)
+    await scrollToBottom(page)
+    await expect(cards(page)).toHaveCount(40)
+    const target = cards(page).nth(29)
+    await target.scrollIntoViewIfNeeded()
+    await target.locator('a').click()
+    await expect(page).toHaveURL(/\/p\//)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/course$/)
+    await expect(cards(page)).toHaveCount(40)
+    await expect(cards(page).nth(29)).toBeInViewport()
+  })
+})
+
+test.describe('ACT-09 只看本週新增(需求 2)', () => {
+  test('7 天內 8 則', async ({ page }) => {
+    await page.goto('/course')
+    await page.locator('.filters').getByRole('button', { name: '只看本週新增' }).click()
+    await expect
+      .poll(() => cardIds(page).then((ids) => ids.sort()))
+      .toEqual([
+        'LIST001',
+        'LIST002',
+        'LIST003',
+        'LIST004',
+        'LIST005',
+        'LIST006',
+        'LIST007',
+        'SAMPLE01',
+      ])
+    await expect.poll(() => new URL(page.url()).searchParams.get('new')).toBe('1')
+  })
+})
+
+test.describe('ACT-10 鍵盤操作篩選(規格:體驗)', () => {
+  test('Tab 到美甲按 Space', async ({ page }) => {
+    await page.goto('/course')
+    await expect(cards(page)).toHaveCount(20)
+    const nail = catButton(page, '美甲')
+    await page.getByRole('searchbox', { name: '搜尋關鍵字' }).focus()
+    for (let i = 0; i < 20; i++) {
+      if (await nail.evaluate((el) => el === document.activeElement)) break
+      await page.keyboard.press('Tab')
+    }
+    await expect(nail).toBeFocused()
+    await page.keyboard.press('Space')
+    await expect(nail).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(() => cards(page).count()).toBeLessThan(20)
+  })
+})
+
+test.describe('ACT-11 頁首目前入口(需求 2)', () => {
+  test('/course?cat=nail', async ({ page }) => {
+    await page.goto('/course?cat=nail')
+    const nav = page.getByRole('navigation', { name: '四個入口' })
+    await expect(nav.getByRole('link', { name: '我想學', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    for (const name of ['徵模特', '有人想學', '找空間']) {
+      await expect(nav.getByRole('link', { name, exact: true })).not.toHaveAttribute(
+        'aria-current',
+        /.*/,
+      )
+    }
+  })
+})
+
+test.describe('ACT-12 關鍵字可以打空白(AC-6)', () => {
+  test('美甲 證照', async ({ page }) => {
+    await page.goto('/course')
+    await expect(cards(page).first()).toBeVisible()
+    const box = page.getByRole('searchbox', { name: '搜尋關鍵字' })
+    await box.pressSequentially('美甲 證照')
+    await expect(box).toHaveValue('美甲 證照')
+    await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('美甲 證照')
+  })
+})
+
+test.describe('ERR-01 網址參數亂填(AC-12)', () => {
+  test('只套用合法的值', async ({ page }) => {
+    let dialogs = 0
+    page.on('dialog', async (d) => {
+      dialogs++
+      await d.dismiss()
+    })
+    await page.goto('/course?cat=<script>,nail&county=mars&sub=hourly&new=yes')
+    await expect(catButton(page, '美甲')).toHaveAttribute('aria-pressed', 'true')
+    await expect(countySelect(page)).toHaveValue('')
+    await expect(page.getByRole('group', { name: '細項' })).toHaveCount(0)
+    await expect(
+      page.locator('.filters').getByRole('button', { name: '只看本週新增' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(dialogs).toBe(0)
+  })
+})
+
+test.describe('ERR-04 入口網址不存在(規格:錯誤)', () => {
+  test('站內換頁到 /abc', async ({ page }) => {
+    await page.goto('/course')
+    await expect(cards(page).first()).toBeVisible()
+    await page.evaluate(() => {
+      const app = (
+        document.querySelector('#__nuxt') as HTMLElement & {
+          __vue_app__: { config: { globalProperties: { $router: { push: (p: string) => void } } } }
+        }
+      ).__vue_app__
+      app.config.globalProperties.$router.push('/abc')
+    })
+    await expect(page.locator('body')).toContainText('404')
+  })
+})
+
+test.describe('ERR-06 換入口時資料下載失敗(AC-13)', () => {
+  test('點頁首徵模特', async ({ page }) => {
+    await page.goto('/course')
+    await expect(cards(page).first()).toBeVisible()
+    await page.route('**/model/_payload.json*', (route) => route.abort())
+    await page.route('**/data/listings.json', (route) => route.abort())
+    await page
+      .getByRole('navigation', { name: '四個入口' })
+      .getByRole('link', { name: '徵模特', exact: true })
+      .click()
+    await expect(page.locator('svg.psad')).toBeVisible()
+    await expect(page.getByText('資料暫時讀不到', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '重新整理' })).toBeVisible()
+    await expect(page.getByText(/共 \d+ 則/)).toHaveCount(0)
+  })
+})
+
+test.describe('UI-04 卡片欄位(AC-11)', () => {
+  test('LIST001、LIST010、LIST004、LIST020', async ({ page }) => {
+    await page.goto('/course')
+    await scrollToBottom(page)
+    await expect(cards(page)).toHaveCount(40)
+    const card = (id: string) => cards(page).filter({ has: page.locator(`a[href="/p/${id}"]`) })
+    for (const text of ['新', '課程', '美甲', '臺北市', '今天收錄']) {
+      await expect(card('LIST001')).toContainText(text)
+    }
+    await expect(card('LIST010')).toContainText('補習班／學校')
+    await expect(card('LIST004')).toContainText('地區未提')
+    await expect(card('LIST020')).toContainText('19 天前收錄')
+    await expect(card('LIST020').locator('.badge.new')).toHaveCount(0)
+  })
+})
+
+test.describe('UI-05 開頭一小段最多三行(規格:顯示)', () => {
+  test('LIST049 寬 375', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/course?q=長說明')
+    // 等篩選套上(打包出的畫面先列全部,掛上後才換成符合的 1 則)
+    await expect(cards(page)).toHaveCount(1)
+    const snip = cards(page).first().locator('.snip')
+    await expect(snip).toBeVisible()
+    const m = await snip.evaluate((el) => ({
+      client: el.clientHeight,
+      scroll: el.scrollHeight,
+      line: parseFloat(getComputedStyle(el).lineHeight),
+    }))
+    expect(m.client).toBeLessThanOrEqual(3 * m.line + 1)
+    expect(m.scroll).toBeGreaterThan(m.client)
+  })
+})
+
+test.describe('UI-06 文字只當純文字(規格:安全)', () => {
+  test('LIST048 顯示字面 &amp;', async ({ page }) => {
+    await page.goto('/course?q=材料')
+    const snip = cards(page).first().locator('.snip')
+    await expect(snip).toBeVisible()
+    expect(await snip.textContent()).toContain('&amp;')
+  })
+})
+
+test.describe('STATE-03 「新」和「幾天前」用畫面打開那天算(規格:顯示)', () => {
+  test('打包後 48 小時打開', async ({ page, request }) => {
+    const { builtAt } = (await (await request.get('/data/listings.json')).json()) as {
+      builtAt: string
+    }
+    await page.clock.setFixedTime(new Date(Date.parse(builtAt) + 48 * 3600 * 1000))
+    await page.goto('/course')
+    const card = cards(page).filter({ has: page.locator('a[href="/p/LIST001"]') })
+    await expect(card).toContainText('2 天前收錄')
+  })
+})

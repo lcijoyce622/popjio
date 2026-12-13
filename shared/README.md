@@ -5,10 +5,10 @@
 ## 檔案
 
 - `constants/layout.ts`:`BREAKPOINTS`(平板 768、電腦 1100;手機為 767 以下)。
-- `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼與文字);`LISTING_SUBTYPES`(細項)、`CATEGORIES`、`COUNTIES`、`UNKNOWN_COUNTY`、字數與帳號格式上限、`TIMEZONE`。
+- `constants/listing.ts`:`LISTING_TYPES` 與型別 `ListingType`(四個入口的代碼與文字);`LISTING_SUBTYPES`(細項)、`CATEGORIES`、`COUNTIES`、`UNKNOWN_COUNTY`、字數與帳號格式上限、`TIMEZONE`、`LIST_BATCH_SIZE`、`HOME_LATEST_COUNT`(首頁本週新收錄則數)。
 - `constants/sheet.ts`:試算表分頁名稱、欄位標題對照(`MAIN_COLUMNS`、`BLOCKLIST_COLUMNS`)、狀態、跳過原因文字。
-- `types/listing.ts`:`Listing`、`ListingsFile`、`SheetRows`、`BuildError`、`BuildSummary` 等資料型別。
-- `rules/date.ts`:台北日期、加天數、試算表日期格式。
+- `types/listing.ts`:`Listing`、`ListingsFile`、`SheetRows`、`BuildError`、`BuildSummary`、`ListFilters`(列表篩選條件)等資料型別。
+- `rules/date.ts`:台北日期、加天數、試算表日期格式、`daysBetween`(相差天數)、`formatUpdatedOn`(更新日顯示)、`formatBuiltAt`(打包時間顯示)。
 - `rules/account.ts`:帳號正規化。
 - `rules/permalink.ts`:Threads 貼文網址拆解。
 - `rules/text.ts`:違規內容檢查、開頭一小段、費用、行政區。
@@ -16,6 +16,10 @@
 - `rules/parse.ts`:`parseMainRow`(總表一列轉成刊登)。
 - `rules/publish.ts`:`buildListingsFile`(狀態、排除名單、id 重複,產生資料檔與摘要)。
 - `rules/summary.ts`:`formatSummary`、`formatBuildError`(執行摘要文字)。
+- `rules/filter.ts`:列表篩選與排序(`filterListings`、`sortListings`、`latestListings`)、網址參數與篩選條件互轉(`parseListQuery`、`toListQuery`、`sharedQuery`)、`isNew`(是否本週新增)、`filterSubtypes`(各入口可選的細項,只有找空間有)。
+- `rules/labels.ts`:代碼查中文名稱(`typeLabel`、`subtypeLabel`、`countyLabel`)、`toListingType`(網址參數轉入口代碼,不合法回 null)。
+- `rules/listings-view.ts`:`pickListings`(每頁只帶需要的資料)、`toListingsStatus`(讀取狀態)。
+- `rules/listing-card.ts`:`describeListing`(卡片要顯示的標籤與文字)。
 
 ## 改的時候要注意
 

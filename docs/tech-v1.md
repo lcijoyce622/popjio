@@ -152,6 +152,56 @@ interface BuildError {
   code: 'SHEET_UNREACHABLE' | 'SHEET_FORMAT'   // 讀不到、缺必要欄位
   message: string
 }
+
+// shared/types/listing.ts(T-003):列表頁的篩選條件
+interface ListFilters {
+  categories: CategoryCode[]    // 多選,任一符合即可;空陣列代表不限
+  county: CountyCode | ''
+  q: string                     // 關鍵字,最多 KEYWORD_MAX_LENGTH 個字
+  subtype: string | ''          // 只有「找空間」用
+  onlyNew: boolean              // 只看本週新增
+}
+
+// shared/rules/date.ts(T-003 新增)
+function daysBetween(from: string, to: string): number           // 兩個 YYYY-MM-DD 相差天數(to - from)
+function formatUpdatedOn(date: string | null): string | null     // 2026-12-07 → 12/7(一);null 回 null
+function formatBuiltAt(iso: string): string | null               // 打包時間轉台北時間 MM/DD HH:mm;不合法回 null
+
+// shared/rules/filter.ts(T-003):列表篩選,畫面與網址參數都用這一份
+const EMPTY_FILTERS: ListFilters                                  // 不限的條件
+function parseListQuery(query: Record<string, unknown>, type: ListingType): ListFilters  // 網址參數 → 條件;只收常數表內的值,subtype 只在 space 有效
+function toListQuery(f: ListFilters): Record<string, string>      // 條件 → 網址參數(cat、county、q、sub、new);只寫有值的鍵
+function sharedQuery(f: ListFilters): Record<string, string>      // 換入口時帶過去的參數:同 toListQuery 但不含 sub
+function isNew(listedAt: string, today: string): boolean          // 收錄日離今天不到 NEW_WITHIN_DAYS 天(未來日期也算新)
+function filterListings(items: readonly Listing[], type: ListingType, f: ListFilters, today: string): Listing[]
+function sortListings(items: readonly Listing[]): Listing[]       // 收錄日新的在前;同一天照原順序
+function latestListings(items: readonly Listing[], n: number): Listing[]  // 排序後取前 n 則
+function filterSubtypes(type: ListingType): readonly { code: string; label: string }[]  // 該入口可選的細項;只有 space 有,其他回空陣列
+
+// shared/rules/labels.ts(T-003):代碼查名稱,畫面與規則共用
+function typeLabel(code: string): string                            // 入口中文名;查不到回 ''
+function subtypeLabel(code: string | null): string                  // 細項中文名;查不到回 ''
+function countyLabel(code: string): string                          // 縣市中文名;查不到(含 unknown)回 ''
+function toListingType(value: unknown): ListingType | null          // 網址參數轉入口代碼;不是四個入口回 null
+
+// shared/constants/listing.ts:HOME_LATEST_COUNT = 3(首頁本週新收錄則數),LIST_BATCH_SIZE = 20(列表每批筆數)
+
+// shared/rules/listings-view.ts(T-003):每頁只帶自己需要的資料與讀取狀態
+type ListingsScope = 'meta' | 'latest' | ListingType              // meta 只留 builtAt、updatedOn;latest 取最新 HOME_LATEST_COUNT 則
+type ListingsStatus = 'loading' | 'ready' | 'empty' | 'error'
+function pickListings(file: ListingsFile, scope: ListingsScope): ListingsFile
+function toListingsStatus(input: { pending: boolean; error?: unknown; data?: { items: readonly unknown[] } | null }): ListingsStatus
+
+// shared/rules/listing-card.ts(T-003):卡片要顯示的文字,元件只負責排版
+interface CardBadge { text: string; kind: 'new' | 'type' | 'org' | 'category' }
+interface CardText { badges: CardBadge[]; place: string; ago: string; isSelf: boolean }
+function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」
+
+// app/composables/(T-003)
+function useListings(scope: ListingsScope): { status: ComputedRef<ListingsStatus>; file: Ref<ListingsFile | undefined>; refresh: () => Promise<void> }  // 讀 /data/listings.json,打包時就只留 scope 要的部分
+function useToday(builtAt: MaybeRefOrGetter<string | undefined>): ComputedRef<string>  // 打包出的畫面用打包當天,掛上後換成瀏覽器的台北今天
+function useInfiniteList<T>(items: MaybeRefOrGetter<readonly T[]>, batchSize: number): { visible: ComputedRef<T[]>; hasMore: ComputedRef<boolean>; sentinel: Ref<HTMLElement | null> }  // 滑到底多顯示一批;已顯示筆數依網址記住
+function useListFilters(type: MaybeRefOrGetter<ListingType>): ComputedRef<ListFilters>  // 目前網址的篩選條件;掛上前回 EMPTY_FILTERS
 ```
 
 - 打包遇到 `BuildError` 就失敗,舊版網站繼續上線;Actions 的執行摘要顯示原因。

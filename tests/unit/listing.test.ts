@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CATEGORIES,
   COUNTIES,
+  COUNTY_REGIONS,
   LISTING_SUBTYPES,
   LISTING_TYPES,
 } from '../../shared/constants/listing'
@@ -65,5 +66,21 @@ describe('UNIT-02 總表欄位對照', () => {
     for (const internal of ['備註', '退回原因', '按讚數', '留言數']) {
       expect(headers).not.toContain(internal)
     }
+  })
+})
+
+describe('UNIT-01 常數表顏色與縣市分組', () => {
+  it('每個類型、類別的 colors 都是兩個 #RRGGBB', () => {
+    for (const item of [...LISTING_TYPES, ...CATEGORIES]) {
+      expect(item.colors).toHaveLength(2)
+      for (const color of item.colors) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/)
+    }
+  })
+
+  it('COUNTY_REGIONS 攤平後排序等於 COUNTIES 的代碼排序', () => {
+    const flat = COUNTY_REGIONS.flatMap((r) => [...r.counties])
+    expect(flat).toHaveLength(22)
+    expect(new Set(flat).size).toBe(22)
+    expect([...flat].sort()).toEqual(COUNTIES.map((c) => c.code).sort())
   })
 })

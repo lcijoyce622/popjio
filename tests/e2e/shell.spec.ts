@@ -106,3 +106,49 @@ test.describe('UI-05 入口圖示與愛心顏色', () => {
     })
   }
 })
+
+test.describe('UI-07 頁首選單到得了免責與收錄說明(需求 9)', () => {
+  for (const width of [375, 1280]) {
+    test(`寬 ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      const button = page.locator('header').getByRole('button', { name: '更多' })
+      await button.click()
+      const menu = page.locator('header .menu')
+      await expect(menu.getByRole('link', { name: '收錄與下架', exact: true })).toHaveAttribute(
+        'href',
+        '/about',
+      )
+      await expect(menu.getByRole('link', { name: '免責聲明', exact: true })).toHaveAttribute(
+        'href',
+        '/disclaimer',
+      )
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      expect(await button.evaluate((el) => el === document.activeElement)).toBe(true)
+    })
+  }
+})
+
+test.describe('UI-08 頁尾網站最後更新(AC-16)', () => {
+  test('等於 builtAt 的台北時間', async ({ page, request }) => {
+    const { builtAt } = (await (await request.get('/data/listings.json')).json()) as {
+      builtAt: string
+    }
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Taipei',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      })
+        .formatToParts(new Date(builtAt))
+        .map((p) => [p.type, p.value]),
+    )
+    const expected = `網站最後更新:${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`
+    await page.goto('/')
+    await expect(page.locator('footer').getByText(/^網站最後更新:/)).toHaveText(expected)
+  })
+})

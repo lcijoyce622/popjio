@@ -59,3 +59,11 @@ export interface BuildSummary {
   blocked: number
   skipped: SkippedRow[]
 }
+
+export interface ListFilters {
+  categories: CategoryCode[]
+  county: CountyCode | ''
+  q: string
+  subtype: string | ''
+  onlyNew: boolean
+}

@@ -29,9 +29,11 @@
 
 | 要加的東西 | 放哪 | 命名 |
 |---|---|---|
-| 新頁面 | `app/pages/` | 路由路徑 |
+| 新頁面 | `app/pages/` | 路由路徑(四個入口的列表共用 `app/pages/[type]/index.vue`) |
 | 全站變數、字型、基本樣式 | `app/assets/css/` | 小寫檔名 |
 | 版面共用元件(頁首、頁尾) | `app/components/layout/` | `PascalCase.vue` |
+| 跨頁共用的小元件(載入中、出錯 logo) | `app/components/common/` | `PascalCase.vue` |
+| 刊登相關元件(卡片、篩選、類別色塊) | `app/components/listing/` | `PascalCase.vue` |
 | 新元件 | `app/components/<區塊>/` | `PascalCase.vue` |
 | 讀寫瀏覽器或外部服務的邏輯 | `app/composables/` | `useXxx.ts` |
 | 新判斷、計算 | `shared/rules/` | 動詞開頭的 `camelCase` 函式 |

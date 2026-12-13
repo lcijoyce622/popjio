@@ -1,6 +1,6 @@
 ---
 ticket: T-002
-status: shipped
+status: done
 size: 大
 mode: 陪跑
 branch: feat/T-002-sheet-source

@@ -1,7 +1,9 @@
 <!-- 斷點數字對應 shared/constants/layout.ts:手機 max-width 767、平板 768~1099、電腦 min-width 1100 -->
 <script setup lang="ts">
 import logoUrl from '~/assets/images/popjio-logo.svg'
-import { LISTING_TYPES, type ListingTypeIcon } from '#shared/constants/listing'
+import { LISTING_TYPES, type ListingType, type ListingTypeIcon } from '#shared/constants/listing'
+import { sharedQuery } from '#shared/rules/filter'
+import { toListingType } from '#shared/rules/labels'
 
 // 入口圖示路徑照 design/mockups/v1-desktop.html 的 EICON
 const ENTRY_ICON_PATHS: Record<ListingTypeIcon, string[]> = {
@@ -12,6 +14,13 @@ const ENTRY_ICON_PATHS: Record<ListingTypeIcon, string[]> = {
   ask: ['M4 5h16v11H9l-5 4z', 'M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3M12 14.3v.1'],
   home: ['M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z'],
 }
+
+// 在列表頁時,入口連結帶上共同條件(類別、縣市、關鍵字、只看本週新增)
+const route = useRoute()
+const currentType = computed(() => toListingType(route.params.type))
+const listFilters = useListFilters(computed(() => currentType.value ?? 'course'))
+const carried = computed(() => (currentType.value ? sharedQuery(listFilters.value) : {}))
+const entryTo = (code: ListingType) => ({ path: `/${code}`, query: carried.value })
 </script>
 
 <template>
@@ -22,7 +31,12 @@ const ENTRY_ICON_PATHS: Record<ListingTypeIcon, string[]> = {
       <i aria-hidden="true">Popjio</i>
     </NuxtLink>
     <nav class="entries" aria-label="四個入口">
-      <NuxtLink v-for="t in LISTING_TYPES" :key="t.code" :to="`/${t.code}`">
+      <NuxtLink
+        v-for="t in LISTING_TYPES"
+        :key="t.code"
+        :to="entryTo(t.code)"
+        :aria-current="currentType === t.code ? 'page' : undefined"
+      >
         <svg
           class="entry-icon"
           viewBox="0 0 24 24"
@@ -54,6 +68,7 @@ const ENTRY_ICON_PATHS: Record<ListingTypeIcon, string[]> = {
       </svg>
       <span class="fav-text" aria-hidden="true">我的收藏</span>
     </NuxtLink>
+    <LayoutHeaderMenu />
   </header>
 </template>
 
@@ -201,7 +216,8 @@ const ENTRY_ICON_PATHS: Record<ListingTypeIcon, string[]> = {
     order: 1;
   }
 
-  .fav {
+  .fav,
+  .menu-wrap {
     order: 2;
   }
 
