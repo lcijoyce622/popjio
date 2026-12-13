@@ -111,6 +111,8 @@ b,
     transform 0.12s ease,
     box-shadow 0.12s ease,
     filter 0.12s ease;
+  /* 連結做成的按鈕(NuxtLink、a)不顯示底線(T-014) */
+  text-decoration: none;
 }
 
 .btn:hover {

@@ -15,7 +15,8 @@
   - `favorites.spec.ts`:卡片愛心、收藏頁(分批、下架自動移除並提示、沒有收藏、讀不到資料時不清收藏)、看過、儲存停用或寫入失敗、儲存內容壞掉、打包結果不含刊登資料。
   - `share.spec.ts`:分享這一則、分享篩選結果(電腦複製、手機系統分享、取消與連按)、提示條兩秒消失、複製失敗。
   - `not-found.spec.ts`:已下架網址、不存在的網址、錯誤頁按鈕。
-  - `helpers/test.ts`:所有 spec 的 `test`、`expect` 都從這裡引入;`page.goto`、`page.reload` 開完頁面後等畫面接上互動(hydration)才往下。`buildOnly(reason?)`:開發模式跑時略過、只在打包版跑。
+  - `splash.spec.ts`:進站全畫面動畫(播完消失、站內換頁不播、點一下跳過、減少動態效果不播、關掉 JavaScript 不擋內容)、首頁頁首 logo 頂球、空狀態哭臉、「去逛逛」沒底線。
+  - `helpers/test.ts`:所有 spec 的 `test`、`expect` 都從這裡引入;`page.goto`、`page.reload` 開完頁面後等畫面接上互動(hydration)才往下。`buildOnly(reason?)`:開發模式跑時略過、只在打包版跑。選項 `splash`(預設 `false`):為 `false` 時進站全畫面動畫一開始就關掉(看到 `<html>` 有 `has-splash` 就拿掉),測動畫的測試用 `test.use({ splash: true })`。
   - `helpers/storage.ts`:`seedStorage`(第一次載入前放好 localStorage,重新整理不覆蓋)、`blockStorage`(讀取就丟 SecurityError)、`failStorageWrite`(寫入丟 QuotaExceededError)。
   - `helpers/threads.ts`:攔截 threads.com／threads.net,換成假的 `embed.js`(iframe 高度 300 或 0)或全部擋掉,並記錄 `embed.js` 請求次數。
 

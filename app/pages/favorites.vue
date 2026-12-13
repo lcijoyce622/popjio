@@ -51,6 +51,7 @@ const { visible, hasMore, sentinel } = useInfiniteList(listings, LIST_BATCH_SIZE
     />
 
     <div v-else-if="status === 'empty'" class="state state-empty">
+      <CommonPopjioSad />
       <b class="t-dialog">還沒有收藏</b>
       <p class="t-body">在卡片或內容頁按愛心,就會出現在這裡。</p>
       <NuxtLink class="btn primary" to="/course">去逛逛</NuxtLink>
