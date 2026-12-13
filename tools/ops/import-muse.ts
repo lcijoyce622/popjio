@@ -8,7 +8,12 @@
 // --detail 會印出格子內容,只在本機用(公開 repo 的 Actions 紀錄誰都看得到)。
 import { appendFileSync, readFileSync } from 'node:fs'
 import { JWT } from 'google-auth-library'
-import { INTERNAL_HEADERS, MUSE_HEADERS, MUSE_REQUIRED_HEADERS } from '../../shared/constants/muse'
+import {
+  INTERNAL_HEADERS,
+  MUSE_HEADERS,
+  MUSE_ONE_OF_HEADERS,
+  MUSE_REQUIRED_HEADERS,
+} from '../../shared/constants/muse'
 import { SHEET_NAMES } from '../../shared/constants/sheet'
 import {
   findColumnMismatches,
@@ -148,25 +153,30 @@ async function main() {
   const { headers, records } = tableToRecords(sourceTable)
   const missing = MUSE_REQUIRED_HEADERS.filter((h) => !headers.includes(h))
   if (missing.length > 0) throw new Error(`來源缺欄位:${missing.join('、')}`)
+  if (!MUSE_ONE_OF_HEADERS.some((h) => headers.includes(h))) {
+    throw new Error(`來源要有「${MUSE_ONE_OF_HEADERS.join('」或「')}」欄`)
+  }
 
+  const hasContent = headers.includes(MUSE_HEADERS.content)
   // 內容類型不是原文(例如摘要)時,開頭一小段取到的是那段文字的開頭,不是貼文原文
   const kinds = new Map<string, number>()
   for (const r of records) {
     const kind = (r[MUSE_HEADERS.contentKind] ?? '').trim() || '(空白)'
     kinds.set(kind, (kinds.get(kind) ?? 0) + 1)
   }
-  if (kinds.size > 0) {
+  if (hasContent && kinds.size > 0) {
     const list = [...kinds].map(([k, n]) => `${k} ${n}`).join('、')
     warnings.push(`內容類型:${list}(開頭一小段取自「內容」欄)`)
   }
 
-  const { rows, skipped } = convertMuseRecords(records)
+  const { rows, skipped, deleted, checkedOnly } = convertMuseRecords(records, { hasContent })
   const mainTable = await readTab(SHEET_NAMES.main)
-  const plan = planMerge(mainTable, rows)
+  const plan = planMerge(mainTable, rows, deleted)
   if (!plan.ok) throw new Error(`總表缺欄位:${plan.missingHeaders.join('、')}`)
 
   let backupSheet: string | undefined
-  if (options.write && (plan.updates.length > 0 || plan.appends.length > 0)) {
+  const cellUpdates = [...plan.updates, ...plan.deletedUpdates]
+  if (options.write && (cellUpdates.length > 0 || plan.appends.length > 0)) {
     const meta = await call<{ sheets: { properties: { sheetId: number; title: string } }[] }>(
       '?fields=sheets.properties(sheetId,title)',
     )
@@ -192,8 +202,8 @@ async function main() {
     })
     progress = `已建備份分頁「${backupSheet}」,總表還沒改`
 
-    if (plan.updates.length > 0) {
-      const data = plan.updates.flatMap((u) =>
+    if (cellUpdates.length > 0) {
+      const data = cellUpdates.flatMap((u) =>
         u.changes.map((c) => ({
           range: `${quote(SHEET_NAMES.main)}!${columnLetter(c.column)}${u.rowNumber}`,
           values: [[toCellValue(c.header, c.after)]],
@@ -229,6 +239,7 @@ async function main() {
     backupSheet,
     detail: options.detail,
     warnings,
+    checkedOnly,
   })
   process.stdout.write(report)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report)

@@ -13,6 +13,7 @@ export interface ReportInput {
   backupSheet?: string
   detail?: boolean
   warnings?: string[]
+  checkedOnly?: number // 沒有內容欄的 CSV 裡,貼文狀態不是已刪除的列數
 }
 
 const MAX_LIST = 200
@@ -38,6 +39,13 @@ export function formatImportReport(input: ReportInput): string {
   lines.push(
     `- 新增 ${plan.appends.length} 列、更新 ${plan.updates.length} 列、沒變 ${plan.unchanged} 列、跳過 ${input.skipped.length} 列`,
   )
+  if (plan.deletedUpdates.length > 0 || plan.deletedIgnored.length > 0) {
+    const verb = input.mode === 'write' ? '已改成' : '會改成'
+    lines.push(
+      `- 貼文已刪除:${plan.deletedUpdates.length} 列${verb}退回、${plan.deletedIgnored.length} 列不動`,
+    )
+  }
+  if (input.checkedOnly) lines.push(`- 只有檢查結果(存在或無法確認),不動:${input.checkedOnly} 列`)
   if (input.backupSheet) lines.push(`- 寫入前備份到分頁「${input.backupSheet}」`)
   const statuses = countBy(input.rows, (r) => r.cells.狀態)
   lines.push(`- 轉換後狀態:${statuses.map(([s, n]) => `${s} ${n} 筆`).join('、') || '無'}`)
@@ -87,6 +95,18 @@ export function formatImportReport(input: ReportInput): string {
     }
   }
 
+  if (plan.deletedUpdates.length > 0) {
+    lines.push('', '### 貼文已刪除,改成退回', '')
+    for (const u of plan.deletedUpdates.slice(0, MAX_LIST))
+      lines.push(`- 總表第 ${u.rowNumber} 列(CSV 第 ${u.line} 列)`)
+  }
+
+  if (plan.deletedIgnored.length > 0) {
+    lines.push('', '### 貼文已刪除但不動', '')
+    for (const d of plan.deletedIgnored.slice(0, MAX_LIST))
+      lines.push(`- CSV 第 ${d.line} 列:${d.reason}`)
+  }
+
   if (plan.sheetDuplicates.length > 0) {
     lines.push('', '### 總表裡同一則貼文有好幾列(只更新第一列)', '')
     for (const d of plan.sheetDuplicates) {
@@ -94,7 +114,13 @@ export function formatImportReport(input: ReportInput): string {
     }
   }
 
-  const total = Math.max(input.skipped.length, plan.appends.length, plan.updates.length)
+  const total = Math.max(
+    input.skipped.length,
+    plan.appends.length,
+    plan.updates.length,
+    plan.deletedUpdates.length,
+    plan.deletedIgnored.length,
+  )
   if (total > MAX_LIST) lines.push('', `(清單只列前 ${MAX_LIST} 筆)`)
   return lines.join('\n') + '\n'
 }

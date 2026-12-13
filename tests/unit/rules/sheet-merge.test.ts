@@ -45,7 +45,7 @@ function converted(
     備註: '第三批',
     ...overrides,
   })
-  return { line: 2, key: url(code), cells }
+  return { line: 2, key: code, cells }
 }
 
 function sheetRow(code: string, overrides: Record<string, string> = {}): string[] {
@@ -98,6 +98,44 @@ describe('planMerge', () => {
   })
 })
 
+describe('planMerge 貼文已刪除', () => {
+  it('上架列只改狀態與退回原因;總表沒有不新增;不是上架不動', () => {
+    const table = [
+      HEADER,
+      sheetRow('LIVE', { 備註: '第二批' }),
+      sheetRow('DOWN', { 狀態: '已下架' }),
+      sheetRow('REJ', { 狀態: '退回', 退回原因: 'v1 不收徵人' }),
+    ]
+    const deleted = ['LIVE', 'DOWN', 'REJ', 'GONE'].map((key, i) => ({ line: i + 2, key }))
+    const plan = planMerge(table, [], deleted)
+    if (!plan.ok) throw new Error('plan')
+    expect(plan.updates).toEqual([])
+    expect(plan.appends).toEqual([])
+    expect(plan.deletedUpdates).toEqual([
+      {
+        rowNumber: 2,
+        line: 2,
+        changes: [
+          { header: '狀態', column: 12, before: '上架', after: '退回' },
+          { header: '退回原因', column: 13, before: '', after: '貼文已刪除' },
+        ],
+      },
+    ])
+    expect(plan.deletedIgnored).toEqual([
+      { line: 3, reason: '總表第 3 列狀態是「已下架」,不是上架,不動' },
+      { line: 4, reason: '總表第 4 列狀態是「退回」,不是上架,不動' },
+      { line: 5, reason: '總表沒有這則貼文,不新增' },
+    ])
+  })
+
+  it('用貼文 ID 對應:帳號改名也對得到,並更新貼文網址', () => {
+    const table = [HEADER, sheetRow('X', { 貼文網址: 'https://www.threads.com/@old.name/post/X' })]
+    const plan = planMerge(table, [converted('X')])
+    expect(plan.ok && plan.appends).toEqual([])
+    expect(plan.ok && plan.updates[0]!.changes.map((c) => c.header)).toEqual(['貼文網址'])
+  })
+})
+
 describe('formatImportReport', () => {
   it('預設不寫格子內容', () => {
     const rows = [converted('OLD1')]
@@ -107,6 +145,35 @@ describe('formatImportReport', () => {
     expect(formatImportReport(input)).toContain('總表第 2 列(CSV 第 2 列):開頭一小段')
     expect(formatImportReport(input)).not.toContain('舊的祕密內容')
     expect(formatImportReport({ ...input, detail: true })).toContain('舊的祕密內容')
+  })
+})
+
+describe('formatImportReport 貼文已刪除', () => {
+  it('列出改成退回與不動的列號,不寫內容', () => {
+    const table = [HEADER, sheetRow('LIVE', { 開頭一小段: '舊的祕密內容' })]
+    const plan = planMerge(
+      table,
+      [],
+      [
+        { line: 2, key: 'LIVE' },
+        { line: 3, key: 'GONE' },
+      ],
+    )
+    if (!plan.ok) throw new Error('plan')
+    const report = formatImportReport({
+      mode: 'dry-run',
+      source: '匯入',
+      csvRows: 3,
+      rows: [],
+      skipped: [],
+      plan,
+      checkedOnly: 1,
+    })
+    expect(report).toContain('- 貼文已刪除:1 列會改成退回、1 列不動')
+    expect(report).toContain('- 只有檢查結果(存在或無法確認),不動:1 列')
+    expect(report).toContain('- 總表第 2 列(CSV 第 2 列)')
+    expect(report).toContain('- CSV 第 3 列:總表沒有這則貼文,不新增')
+    expect(report).not.toContain('舊的祕密內容')
   })
 })
 
