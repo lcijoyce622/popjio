@@ -100,7 +100,7 @@ updated: 2026-12-14
   - 前置:打包後讀 `.output/public` 的 `index.html`、`course.html`、`about.html`、`disclaimer.html`
   - 預期:四頁的 `<meta name="description">` 都有值、彼此不同;`<title>` 分別含「揪學」「找老師」「收錄與下架」「免責聲明」
   - 判斷:正規表示式取值後比對;只在打包版跑
-- [ ] **SEO-02** 分享預覽(AC-4;自動＋手動) — 自動部分 ✅:`og:image`、`og:site_name`、`og:url`、`twitter:card` 都對、`og.png` 存在(佐證:打包版全套 156 passed;先失敗:`og:image` 不符)。手動部分只測了列表頁:上線後把 `https://popjio.com/course` 貼到 Threads,預覽出現預覽圖(圖上有「揪學 Popjio」)與 `popjio.com`(截圖 `sandbox/T-006-Threads預覽-course.png`,2026-12-14);單上要的首頁網址還沒測,等 T-015 上線後一起測
+- [x] **SEO-02** 分享預覽(AC-4;自動＋手動) — ✅ 自動部分 ✅:`og:image`、`og:site_name`、`og:url`、`twitter:card` 都對、`og.png` 存在(佐證:打包版全套 156 passed;先失敗:`og:image` 不符)。手動部分只測了列表頁:上線後把 `https://popjio.com/course` 貼到 Threads,預覽出現預覽圖(圖上有「揪學 Popjio」)與 `popjio.com`(截圖 `sandbox/T-006-Threads預覽-course.png`,2026-12-14);T-015 上線後首頁網址也實測:使用者上線後在 Threads 貼 `https://popjio.com`、`https://popjio.com/course`,預覽標題分別是「揪學 Popjio」「找老師｜揪學 Popjio」,預覽圖是新名稱(使用者回報,2026-12-14)
   - 前置:打包後讀 `index.html`
   - 預期:`og:image` 是 `https://popjio.com/og.png`、`og:site_name` 是「揪學 Popjio」、`og:url` 是 `https://popjio.com/`、`twitter:card` 是 `summary_large_image`;`.output/public/og.png` 存在;手動:合併後把預覽站網址貼到 LINE 或 Threads,看到站名與預覽圖
   - 判斷:屬性全等、`fs.existsSync`;手動截圖
