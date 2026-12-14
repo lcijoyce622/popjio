@@ -29,7 +29,7 @@
 - `rules/id-list.ts`:`StoredIdsStatus`(儲存讀得到沒有)、`parseIdList`(讀出存起來的 id 清單)、`toggleId`、`addRecent`、`removeIds`(收藏、看過共用)。
 - `rules/favorites.ts`:`splitFavorites`(收藏頁:還在的刊登與已下架的 id)、`toFavoritesStatus`(收藏頁狀態)。
 - `rules/share.ts`:`shareMethod`(手機系統分享或複製連結)。
-- `rules/seo.ts`:`absoluteUrl`(正式網址接路徑)、`sitemapXml`、`robotsTxt`。
+- `rules/seo.ts`:`pageTitle`(頁面標題加站名,站名本身不重複)、`absoluteUrl`(正式網址接路徑)、`sitemapXml`、`robotsTxt`。
 
 ## 改的時候要注意
 
