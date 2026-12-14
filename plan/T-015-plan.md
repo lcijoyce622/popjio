@@ -50,6 +50,7 @@ updated: 2026-12-14
 - S3 plan:作法 5 步;測試 UNIT、DLG、OG、TTL、REG。
 - S4 實作:主對話自己做;問 0 次、自己決定 0 次、升級 0 次。實作中調整:分頁標題改由 `app.vue` 的 `titleTemplate` 統一加站名(`usePageSeo` 只替 `og:title` 加,避免加兩次);預覽圖用 `design/og/v1.html#d3` 重新輸出。
 - S7 送出:commit `bad31a5`;使用者要求上預覽站與正式站(2026-12-14)。
+- 上線後:使用者上線後在 Threads 貼 `https://popjio.com`、`https://popjio.com/course`,預覽標題分別是「揪學 Popjio」「找老師｜揪學 Popjio」,預覽圖是新名稱(使用者回報,2026-12-14);iPhone 實機點離站提醒沒有黑框(使用者回報,2026-12-14)。TTL-01、DOC-01 補勾,AC-4、AC-5 達成。
 - S8 回饋:寫回踩雷紀錄「程式移過去的焦點,手機 Safari 也畫焦點框」(使用者同意,2026-12-14);TTL-01 手動、DOC-01 等上線後 Threads 實測。
 
 ## 修改檔案
@@ -79,11 +80,11 @@ updated: 2026-12-14
 - [x] **OG-01** 預覽圖泡泡是新名稱(AC-3;手動) — ✅ `public/og.png` 1200×630,四顆泡泡是找老師、徵模特、找學生、找空間;`cmp` 與 `design/og/popjio-og.png` 相同(佐證:看圖、`file`、`cmp` 輸出)
   - 預期:`public/og.png` 為 1200×630,四顆泡泡寫找老師、徵模特、找學生、找空間;`public/og.png` 與 `design/og/popjio-og.png` 內容相同
   - 判斷:看圖;`cmp` 兩檔相同
-- [ ] **TTL-01** 頁面與預覽標題帶站名(AC-4;自動＋手動) — 自動部分 ✅:`course.html` 的 `<title>` 與 `og:title` 都是「找老師｜揪學 Popjio」,首頁都是「揪學 Popjio」(先失敗:Received \"找老師\")。手動部分(貼到 Threads 看預覽標題)要合併、正式站部署後才測得到
+- [x] **TTL-01** 頁面與預覽標題帶站名(AC-4;自動＋手動) — ✅ 自動部分:`course.html` 的 `<title>` 與 `og:title` 都是「找老師｜揪學 Popjio」,首頁都是「揪學 Popjio」(先失敗:Received \"找老師\")。手動部分:使用者上線後在 Threads 貼 `https://popjio.com`、`https://popjio.com/course`,預覽標題分別是「揪學 Popjio」「找老師｜揪學 Popjio」(使用者回報,2026-12-14)
   - 前置:打包後讀 `course.html`、`index.html`
   - 預期:`course.html` 的 `<title>` 與 `og:title` 都是「找老師｜揪學 Popjio」;`index.html` 都是「揪學 Popjio」;手動:合併後把 `https://popjio.com/course` 貼到 Threads 看預覽標題
   - 判斷:字串全等;手動截圖
-- [ ] **DOC-01** T-006 上線後驗收補記(AC-5;手動) — DEP-01 與單 T-006 的 AC-7 已勾(部署紀錄、`curl` 狀態碼);SEO-02 與 AC-4 只測了 `/course`(截圖 `sandbox/T-006-Threads預覽-course.png`),單上要的首頁網址等 T-015 上線後一起測,先不勾
+- [x] **DOC-01** T-006 上線後驗收補記(AC-5;手動) — ✅ T-006 的 DEP-01、SEO-02 與單上 AC-4、AC-7 都已勾:使用者上線後在 Threads 貼 `https://popjio.com`、`https://popjio.com/course`,預覽標題分別是「揪學 Popjio」「找老師｜揪學 Popjio」,預覽圖是新名稱(使用者回報,2026-12-14);DEP-01 佐證為部署紀錄與 `curl` 狀態碼
   - 預期:T-006 plan 沒有未勾的測試項目;單 T-006 的 AC-4、AC-7 已勾
   - 判斷:檔案內容
 - [x] **REG-01** 既有 e2e 全過(影響範圍;自動) — ✅ 開發模式 136 過、打包版全套 159 過,含 `detail.spec.ts` ACT-05、ACT-10(佐證:單元 166 passed、開發模式 e2e 136 passed、打包版全套 159 passed;來源:範例資料打包站)
