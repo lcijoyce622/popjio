@@ -17,6 +17,8 @@ const base: Listing = {
   fee: null,
   isOrg: false,
   listedAt: '2026-12-01',
+  postedOn: '2026-12-01',
+  images: [],
 }
 const today = '2026-12-12'
 const texts = (l: Listing) => describeListing(l, today).badges.map((b) => b.text)
@@ -38,6 +40,20 @@ describe('UNIT-14 describeListing', () => {
 
   it('沒有細項的徵模特徽章是「徵模特」', () => {
     expect(texts({ ...base, type: 'model', subtype: null })).toContain('徵模特')
+  })
+
+  it('發文日顯示年/月/日', () => {
+    expect(describeListing(base, today).postedOn).toBe('2026/12/01')
+  })
+
+  it('自助刊登的發文日是送出表單那天,不是收錄日(T-007,使用者決定 2026-12-15)', () => {
+    const self: Listing = {
+      ...base,
+      source: 'self',
+      listedAt: '2026-12-10',
+      postedOn: '2026-12-08',
+    }
+    expect(describeListing(self, today).postedOn).toBe('2026/12/08')
   })
 
   it('收錄日等於今天是「今天收錄」', () => {

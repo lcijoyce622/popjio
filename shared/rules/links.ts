@@ -1,3 +1,4 @@
+import { REPORT_FORM, type ReportKind } from '../constants/form'
 import type { Listing } from '../types/listing'
 import { normalizeAccount } from './account'
 import { parsePermalink, threadsProfileUrl } from './permalink'
@@ -32,25 +33,45 @@ export function contactLinks(listing: Pick<Listing, 'permalink' | 'threads' | 'i
 }
 
 export interface ContactButtons {
-  main: { href: string; kind: 'post' | 'threads' } | null
-  // 只在主按鈕是原貼文時有值(主按鈕已是 Threads 就不重複)
-  threads: string | null
-  ig: string | null
+  // 只剩「看原貼文」;帳號改放卡片底部(accountLinks)(使用者決定,2026-12-15)
+  main: { href: string; kind: 'post' } | null
 }
 
-// 聯絡區按鈕:有原貼文就以原貼文為主;沒有原貼文但有 Threads,改以 Threads 為主
+// 聯絡區按鈕:有原貼文才有「看原貼文」
 export function contactButtons(links: ContactLinks): ContactButtons {
-  if (links.post) {
-    return { main: { href: links.post, kind: 'post' }, threads: links.threads, ig: links.ig }
-  }
-  if (links.threads) {
-    return { main: { href: links.threads, kind: 'threads' }, threads: null, ig: links.ig }
-  }
-  return { main: null, threads: null, ig: links.ig }
+  return { main: links.post ? { href: links.post, kind: 'post' } : null }
+}
+
+export interface AccountLink {
+  kind: 'threads' | 'ig'
+  name: string
+  href: string
+}
+
+// 卡片底部的帳號連結:Threads 在前、IG 在後,格式不對的不給
+export function accountLinks(listing: Pick<Listing, 'threads' | 'ig'>): AccountLink[] {
+  const links = contactLinks({ permalink: null, ...listing })
+  const out: AccountLink[] = []
+  const threads = normalizeAccount(listing.threads ?? '')
+  const ig = normalizeAccount(listing.ig ?? '')
+  if (threads && links.threads) out.push({ kind: 'threads', name: threads, href: links.threads })
+  if (ig && links.ig) out.push({ kind: 'ig', name: ig, href: links.ig })
+  return out
 }
 
 // 檢舉表單網址:去前後空白後以 https:// 開頭才收
 export function reportLink(url: string): string | null {
   const trimmed = url.trim()
   return trimmed.startsWith('https://') ? trimmed : null
+}
+
+// 下架與檢舉表單的預填網址:帶入是哪一則與申請類型;表單網址不合格回 null
+export function reportFormLink(base: string, listingUrl: string, kind: ReportKind): string | null {
+  const url = reportLink(base)
+  if (!url) return null
+  const u = new URL(url)
+  u.searchParams.set('usp', 'pp_url')
+  u.searchParams.set(REPORT_FORM.entries.type, REPORT_FORM.types[kind])
+  u.searchParams.set(REPORT_FORM.entries.listing, listingUrl)
+  return u.toString()
 }

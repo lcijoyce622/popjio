@@ -192,12 +192,63 @@ test.describe('UI-16 首頁泡泡滑過回饋(使用者要求)', () => {
   })
 })
 
-test.describe('UI-22 首頁大圖波點背景(使用者要求)', () => {
-  test('hero 有波點底紋', async ({ page }) => {
+test.describe('UI-22 首頁大圖類別圖示背景(使用者要求)', () => {
+  test('hero 底紋是類別圖示磁磚,手機磁磚較小', async ({ page }) => {
+    const look = () =>
+      page.locator('section.hero').evaluate((el) => {
+        const s = getComputedStyle(el, '::before')
+        return { image: decodeURIComponent(s.backgroundImage), size: s.backgroundSize }
+      })
     await page.goto('/')
-    const bg = await page
-      .locator('section.hero')
-      .evaluate((el) => getComputedStyle(el, '::before').backgroundImage)
-    expect(bg).toContain('radial-gradient')
+    const desktop = await look()
+    expect(desktop.image).toContain('data:image/svg+xml')
+    // 美甲圖示的第一段線條
+    expect(desktop.image).toContain('M20.0 16.2L15.1 11.2')
+    expect(desktop.size).toBe('260px 260px')
+
+    await page.setViewportSize({ width: 375, height: 812 })
+    await expect.poll(async () => (await look()).size).toBe('160px 160px')
+  })
+})
+
+test.describe('E2E-11 首頁「依類別逛」下方有刊登那一行,按鈕開自助刊登表單(AC-15)', () => {
+  test('/', async ({ page }) => {
+    await page.goto('/')
+    const browse = page.locator('.browse')
+    await expect(browse).toContainText('你也在招生、徵模特或出租空間？')
+    const go = browse.getByRole('link', { name: '免費刊登' })
+    await expect(go).toHaveAttribute('href', 'https://docs.google.com/forms/d/e/TEST-POST/viewform')
+    await expect(go).toHaveAttribute('target', '_blank')
+    await expect(go).toHaveAttribute('rel', /noopener/)
+    await expect(browse.locator('svg.plogo.idle')).toHaveCount(1)
+  })
+})
+
+test.describe('E2E-12 手機版刊登那一行:logo 與文字同一行、按鈕在下一行、置中、不超出畫面(AC-17)', () => {
+  test('寬 390', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const cta = page.locator('.post-cta')
+    const logo = (await cta.locator('svg.plogo').boundingBox())!
+    const ask = (await cta.getByText('你也在招生、徵模特或出租空間？').boundingBox())!
+    const btn = (await cta.getByRole('link', { name: '免費刊登' }).boundingBox())!
+    const browse = (await page.locator('.browse').boundingBox())!
+    expect(logo.y).toBeLessThan(ask.y + ask.height)
+    expect(ask.y).toBeLessThan(logo.y + logo.height)
+    expect(btn.y).toBeGreaterThanOrEqual(ask.y + ask.height)
+    expect(Math.abs(btn.x + btn.width / 2 - (browse.x + browse.width / 2))).toBeLessThanOrEqual(2)
+    expect(btn.x + btn.width).toBeLessThanOrEqual(390)
+  })
+})
+
+test.describe('E2E-13 P 會動、減少動態效果時不動(AC-18)', () => {
+  test('/', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const ball = page.locator('.browse .idle .pb')
+    expect(await ball.evaluate((el) => getComputedStyle(el).animationName)).not.toBe('none')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.reload()
+    expect(await ball.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
   })
 })

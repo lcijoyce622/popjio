@@ -104,7 +104,10 @@ export const UNKNOWN_COUNTY = { code: 'unknown', label: '未提' } as const
 export type CountyCode = (typeof COUNTIES)[number]['code'] | typeof UNKNOWN_COUNTY.code
 
 // 字數一律用 Array.from(text).length 計算
-export const EXCERPT_LENGTH = { min: 10, max: 100 } as const
+// 2026-12-14 使用者決定放寬到 200 字(T-007)
+export const EXCERPT_LENGTH = { min: 10, max: 200 } as const
+// 自助刊登的說明:10 到 500 字、不限換行(2026-12-14 使用者決定)
+export const SELF_EXCERPT_LENGTH = { min: 10, max: 500 } as const
 export const EXCERPT_MAX_LINE_BREAKS = 2
 export const FEE_MAX_LENGTH = 30
 export const DISTRICT_MAX_LENGTH = 10

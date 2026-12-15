@@ -1,4 +1,5 @@
-<!-- 樣式照 design/mockups/v1-visual.html:279-283(載不出來)、:209-232(嵌入框) -->
+<!-- 樣式照 design/mockups/v1-visual.html:279-283(載不出來)、:209-232(嵌入框);
+     貼文上蓋一層透明按鈕,點貼文先跳離站提醒,代價是站內不能播影片或互動(使用者決定,2026-12-15) -->
 <script setup lang="ts">
 const props = defineProps<{ permalink: string; excerpt: string }>()
 const emit = defineEmits<{ leave: [url: string, el: HTMLElement] }>()
@@ -14,13 +15,21 @@ function openOriginal(event: MouseEvent) {
 
 <template>
   <section class="embed" aria-label="原貼文">
-    <p class="embed-note t-tiny">貼文裡的連結會直接離開揪學,聯絡前先看下方的防詐提醒</p>
     <!-- 載入中先顯示存下來的貼文開頭,避免空白卡片(使用者決定,2026-12-13) -->
     <div v-if="status === 'loading'" class="embed-loading">
       <p class="t-body">{{ excerpt }}</p>
       <span class="t-tiny">貼文載入中…</span>
     </div>
-    <div v-show="status !== 'failed'" ref="box" class="embed-box" />
+    <div v-show="status !== 'failed'" class="embed-frame">
+      <div ref="box" class="embed-box" />
+      <button
+        v-if="status === 'shown'"
+        type="button"
+        class="embed-cover"
+        aria-label="到 Threads 看原貼文"
+        @click="openOriginal"
+      />
+    </div>
     <div v-if="status === 'failed'" class="embedfail">
       <b class="t-dialog">Threads 的貼文暫時顯示不出來</b>
       <span class="t-tiny"
@@ -59,9 +68,25 @@ function openOriginal(event: MouseEvent) {
   color: var(--sub);
 }
 
-.embed-note {
-  margin: 0;
-  color: var(--warn-ink);
+.embed-frame {
+  position: relative;
+}
+
+/* 透明保護層:蓋住整則貼文,點擊不會進到 Threads 的畫面 */
+.embed-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.embed-cover:focus-visible {
+  outline: 3px solid var(--pri);
+  outline-offset: 2px;
+  border-radius: var(--r-box);
 }
 
 .embedfail {

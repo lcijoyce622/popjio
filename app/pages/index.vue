@@ -4,6 +4,7 @@
 import { CATEGORIES } from '#shared/constants/listing'
 import { formatUpdatedOn } from '#shared/rules/date'
 import { EMPTY_FILTERS, toListQuery } from '#shared/rules/filter'
+import { reportLink } from '#shared/rules/links'
 
 const meta = useListings('meta')
 const updatedText = computed(() => formatUpdatedOn(meta.file.value?.updatedOn ?? null))
@@ -16,11 +17,17 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
 // 依類別逛那排在窄畫面左右滑;電腦上也能用滑鼠滾輪與拖曳滑
 const chipsRow = ref<HTMLElement | null>(null)
 useHorizontalScroll(chipsRow)
+
+// 刊登表單網址由設定提供,只收 https;沒設定或不合格就不顯示刊登那一行
+const postUrl = reportLink(useRuntimeConfig().public.formUrlPost)
+
+// 大圖背景的類別圖示磁磚,圖示跟「依類別逛」同一套
+const heroPattern = heroPatternUrl(CATEGORIES.map((c) => CATEGORY_ICON_PATHS[c.code]))
 </script>
 
 <template>
   <div class="home">
-    <section class="hero">
+    <section class="hero" :style="{ '--hero-pattern': heroPattern }">
       <div class="intro">
         <h1 class="t-hero">想學一門手藝,<br />先來揪學逛一圈</h1>
         <p class="lead">
@@ -39,6 +46,7 @@ useHorizontalScroll(chipsRow)
             {{ c.label }}
           </NuxtLink>
         </div>
+        <HomePostCta v-if="postUrl" :form-url="postUrl" />
       </section>
     </section>
 
@@ -69,15 +77,15 @@ useHorizontalScroll(chipsRow)
   isolation: isolate;
 }
 
-/* 大圖背景:很淡的白色波點,往四周淡出(使用者選,2026-12-13) */
+/* 大圖背景:類別圖示散落的白色磁磚,往四周淡出(使用者選,2026-12-15) */
 .hero::before {
   content: '';
   position: absolute;
   inset: -20px -40px;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.75) 2.2px, transparent 2.6px);
-  background-size: 22px 22px;
+  background-image: var(--hero-pattern);
+  background-size: 260px 260px;
   mask-image: radial-gradient(70% 80% at 60% 45%, #000 40%, transparent 100%);
 }
 
@@ -151,6 +159,11 @@ useHorizontalScroll(chipsRow)
 @media (max-width: 767px) {
   .hero {
     padding-top: var(--s2);
+  }
+
+  /* 手機畫面窄,磁磚縮小,一個畫面才看得到夠多圖示 */
+  .hero::before {
+    background-size: 160px 160px;
   }
 
   .lead {

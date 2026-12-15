@@ -328,3 +328,32 @@ select.input {
     transform: translateY(-50%);
   }
 }
+
+/* 彈出選單(頁首「更多」、詳情頁「⋯」共用;開關邏輯用 app/composables/usePopupMenu.ts)(T-017) */
+.popmenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 0;
+  padding: var(--s2);
+  list-style: none;
+  background: #fff;
+  border-radius: var(--r-box);
+  box-shadow: 0 10px 24px rgba(59, 32, 48, 0.16);
+}
+
+.popmenu a {
+  display: block;
+  padding: var(--s2) var(--s3);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.popmenu a:hover {
+  background: var(--pri-soft);
+}

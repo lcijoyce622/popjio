@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  accountLinks,
   contactButtons,
   contactLinks,
   isListingPath,
   listingPath,
+  reportFormLink,
   reportLink,
 } from '../../../shared/rules/links'
 
@@ -71,40 +73,76 @@ describe('isListingPath 與 listingPath 共用前綴', () => {
   })
 })
 
-describe('contactButtons 主按鈕規則', () => {
+describe('contactButtons 主按鈕規則(T-007 2026-12-15 改:帳號改在卡片底部,按鈕只剩原貼文)', () => {
   const post = 'https://www.threads.com/@a/post/X1'
   const threads = 'https://www.threads.com/@a'
   const ig = 'https://www.instagram.com/a/'
 
-  it('有原貼文:主按鈕是原貼文,Threads 與 IG 另外給', () => {
-    expect(contactButtons({ post, threads, ig })).toEqual({
-      main: { href: post, kind: 'post' },
-      threads,
-      ig,
-    })
+  it('有原貼文:只有「看原貼文」', () => {
+    expect(contactButtons({ post, threads, ig })).toEqual({ main: { href: post, kind: 'post' } })
   })
 
-  it('沒有原貼文、有 Threads:主按鈕改去 Threads,threads 不重複給', () => {
-    expect(contactButtons({ post: null, threads, ig })).toEqual({
-      main: { href: threads, kind: 'threads' },
-      threads: null,
-      ig,
-    })
+  it('沒有原貼文:沒有按鈕(Threads、IG 都只在卡片底部)', () => {
+    expect(contactButtons({ post: null, threads, ig })).toEqual({ main: null })
+    expect(contactButtons({ post: null, threads: null, ig })).toEqual({ main: null })
+    expect(contactButtons({ post: null, threads: null, ig: null })).toEqual({ main: null })
+  })
+})
+
+describe('accountLinks 卡片底部的帳號(T-007 2026-12-15)', () => {
+  it('Threads 在前、IG 在後,帳號去掉 @、轉小寫', () => {
+    expect(accountLinks({ threads: '@Sample.Model', ig: 'sample.model.ig' })).toEqual([
+      { kind: 'threads', name: 'sample.model', href: 'https://www.threads.com/@sample.model' },
+      { kind: 'ig', name: 'sample.model.ig', href: 'https://www.instagram.com/sample.model.ig/' },
+    ])
   })
 
-  it('只有 IG:沒有主按鈕', () => {
-    expect(contactButtons({ post: null, threads: null, ig })).toEqual({
-      main: null,
-      threads: null,
-      ig,
-    })
+  it('只有一個就只給一個;格式不對的不給', () => {
+    expect(accountLinks({ threads: null, ig: 'only.ig' })).toEqual([
+      { kind: 'ig', name: 'only.ig', href: 'https://www.instagram.com/only.ig/' },
+    ])
+    expect(accountLinks({ threads: 'a b', ig: null })).toEqual([])
   })
+})
 
-  it('都沒有:全是 null', () => {
-    expect(contactButtons({ post: null, threads: null, ig: null })).toEqual({
-      main: null,
-      threads: null,
-      ig: null,
+describe('T-017 UNIT-01 三種申請類型的預填網址(AC-2、需求 5)', () => {
+  const BASE = 'https://docs.google.com/forms/d/e/X/viewform'
+  const LISTING = 'https://popjio.lcijoyce622.workers.dev/p/ABC'
+  const cases = [
+    ['report', '檢舉不當內容或疑似詐騙'],
+    ['takedown', '下架我的貼文'],
+    ['edit', '修改我的貼文'],
+  ] as const
+  for (const [kind, label] of cases) {
+    it(kind, () => {
+      const url = new URL(reportFormLink(BASE, LISTING, kind)!)
+      expect(url.pathname).toBe('/forms/d/e/X/viewform')
+      expect(url.searchParams.get('usp')).toBe('pp_url')
+      expect(url.searchParams.get('entry.912360268')).toBe(label)
+      expect(url.searchParams.get('entry.1338877597')).toBe(LISTING)
     })
+  }
+})
+
+describe('T-017 UNIT-02 表單網址沒設定或不是 https → null(規格:錯誤)', () => {
+  it('空字串、http', () => {
+    expect(reportFormLink('', 'https://popjio.com/p/ABC', 'report')).toBeNull()
+    expect(reportFormLink('http://forms.gle/x', 'https://popjio.com/p/ABC', 'report')).toBeNull()
+  })
+})
+
+describe('T-017 UNIT-03 原網址已帶參數時保留', () => {
+  it('?hl=zh-TW 還在,三個預填參數也在', () => {
+    const url = new URL(
+      reportFormLink(
+        'https://docs.google.com/forms/d/e/X/viewform?hl=zh-TW',
+        'https://popjio.com/p/ABC',
+        'edit',
+      )!,
+    )
+    expect(url.searchParams.get('hl')).toBe('zh-TW')
+    expect(url.searchParams.get('usp')).toBe('pp_url')
+    expect(url.searchParams.get('entry.912360268')).toBe('修改我的貼文')
+    expect(url.searchParams.get('entry.1338877597')).toBe('https://popjio.com/p/ABC')
   })
 })

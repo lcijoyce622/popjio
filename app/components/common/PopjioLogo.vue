@@ -1,6 +1,8 @@
-<!-- logo:漸層果凍 P + 小球;play 為真時播一次「頂球」。SVG 與動畫照 design/design-system.html:88-94、:316(跟 app/assets/images/popjio-logo.svg 同一份圖) -->
+<!-- logo:漸層果凍 P + 小球;play 為真時播一次「頂球」,idle 為真時 P 微微左右晃、小球彈三下(一下比一下小)後停住再重來(T-017)。SVG 與動畫照 design/design-system.html:88-94、:316(跟 app/assets/images/popjio-logo.svg 同一份圖) -->
 <script setup lang="ts">
-defineProps<{ play?: boolean }>()
+// play 與 idle 同時給時以 play 為準
+const props = defineProps<{ play?: boolean; idle?: boolean }>()
+const idleOn = computed(() => props.idle && !props.play)
 
 const id = useId()
 const P_PATH =
@@ -8,7 +10,7 @@ const P_PATH =
 </script>
 
 <template>
-  <svg class="plogo" :class="{ play }" viewBox="0 0 110 110" aria-hidden="true">
+  <svg class="plogo" :class="{ play, idle: idleOn }" viewBox="0 0 110 110" aria-hidden="true">
     <defs>
       <linearGradient :id="`${id}g`" x1="0.15" y1="0" x2="0.85" y2="1">
         <stop offset="0" stop-color="#FF9DB9" />
@@ -169,9 +171,72 @@ const P_PATH =
   }
 }
 
+/* 待機:P 以底部為軸左右各 5 度,小球彈三下(高度 26 → 13 → 5)後靜止,一輪 2.4 秒 */
+.idle .pp {
+  animation: plogo-idle-p 2.4s ease-in-out infinite;
+}
+
+.idle .pb {
+  animation: plogo-idle-ball 2.4s infinite;
+}
+
+@keyframes plogo-idle-p {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes plogo-idle-ball {
+  0% {
+    transform: translate(0, 0) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+
+  10% {
+    transform: translate(0, -26px) scale(0.96, 1.04);
+    animation-timing-function: ease-in;
+  }
+
+  20% {
+    transform: translate(0, 0) scale(1.14, 0.86);
+    animation-timing-function: ease-out;
+  }
+
+  29% {
+    transform: translate(0, -13px) scale(0.98, 1.02);
+    animation-timing-function: ease-in;
+  }
+
+  37% {
+    transform: translate(0, 0) scale(1.08, 0.92);
+    animation-timing-function: ease-out;
+  }
+
+  43% {
+    transform: translate(0, -5px) scale(1, 1);
+    animation-timing-function: ease-in;
+  }
+
+  49% {
+    transform: translate(0, 0) scale(1.03, 0.97);
+  }
+
+  53%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .play .pp,
-  .play .pb {
+  .play .pb,
+  .idle .pp,
+  .idle .pb {
     animation: none;
   }
 }

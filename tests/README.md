@@ -1,9 +1,13 @@
 # tests/
 
-- `unit/`:Vitest 單元測試(`npm run test:unit`)。`deploy-config.test.ts` 檢查部署設定:`popjio.com` 只綁在正式站、部署設定不另外寫正式網址。`layout.test.ts` 測斷點常數,`rules/` 下每個檔對應一份規則函式的測試(含 `labels.test.ts` 代碼查名稱)。`listing.test.ts` 測入口類型、細項、類別、縣市常數與總表欄位對照。
-  - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share`、`seo` 各一個測試檔。
-  - `server/sheet-source.test.ts`:範例資料日期換算、讀不到試算表的錯誤。
+- `unit/`:Vitest 單元測試(`npm run test:unit`)。`deploy-config.test.ts` 檢查部署設定:`popjio.com` 只綁在正式站、部署設定不另外寫正式網址、沒有每天自動更新、審核寫回只在正式站部署之後。`copy.test.ts` 檢查網站文字與產品規劃沒有寫固定天數。`layout.test.ts` 測斷點常數,`rules/` 下每個檔對應一份規則函式的測試(含 `pending.test.ts`:待審清單一列轉成刊登、送出時間轉 id、圖片格與貼文網址)(含 `labels.test.ts` 代碼查名稱)。`listing.test.ts` 測入口類型、細項、類別、縣市常數與總表欄位對照。
+  - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share`、`seo`、`review-writeback`(審核寫回:每列該寫的狀態、對試算表要做的操作、清單格式檢查)各一個測試檔;`sheet-merge` 另測 `quoteSheet`、`parseUpdatedRows`。
+  - `server/sheet-source.test.ts`:範例資料日期換算、讀不到試算表的錯誤、缺分頁與找不到「已處理」。
+  - `server/review-writeback-file.test.ts`:有設定路徑才寫審核寫回清單檔。
   - `server/prerender-once.test.ts`:打包期間只跑一次、失敗重用、非打包每次都跑。
+  - `server/image-convert.test.ts`:轉檔縮到長邊 1200、拿掉照片資訊、不是圖片的處理。
+  - `server/self-images.test.ts`:範例資料的圖片下載、雲端硬碟回錯誤或逾時時進跳過清單。
+  - `form.test.ts`:表單選項對得到程式代碼。
 - `e2e/`:Playwright,只跑 Chromium。`npm run test:e2e` 對 `npm run generate` 後用 `wrangler dev` 起的站測試(會套用 `_headers`,合併前的全套);`npm run test:e2e:dev` 接開發伺服器(`nuxt dev --port 3101 --envName e2e`,不打包,平常開發用)。
   - `shell.spec.ts`:頁首頁尾連結、三種寬度、主色與標題字型、手機按鈕可點範圍至少 44px。
   - `headers.spec.ts`:CSP 標頭、注入程式被擋、嚴格 CSP 下頁面正常。
@@ -16,6 +20,7 @@
   - `share.spec.ts`:分享這一則、分享篩選結果(電腦複製、手機系統分享、取消與連按)、提示條兩秒消失、複製失敗。
   - `not-found.spec.ts`:已下架網址、不存在的網址、錯誤頁按鈕。
   - `dialog-og.spec.ts`:離站提醒打開時的焦點(點擊放在對話框本身、鍵盤放在「我知道了,前往」)、頁面與分享預覽標題帶站名(讀打包產物)。
+  - `self-post.spec.ts`:自助刊登從待審清單到網站(通過、退回、排除名單、帳號正規化、有圖的卡片與詳情、圖是縮過的 JPEG、貼文嵌入、圖片壞掉照常上架、圖片網址亂打、分享預覽圖)。
   - `info.spec.ts`:收錄與下架、免責聲明(段落、表單入口新分頁、三種寬度)、每頁標題描述、分享預覽標籤、sitemap 與 robots(後三項讀打包產物,只在打包版跑)。
   - `splash.spec.ts`:進站全畫面動畫(播完消失、站內換頁不播、點一下跳過、減少動態效果不播、關掉 JavaScript 不擋內容)、首頁頁首 logo 頂球、空狀態哭臉、「去逛逛」沒底線。
   - `helpers/test.ts`:所有 spec 的 `test`、`expect` 都從這裡引入;`page.goto`、`page.reload` 開完頁面後等畫面接上互動(hydration)才往下。`buildOnly(reason?)`:開發模式跑時略過、只在打包版跑。選項 `splash`(預設 `false`):為 `false` 時進站全畫面動畫一開始就關掉(看到 `<html>` 有 `has-splash` 就拿掉),測動畫的測試用 `test.use({ splash: true })`。

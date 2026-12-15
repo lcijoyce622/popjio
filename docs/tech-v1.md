@@ -1,10 +1,10 @@
 # 揪學 Popjio 技術設計 v1
 
-更新:2026-12-11。對應產品規劃:`docs/product.md`(v1)。架構文件:`docs/architecture.md`。
+更新:2026-12-14(T-007)。對應產品規劃:`docs/product.md`(v1)。架構文件:`docs/architecture.md`。
 
 ## 總覽
 
-Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打包時讀試算表、篩出可以上架的內容、產生每一頁和一份資料檔。打包由 GitHub Actions 執行,三種時機會觸發:推程式、營運者按「更新網站」(電腦或 GitHub 手機 App)、每天固定一次。網站本身不存資料、不寫資料。營運者的日常操作(每週寫入、下架、檢查失效連結)由本機的營運工具代為改試算表並觸發更新;營運者也可以自己在手機上改試算表、按「更新網站」。自助刊登用 Google 表單。
+Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打包時讀試算表、篩出可以上架的內容、產生每一頁和一份資料檔。打包由 GitHub Actions 執行,兩種時機會觸發:推程式、營運者按「更新網站」(電腦或 GitHub 手機 App)。網站本身不存資料、不寫資料;正式站部署成功後,由營運指令把自助刊登的審核狀態寫回試算表(T-016)。營運者的日常操作(每週寫入、下架、檢查失效連結)由本機的營運工具代為改試算表並觸發更新;營運者也可以自己在手機上改試算表、按「更新網站」。自助刊登用 Google 表單。
 
 ## 品質屬性
 
@@ -29,6 +29,7 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 開頭一小段 | `excerpt` | 整理的貼文:原文開頭;自助刊登:本人寫的說明 |
 | 原貼文 | `permalink` | 只有整理的貼文有 |
 | 收錄日 | `listedAt` | 自助刊登的收錄日是營運者勾選通過的日期;內容不自動到期 |
+| 發文日 | `postedOn` | 整理的貼文同收錄日;自助刊登是送出表單那天;只在詳情右下角顯示(2026-12-15) |
 | 機構 | `isOrg` | 補習班或學校 |
 | 狀態 | `status` | 只在試算表:待審、上架、退回、已下架、失效 |
 | 排除名單 | — | 確認可疑的帳號;打包時排除 |
@@ -54,17 +55,19 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 規則 | 純函式:列解析與檢查、可上架判斷(狀態、排除名單)、篩選、「新」標記、帳號正規化、連結組裝、日期 | 共用 | `shared/rules/` | 新增 |
 | 常數與型別 | 類型、細項、類別、縣市、上限、逾時、儲存鍵名 | 共用 | `shared/constants/`、`shared/types/` | 新增 |
 | 首頁與列表 | 入口、依類別逛、本週新收錄;篩選、搜尋、只看本週新增、沒結果 | 選入口、篩選 | `app/pages/index.vue`、`app/pages/[type]/index.vue` | 新增 |
-| 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語 | 看內容、聯絡 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
+| 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語、右上角「⋯」檢舉與申請下架(T-017,`DetailMoreMenu.vue`、`usePopupMenu.ts`) | 看內容、聯絡、要求下架 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
 | 錯誤頁 | 下架、找不到頁面、讀不到資料三種畫面 | 共用 | `app/error.vue` | 新增 |
 | 打包只讀一次 | 打包期間同一份資料只讀一次試算表 | 共用(打包時) | `server/services/prerender-once.ts` | 新增 |
-| 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次 | 聯絡 | `app/composables/useLeaveConfirm.ts` | 新增 |
+| 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次;前往 Google 表單前也先跳提示框(每次都跳,T-017) | 聯絡、刊登、要求下架 | `app/composables/useLeaveConfirm.ts`、`useFormLeave.ts`、`app/components/common/ConfirmDialog.vue`、`FormLeaveDialog.vue` | 新增 |
 | 收藏與分享 | 收藏與看過存在瀏覽器;分享目前網址;底部提示條 | 再回來 | `app/composables/useFavorites.ts`、`useSeen.ts`、`useShare.ts`、`useToast.ts`、`useFavoriteListings.ts`、`app/pages/favorites.vue`、`app/components/common/Toast.vue`、`ShareButton.vue`、`app/components/listing/FavoriteButton.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
 | 統計 | cookie 同意提示;同意後才載入 GTM／GA4;送事件 | 看成效 | `app/plugins/analytics.client.ts`、`app/composables/useAnalytics.ts` | 新增 |
-| 打包與部署 | GitHub Actions:推程式、手動「更新網站」、每天一次 → 打包 → 部署到 Cloudflare;正式站用 `wrangler.jsonc` 的 `env.production`(接上 `popjio.com`),預覽站 `--env "" --name popjio-dev`(不帶網域,打包時 `NUXT_PUBLIC_SITE_URL` 換成預覽站網址)(T-006) | 上線 | `.github/workflows/deploy.yml`、`wrangler.jsonc` | 新增 |
+| 打包與部署 | GitHub Actions:推程式、手動「更新網站」→ 打包 → 部署到 Cloudflare → 正式站寫回審核狀態(T-016);正式站用 `wrangler.jsonc` 的 `env.production`(接上 `popjio.com`),預覽站 `--env "" --name popjio-dev`(不帶網域,打包時 `NUXT_PUBLIC_SITE_URL` 換成預覽站網址)(T-006) | 上線 | `.github/workflows/deploy.yml`、`wrangler.jsonc` | 新增 |
 | 營運工具 | 本機指令:寫入每週資料、下架、檢查失效連結、觸發更新網站 | 審核整理、處理申請 | `tools/ops/` | 新增 |
+| 自助刊登圖片 | 打包時下載刊登者上傳的圖、轉成網頁用的 JPEG,由網站自己提供 `/images/self/<id>-<第幾張>.jpg` | 填表、看內容 | `server/services/image-convert.ts`、`self-images.ts`、`listings-build.ts`、`server/routes/images/self/[file].ts` | 新增(T-007) |
 | 收資料工具 | 呼叫 Threads 關鍵字搜尋 API,輸出待整理清單 | 收資料 | `tools/collect/` | 新增 |
-| 試算表與表單 | 總表、排除名單、Google 表單與待審清單;操作說明 | 審核整理、填表、等審核 | 不在程式裡;操作說明 `docs/operations.md` | 新增 |
+| 審核寫回 | 打包時算寫回清單;正式站部署成功後寫待審清單的狀態、把處理完的列搬到「已處理」 | 自助刊登 | `shared/rules/review-writeback.ts`、`server/services/review-writeback-file.ts`、`tools/ops/review-writeback.ts`、`tools/ops/sheets-api.ts` | 新增(T-016) |
+| 試算表與表單 | 總表、排除名單、Google 表單與待審清單、已處理;操作說明 | 審核整理、填表、等審核 | 不在程式裡;操作說明 `docs/operations.md` | 新增 |
 
 營運工具、收資料工具只在本機跑,不被網站引用;它們和網站共用 `shared/`。
 
@@ -78,13 +81,16 @@ flowchart LR
   X[排除名單]
   M --> B[打包 讀取+規則]
   P --> B
+  D[已處理] --> B
   X --> B
   B --> J[listings.json 與各頁 HTML] --> V[瀏覽器畫面]
+  B -. 正式站部署成功後寫回 .-> P
+  P -. 處理完的列搬過去 .-> D
   V --> GA[GA4 同意後]
 ```
 
 - 網站畫面只讀打包產生的資料檔,不讀試算表、不寫試算表。
-- 營運工具只寫總表與觸發更新,不讀網站。
+- 營運工具只寫總表與觸發更新,不讀網站;寫回審核狀態的指令只寫待審清單與已處理(T-016)。
 
 ## 共用接口
 
@@ -114,7 +120,12 @@ interface Listing {
   fee: string | null
   isOrg: boolean
   listedAt: string              // YYYY-MM-DD,台北時間
+  postedOn: string              // YYYY-MM-DD 發文日:整理的貼文 = listedAt;自助刊登 = 送出表單那天
+  images: ListingImage[]        // T-007:自助刊登的圖(網站自己的路徑),最多 5 張;沒圖或整理的貼文是空陣列
 }
+
+// T-007:一張圖,src 是 /images/self/<id>-<第幾張>.jpg,寬高是轉檔後的實際大小
+interface ListingImage { src: string; width: number; height: number }
 
 // /data/listings.json(打包產生,畫面唯一的資料來源)
 interface ListingsFile {
@@ -124,7 +135,7 @@ interface ListingsFile {
 }
 
 type SheetResult =
-  | { ok: true; rows: SheetRows }
+  | { ok: true; rows: SheetRows; warnings: string[] }   // T-016 起多 warnings:不擋打包、寫進摘要的提醒
   | { ok: false; error: BuildError }
 
 type RowResult =
@@ -146,7 +157,68 @@ function mapSheetTable(values: string[][], columns: readonly SheetColumn[], shee
 function parseMainRow(record: SheetRecord, sheet: string, today: string): RowResult
 
 // shared/rules/publish.ts:狀態、排除名單、id 重複;函式不讀系統時間,now 由呼叫端傳入
-function buildListingsFile(input: { rows: SheetRows; now: Date }): { file: ListingsFile; summary: BuildSummary }
+// T-007 起:總表之後再處理待審清單(勾通過、退回原因空白的列),回傳多一個 imageRequests(要下載的圖);兩邊共用排除名單與 id 重複檢查
+function buildListingsFile(input: { rows: SheetRows; now: Date }): { file: ListingsFile; summary: BuildSummary; imageRequests: ImageRequest[] }
+
+// T-007 shared/rules/publish.ts:把下載成功的圖照原順序放進對應那則;失敗的那張跳過、後面的往前補;回新的資料檔,不改原物件
+function attachImages(file: ListingsFile, requests: readonly ImageRequest[], images: ReadonlyMap<string, { width: number; height: number }>): ListingsFile
+
+// T-007 shared/types/listing.ts
+interface ImageRequest { id: string; index: number; fileId: string; row: number; sheet: string }   // 第 index 張(從 1 起算)、雲端硬碟檔案代碼、列號、哪個分頁(sheet 為 T-016 加)
+type PendingRowResult =
+  | { ok: true; listing: Listing; imageFileIds: string[]; postProblem: string | null }   // postProblem 有值表示貼文網址沒放(那則照常上架)
+  | { ok: false; skipped: SkippedRow }
+// SheetRows 多 pending: SheetRecord[](待審清單);BuildSummary 多 partialSkipped: SkippedRow[](那則上架了、但圖片或貼文沒放的,原因前面帶「第 N 張:」或「貼文:」)
+
+// T-007 shared/rules/pending.ts:待審清單(Google 表單回應)一列轉成刊登,不碰網路
+interface SubmittedAt { date: string; time: string }                 // YYYYMMDD、HHmmss
+function parseSubmittedAt(raw: string): SubmittedAt | null           // 2026/12/11 下午 3:30:45、2026/12/11 15:30:45、2026-12-11 15:30:45 都收;不合法回 null
+function selfListingId(submittedAt: SubmittedAt): string             // S-20261211-153045
+function parseDriveFileIds(cell: string): string[]                   // 圖片格(逗號分開的雲端硬碟網址)取檔案代碼:只收 https 的 drive.google.com,不合格略過,最多前 5 個
+function parsePendingRow(record: SheetRecord, sheet: string, today: string): PendingRowResult   // 逐欄檢查;貼文網址要跟 Threads 帳號同一人才放,否則不放並回 postProblem
+function selfImagePath(id: string, index: number): string   // /images/self/<id>-<第幾張>.jpg
+function isSelfImageFile(file: string): boolean   // 圖片路由檢查檔名格式
+
+// T-007 shared/rules/text.ts:自助刊登的說明只看字數(SELF_EXCERPT_LENGTH,10～500)與禁止內容,換行不限
+function checkSelfExcerpt(text: string): 'selfExcerptLength' | 'excerptForbidden' | null
+
+// T-007 server/services/image-convert.ts:依照片方向轉正、長邊最多 1200、JPEG 品質 80;不保留照片資訊(含拍攝地點);不是圖片或超過像素上限回 notImage
+function convertImage(input: Buffer): Promise<{ ok: true; jpeg: Buffer; width: number; height: number } | { ok: false; reason: 'notImage' }>
+
+// T-007 server/services/self-images.ts:一張一張依序下載(雲端硬碟唯讀範圍,每張 10 MB 以下)並轉檔;source 為 'sample' 讀 server/sample/images/<檔案代碼>.jpg;失敗的進 skipped,不丟例外,訊息不含金鑰
+function loadSelfImages(config: { source: string; credentialsJson: unknown }, requests: readonly ImageRequest[], fetchImpl?: typeof fetch):
+  Promise<{ images: Map<string, { jpeg: Buffer; width: number; height: number }>; skipped: SkippedRow[] }>   // Map 的鍵是 /images/self/<id>-<第幾張>.jpg
+
+// T-016 shared/types/listing.ts
+// SheetRows 多 processed: SheetRecord[](已處理;分頁不存在時是空陣列)、reviewState: { pending: SheetRecord[]; processed: SheetRecord[] }(每列目前的「狀態」「上架日期」)
+// BuildSummary 多 blockedRows: SkippedRow[](排除名單擋下的列)、warnings: string[]
+type ReviewSheet = 'pending' | 'processed'
+interface ReviewWritebackEntry { sheet: ReviewSheet; id: string; row: number; action: 'status' | 'move' | 'dropLeftover'; status: string; listedOn: string | null }
+interface ReviewWritebackPlan { builtOn: string; entries: ReviewWritebackEntry[]; unidentified: { sheet: ReviewSheet; row: number; reason: string }[] }
+
+// T-016 server/services/sheet-source.ts:先讀分頁名稱;總表、排除名單、待審清單缺一個回 SHEET_FORMAT「找不到分頁「X」」;已處理可以沒有
+function pickSheetRanges(titles: string[]): { ok: true; ranges: string[]; hasProcessed: boolean } | { ok: false; error: BuildError }
+
+// T-016 shared/rules/publish.ts:總表 → 已處理 → 待審清單;已處理有同一個 id 時,待審清單那份不上架、跳過原因「跟已處理第 N 列重複」
+
+// T-016 shared/rules/review-writeback.ts:打包時算每列該寫什麼(只放分頁、列號、id、狀態、日期)
+function computeReviewWriteback(input: { rows: SheetRows; listedIds: ReadonlySet<string>; skipped: readonly SkippedRow[]; blockedRows: readonly SkippedRow[]; today: string }): ReviewWritebackPlan
+// 寫回當下依目前兩個分頁內容算操作:依 id 重新找列、要補的標題格、要加到已處理的整列(依已處理欄序)、通過的勾選值、要寫的狀態格、要刪的列號(由大到小)、找不到的列
+function planSheetOps(input: { pendingTable: string[][]; processedTable: string[][] | null; plan: ReviewWritebackPlan }): SheetOps
+function isReviewWritebackPlan(value: unknown): value is ReviewWritebackPlan
+
+// T-016 shared/rules/sheet-merge.ts:試算表位置小工具
+function quoteSheet(sheet: string): string                            // 分頁名加單引號
+function parseUpdatedRows(range: string): [number, number] | null     // append 回應的 updatedRange 取起訖列號
+
+// T-016 server/services/review-writeback-file.ts:path(runtimeConfig.reviewWritebackPath)空白時不寫;打包時寫失敗不擋打包,摘要提醒
+function writeReviewWriteback(plan: ReviewWritebackPlan, path: string): Promise<void>
+
+// T-016 tools/ops/review-writeback.ts:正式站部署成功後執行;--plan <路徑> [--dry-run];只有 API 失敗以結束碼 1 結束
+
+// T-007 server/services/listings-build.ts:打包時整份流程(讀試算表 → 檢查 → 下載轉檔圖片 → 寫執行摘要);資料檔與圖片路由共用同一份結果,包在 prerenderOnce 與 devCache 裡
+function loadListingsBuild(): Promise<{ file: ListingsFile; images: Map<string, SelfImage> }>
+// 路由 /images/self/<id>-<第幾張>.jpg(server/routes/images/self/[file].ts):檔名不合格式或沒有這張都是 404;圖片網址由列表頁 app/pages/[type]/index.vue 打包時一起登記
 
 // shared/rules/summary.ts:執行摘要的 markdown 文字
 function formatSummary(summary: BuildSummary): string
@@ -199,8 +271,8 @@ function toListingsStatus(input: { pending: boolean; error?: unknown; data?: { i
 
 // shared/rules/listing-card.ts(T-003):卡片要顯示的文字,元件只負責排版
 interface CardBadge { text: string; kind: 'new' | 'type' | 'org' | 'category' }
-interface CardText { badges: CardBadge[]; place: string; ago: string; isSelf: boolean }
-function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」
+interface CardText { badges: CardBadge[]; place: string; ago: string; postedOn: string; account: string | null; isSelf: boolean }
+function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」;postedOn 為發文日 YYYY/MM/DD(讀 `Listing.postedOn`,卡片與詳情右下角都用);account 先用 Threads 帳號再用 IG 帳號
 
 // app/composables/(T-003)
 function useListings(scope: ListingsScope): { status: ComputedRef<ListingsStatus>; file: Ref<ListingsFile | undefined>; refresh: () => Promise<void> }  // 讀 /data/listings.json,打包時就只留 scope 要的部分
@@ -222,8 +294,8 @@ function threadsProfileUrl(account: string): string                // https://ww
 
 // shared/rules/detail.ts(T-004)
 interface DetailField { label: string; value: string }
-interface DetailText { badges: CardBadge[]; fields: DetailField[]; isSelf: boolean; account: string | null }
-function describeDetail(listing: Listing, today: string): DetailText  // fields 依序類型、類別、地區、費用(有值才放)、收錄日、來源
+interface DetailText { badges: CardBadge[]; infoTags: string[]; postedOn: string; fee: string | null; isSelf: boolean }
+function describeDetail(listing: Listing, today: string): DetailText  // infoTags:地區、來源;postedOn:發文日 YYYY/MM/DD(2026-12-15 改,取代收錄天數);帳號改由 links.ts 的 accountLinks 給
 
 // shared/rules/leave-confirm.ts(T-004)
 function needsLeaveConfirm(lastConfirmedOn: string | null, today: string): boolean  // lastConfirmedOn !== today
@@ -313,7 +385,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 
 ## 常數與設定
 
-- `shared/constants/`:類型、細項、類別、縣市與行政區、一頁顯示筆數、說明字數(10～100)、帳號格式、嵌入逾時(8 秒)、儲存鍵名、時區(`Asia/Taipei`)。
+- `shared/constants/`:類型、細項、類別、縣市與行政區、一頁顯示筆數、說明字數(整理的貼文 10～200;自助刊登 10～500)、帳號格式、嵌入逾時(8 秒)、儲存鍵名、時區(`Asia/Taipei`)。
 - GitHub Actions 祕密:`GOOGLE_SA_READONLY_JSON`(服務帳號金鑰,名稱沿用;打包與「匯入 Muse CSV」共用)、`SHEET_ID`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。
 - 公開設定:`NUXT_PUBLIC_GTM_ID`、`NUXT_PUBLIC_FORM_URL_*`(下架、檢舉、自助刊登)。
 - 只放本機:`THREADS_ACCESS_TOKEN`。
@@ -369,7 +441,7 @@ W-006 官方帳號、W-007 驗證本人不影響程式,不預留。
 |---|---|---|---|---|
 | GitHub Actions 用唯讀服務帳號讀得到試算表,打包加部署 5 分鐘內完成;手機 App 按得到「更新網站」 | 建測試試算表,推一次、手機按一次,各計時 | 改用 Cloudflare 自己的打包 + 部署網址 | T-002 | 通過(2026-12-12):手機按「更新網站」38 秒、推程式 46 秒,都讀真試算表 |
 | Threads 嵌入在站內換頁後能重新顯示;失敗時偵測得到 | 嵌入元件站內換頁五次、斷網一次 | 改用直接嵌入貼文的嵌入頁(小視窗) | T-004 | 通過(2026-12-13):官方嵌入程式 `embed.js` 只載一次,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描,A、B 兩則來回五次都顯示;以「小視窗高度大於 0」判定顯示,擋掉 Threads 網路時 8 秒判定失敗;程式沒下載成功時要移掉標籤重抓,重新載入才會成功 |
-| Google 表單能做到哪些檢查(分支、類別最多 3 個、帳號格式、說明字數) | 照產品規劃的欄位建表單,逐條試填違規內容 | 做不到的改由打包檢查與人工審核擋 | T-007 | 待試 |
+| Google 表單能做到哪些檢查(分支、類別最多 3 個、帳號格式、說明字數) | 照產品規劃的欄位建表單,逐條試填違規內容 | 做不到的改由打包檢查與人工審核擋 | T-007 | 通過(2026-12-14):當時用腳本建好表單(2026-12-15 起表單以線上那份為準,腳本已拿掉,見決策紀錄)。擋得到:類型 → 細項與縣市 → 行政區的分支、類別最多 3 個、帳號格式(開頭可有 `@`,大小寫都收)、說明字數 10～500(含換行,自助說明不限換行);每題只能設一種檢查,所以網址電話 LINE 信箱角括號、Threads 和 IG 至少一個表單擋不到,由打包檢查擋(實測留電話、兩個帳號空白照樣送出)。上傳圖片題腳本做不出來,要手動加;有上傳題時填表要登入 Google。回應格式:時間戳記 `2026/12/14 下午 2:01:16`、複選以 `, ` 分開、圖片是 `https://drive.google.com/open?id=…`(多張是「, 」分開,2026-12-15 實測三張);預先放在「通過」欄的勾選框不影響新回覆從第 2 列往下寫。2026-12-15 補:「至少一個帳號」改用區段跳題擋得到(先問有沒有 Threads,再進各自必填的那一段),實測兩條路線帳號空白都送不出去 |
 | GA4 在同意前完全不載入,同意後事件正常 | 預覽環境開 GA4 即時報表,拒絕/同意各試一次 | — | T-008 | 待試 |
 | Threads 關鍵字搜尋 API 申請得到權限、搜得到美業貼文;權杖 60 天換新 | 建 Meta 應用程式、送審、用三個關鍵字試搜 | 改成手動搜尋 + 營運工具幫忙寫入 | T-010 | 待試 |
 
@@ -392,6 +464,8 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 
 ## 決策紀錄
 
+- 2026-12-15(T-007):表單以線上那份為準,拿掉建表單的腳本產生器(`tools/form/`);`shared/constants/form.ts` 只留網站要對得上的題目名稱與選項文字,其他設定(說明、必填、回應驗證、跳題)記在 `docs/operations.md` 第 5 段。帳號用分支擋(有 Threads → Threads 必填、IG 選填;沒有 → 「你的 IG 帳號」必填),打包時「IG 帳號」「你的 IG 帳號」兩欄合併讀。不採用:繼續用腳本產生(營運者在表單上改的東西腳本跟不上,兩邊會對不上);一題放兩個帳號照格式填(寫法五花八門,程式判斷不了)。
+- 2026-12-14(T-007):自助刊登表單用 Google 腳本從 `shared/constants/form.ts`、`districts.ts` 產生,改選項改常數後重建。刊登者可附最多 5 張圖,打包時用同一個服務帳號加雲端硬碟唯讀範圍下載,縮到長邊 1200、轉 JPEG、拿掉照片資訊(含拍攝地點),存成網站自己的 `/images/self/<id>-<第幾張>.jpg`;不直接連雲端硬碟(要把檔案公開、檔名帶上傳者名稱)。表單收集填表人的 Google 信箱,只在待審清單給營運者聯絡用,不進資料檔。說明與整理貼文的開頭一小段上限放寬到 200 字(營運者決定);自助刊登的說明另放寬到 10～500 字、不限換行(整理貼文仍 10～200 字、最多換行 2 次)。自助刊登最多收 5 張圖、每張 10 MB;表單由 `tools/form/build-form-script.ts` 產生的 Apps Script 建,上傳圖片題要手動加。選填 Threads 貼文網址,要跟填的 Threads 帳號同一人才嵌入;不是本人或格式錯時那則照常上架、不嵌入,並寫進執行摘要。卡片在標籤列右邊放 72×72 小方圖(營運者決定),詳情頁左右滑、一次一張。行政區用跟著縣市變的下拉,清單 `shared/constants/districts.ts`(368 個)。代價:填表要登入 Google;這把金鑰外流時對方也能讀上傳資料夾。
 - 2026-12-14(T-006):正式網址集中在 `nuxt.config.ts` 的 `runtimeConfig.public.siteUrl`(預設 `https://popjio.com`),分享預覽、每頁網址、`sitemap.xml`、`robots.txt` 都從這裡組;部署設定不另外寫正式網址,只有預覽站打包時用環境變數換成預覽站網址。`popjio.com` 寫進 `wrangler.jsonc` 的正式站設定。不採用:在 Cloudflare 後台手動綁網域(設定不在程式碼裡,重建容易漏);sitemap 手寫在 `public/`(網址寫死)。
 - 2026-12-11(T-001):入口類型 `ListingType` 由 `shared/constants/listing.ts` 的 `LISTING_TYPES` 推導,不另外在型別檔寫一份;頁首入口讀同一張表。
 - 2026-12-11:資料放 Google 試算表,每次打包時讀取;營運者在手機改試算表並按「更新網站」,或由營運工具代改。不採用:執行時每 5 分鐘同步一份副本(多一套暫存與同步,免費方案運算時間可能不夠)、資料庫加管理後台(要多做登入、後台、備份)。重新考慮的時機:垃圾刊登多到人工審不完、營運者不只一人、或同時在架超過 5,000 則。
@@ -409,3 +483,4 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 - 2026-12-12:打包與營運工具共用一個服務帳號,試算表權限改成編輯者,金鑰放 GitHub 祕密 `GOOGLE_SA_READONLY_JSON`(名稱沿用);打包程式維持只要唯讀範圍,「匯入 Muse CSV」寫入時才要寫入範圍(專案負責人決定)。不採用:另建只放本機的編輯服務帳號(匯入要在 GitHub Actions 執行)。代價:這把金鑰外流時對方能改試算表。
 - 2026-12-12(T-002 試做 1):打包與部署維持由 GitHub Actions 執行。實測手機按「更新網站」38 秒、推程式自動部署 46 秒跑完,遠低於 5 分鐘。不採用:改用 Cloudflare 自己的打包與部署網址(備案,不需要)。
 - 2026-12-13(T-004 試做 2):Threads 嵌入用官方嵌入程式,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描;顯示與否看程式插入的小視窗高度是否大於 0,8 秒內沒有就算失敗。不採用:直接放貼文的嵌入頁當小視窗(高度要自己猜,長貼文會被切掉或留白)。
+- 2026-12-15(T-016):拿掉每天自動更新,官網只在推程式、營運者按「更新網站」時更新(使用者決定)。審核狀態在正式站部署成功後,照打包時算好的寫回清單寫回待審清單,上架或退回的列搬到「已處理」;寫回由 `tools/ops/` 的指令做,打包本身仍只要唯讀範圍。不採用:部署後重讀試算表重算(營運者在更新那幾分鐘改了試算表,寫回會跟網站實際內容不一致)、打包當下直接寫回(部署失敗時列已被搬走、標成已上架)。
