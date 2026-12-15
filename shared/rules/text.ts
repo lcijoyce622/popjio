@@ -1,4 +1,4 @@
-import { EXCERPT_LENGTH, EXCERPT_MAX_LINE_BREAKS } from '../constants/listing'
+import { EXCERPT_LENGTH, EXCERPT_MAX_LINE_BREAKS, SELF_EXCERPT_LENGTH } from '../constants/listing'
 
 const FORBIDDEN_PATTERNS = [
   // 網址
@@ -40,6 +40,17 @@ export function checkExcerpt(
   const length = countChars(normalized)
   if (length < EXCERPT_LENGTH.min || length > EXCERPT_LENGTH.max) return 'excerptLength'
   if (normalized.split('\n').length - 1 > EXCERPT_MAX_LINE_BREAKS) return 'excerptLineBreaks'
+  if (hasForbiddenContent(normalized)) return 'excerptForbidden'
+  return null
+}
+
+// 自助刊登的說明:只看字數與禁止內容,換行不限
+export function checkSelfExcerpt(text: string): 'selfExcerptLength' | 'excerptForbidden' | null {
+  const normalized = normalizeText(text)
+  const length = countChars(normalized)
+  if (length < SELF_EXCERPT_LENGTH.min || length > SELF_EXCERPT_LENGTH.max) {
+    return 'selfExcerptLength'
+  }
   if (hasForbiddenContent(normalized)) return 'excerptForbidden'
   return null
 }

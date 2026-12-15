@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SKIP_REASONS } from '../../../shared/constants/sheet'
-import { buildListingsFile } from '../../../shared/rules/publish'
+import { attachImages, buildListingsFile } from '../../../shared/rules/publish'
 import type { SheetRecord } from '../../../shared/types/listing'
 
 // 固定今天:台北 2026-12-11 12:00
@@ -31,7 +31,7 @@ function post(account: string, code: string): string {
 }
 
 function build(main: SheetRecord[], blocklist: SheetRecord[] = [], now = NOW) {
-  return buildListingsFile({ rows: { main, blocklist }, now })
+  return buildListingsFile({ rows: { main, blocklist, pending: [] }, now })
 }
 
 const LISTING_KEYS = [
@@ -49,6 +49,8 @@ const LISTING_KEYS = [
   'fee',
   'isOrg',
   'listedAt',
+  'postedOn',
+  'images',
 ].sort()
 
 describe('buildListingsFile', () => {
@@ -70,6 +72,8 @@ describe('buildListingsFile', () => {
       fee: null,
       isOrg: false,
       listedAt: '2026-12-11',
+      postedOn: '2026-12-11',
+      images: [],
     })
     expect(summary.read).toBe(1)
     expect(summary.listed).toBe(1)
@@ -186,5 +190,123 @@ describe('buildListingsFile', () => {
       good,
     ]).file.items
     expect(mixed).toEqual(alone)
+  })
+})
+
+// T-007 待審清單(自助刊登)
+const pendingBase: Record<string, string> = {
+  submittedAt: '2026/12/10 上午 10:15:00',
+  type: '我要徵模特',
+  subtype_course: '',
+  subtype_seeking: '',
+  subtype_space: '',
+  categories: '美睫',
+  county: '新北市',
+  'district_new-taipei': '板橋區',
+  excerpt: '徵美睫模特,平日下午,材料免費',
+  threads: 'self.model',
+  ig: '',
+  image: '',
+  approved: 'TRUE',
+  approvedAt: '2026-12-10',
+  rejectReason: '',
+}
+
+function pendingRow(n: number, overrides: Record<string, string> = {}): SheetRecord {
+  return { row: n, values: { ...pendingBase, ...overrides } }
+}
+
+function buildPending(pending: SheetRecord[], blocklist: SheetRecord[] = []) {
+  return buildListingsFile({ rows: { main: [], blocklist, pending }, now: NOW })
+}
+
+describe('T-007 待審清單', () => {
+  it('UNIT-15 只放勾通過、沒退回的列', () => {
+    const { file, summary } = buildPending([
+      pendingRow(2, { submittedAt: '2026/12/10 上午 9:00:00', approved: 'FALSE' }),
+      pendingRow(3, { submittedAt: '2026/12/10 上午 9:30:00' }),
+      pendingRow(4, { submittedAt: '2026/12/10 上午 9:45:00', rejectReason: '內容不符' }),
+      pendingRow(5, { submittedAt: '2026/12/10 上午 9:50:00', approved: '' }),
+      {
+        row: 6,
+        values: Object.fromEntries(
+          Object.keys(pendingBase).map((k) => [k, k === 'approved' ? 'FALSE' : '']),
+        ),
+      },
+    ])
+    expect(file.items.map((i) => i.id)).toEqual(['S-20261210-093000'])
+    expect(summary.notActive).toBe(3)
+    expect(summary.read).toBe(4)
+  })
+
+  it('UNIT-16 排除名單擋自助刊登', () => {
+    const { file, summary } = buildPending(
+      [pendingRow(2, { threads: '', ig: 'Blocked.One' })],
+      [{ row: 2, values: { account: '@blocked.one', reason: '', date: '' } }],
+    )
+    expect(file.items).toEqual([])
+    expect(summary.blocked).toBe(1)
+  })
+
+  it('UNIT-17 排序、刪掉別列,同一列的 id 不變', () => {
+    const rows = [
+      pendingRow(2, {
+        submittedAt: '2026/12/10 上午 9:00:00',
+        excerpt: '第一列的說明文字,十字以上',
+      }),
+      pendingRow(3, {
+        submittedAt: '2026/12/10 上午 9:30:00',
+        excerpt: '第二列的說明文字,十字以上',
+      }),
+      pendingRow(4, {
+        submittedAt: '2026/12/10 上午 10:00:00',
+        excerpt: '第三列的說明文字,十字以上',
+      }),
+    ]
+    const idOfSecond = (items: SheetRecord[]) =>
+      buildPending(items).file.items.find((i) => i.excerpt.startsWith('第二列'))?.id
+    const original = idOfSecond(rows)
+    expect(original).toBe('S-20261210-093000')
+    expect(idOfSecond([...rows].reverse())).toBe(original)
+    expect(idOfSecond(rows.slice(1))).toBe(original)
+  })
+
+  it('UNIT-18 同一秒送出兩則,留第一列', () => {
+    const { file, summary } = buildPending([
+      pendingRow(2),
+      pendingRow(3, { excerpt: '另一則同一秒送出的說明文字' }),
+    ])
+    expect(file.items).toHaveLength(1)
+    expect(summary.skipped).toEqual([
+      { sheet: '待審清單', row: 3, id: 'S-20261210-101500', reason: 'id 重複(同第 2 列)' },
+    ])
+  })
+
+  it('UNIT-19 attachImages', () => {
+    const { file } = buildPending([
+      pendingRow(2, { submittedAt: '2026/12/11 下午 3:30:45' }),
+      pendingRow(3, { submittedAt: '2026/12/11 下午 4:00:00' }),
+    ])
+    const id = 'S-20261211-153045'
+    const requests = [
+      { id, index: 1, fileId: 'AAAAAAAAA1', row: 2 },
+      { id, index: 2, fileId: 'AAAAAAAAA2', row: 2 },
+      { id, index: 3, fileId: 'AAAAAAAAA3', row: 2 },
+    ]
+    const images = new Map([
+      [`/images/self/${id}-1.jpg`, { width: 1200, height: 900 }],
+      [`/images/self/${id}-3.jpg`, { width: 900, height: 1200 }],
+    ])
+    const result = attachImages(file, requests, images)
+    expect(result.items[0]).toEqual({
+      ...file.items[0],
+      images: [
+        { src: `/images/self/${id}-1.jpg`, width: 1200, height: 900 },
+        { src: `/images/self/${id}-3.jpg`, width: 900, height: 1200 },
+      ],
+    })
+    expect(result.items[1]?.images).toEqual([])
+    expect(result.items[1]).toEqual(file.items[1])
+    expect(file.items[0]?.images).toEqual([])
   })
 })

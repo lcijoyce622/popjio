@@ -11,6 +11,8 @@ const props = defineProps<{
 }>()
 
 const text = computed(() => describeListing(props.listing, props.today, props.focus))
+// 自助刊登附的第一張圖(整理的貼文沒有圖)
+const cover = computed(() => props.listing.images[0] ?? null)
 
 // 點進詳情看過的卡片標「看過」並變淡
 const seen = useSeen()
@@ -31,7 +33,18 @@ const isSeen = computed(() => seen.isSeen(props.listing.id))
         size="md"
       />
       <ListingBadges class="tags" :badges="text.badges" />
-      <p class="snip t-body">{{ listing.excerpt }}</p>
+      <div class="body">
+        <p class="snip t-body">{{ listing.excerpt }}</p>
+        <img
+          v-if="cover"
+          class="thumb"
+          :src="cover.src"
+          :width="cover.width"
+          :height="cover.height"
+          alt="刊登者提供的圖片(第 1 張)"
+          loading="lazy"
+        />
+      </div>
       <p class="t-tiny foot">
         <span class="account">{{ text.account ? `@${text.account}` : '自助刊登' }}</span>
         <span class="posted">{{ text.postedOn }}</span>
@@ -151,10 +164,27 @@ const isSeen = computed(() => seen.isSeen(props.listing.id))
   align-self: start;
 }
 
-.snip {
+/* 說明那列:有圖時 64px 小方圖放右邊、說明在左(使用者選 A,2026-12-15) */
+.body {
   grid-row: 3;
   grid-column: 1 / 3;
-  margin: 6px 0 0;
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.snip {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 3;

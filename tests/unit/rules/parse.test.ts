@@ -49,6 +49,8 @@ describe('parseMainRow', () => {
         fee: null,
         isOrg: false,
         listedAt: '2026-12-11',
+        postedOn: '2026-12-11',
+        images: [],
       },
     })
   })

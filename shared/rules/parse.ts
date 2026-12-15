@@ -18,10 +18,10 @@ import { parseSheetDate } from './date'
 import { parsePermalink } from './permalink'
 import { checkExcerpt, countChars, hasForbiddenContent, normalizeText } from './text'
 
-type Step<T> = { ok: true; value: T } | { ok: false; reason: SkipReasonKey }
+export type Step<T> = { ok: true; value: T } | { ok: false; reason: SkipReasonKey }
 
-const pass = <T>(value: T): Step<T> => ({ ok: true, value })
-const fail = <T>(reason: SkipReasonKey): Step<T> => ({ ok: false, reason })
+export const pass = <T>(value: T): Step<T> => ({ ok: true, value })
+export const fail = <T>(reason: SkipReasonKey): Step<T> => ({ ok: false, reason })
 
 function parseType(raw: string): Step<ListingType> {
   const found = LISTING_TYPES.find((t) => t.sheetLabel === raw)
@@ -35,7 +35,7 @@ function parseSubtype(type: ListingType, raw: string): Step<string | null> {
   return found ? pass(found.code) : fail('subtype')
 }
 
-function parseCategories(raw: string): Step<CategoryCode[]> {
+export function parseCategories(raw: string): Step<CategoryCode[]> {
   const labels = [...new Set(raw.split(/[、,，\s]+/).filter((s) => s !== ''))]
   if (labels.length < CATEGORIES_COUNT.min || labels.length > CATEGORIES_COUNT.max) {
     return fail('categoriesCount')
@@ -49,7 +49,7 @@ function parseCategories(raw: string): Step<CategoryCode[]> {
   return pass(codes)
 }
 
-function parseCounty(raw: string): Step<CountyCode> {
+export function parseCounty(raw: string): Step<CountyCode> {
   if (raw === UNKNOWN_COUNTY.label) return pass(UNKNOWN_COUNTY.code)
   const label = raw.replaceAll('台', '臺')
   const found = COUNTIES.find((c) => c.label === label)
@@ -63,7 +63,7 @@ function parseShortText(raw: string, max: number, reason: SkipReasonKey): Step<s
   return pass(raw)
 }
 
-function parseOptionalAccount(raw: string, reason: SkipReasonKey): Step<string | null> {
+export function parseOptionalAccount(raw: string, reason: SkipReasonKey): Step<string | null> {
   if (raw === '') return pass(null)
   const account = normalizeAccount(raw)
   return account ? pass(account) : fail(reason)
@@ -133,6 +133,8 @@ export function parseMainRow(record: SheetRecord, sheet: string, today: string):
     fee: fee.value,
     isOrg: isOrg.value,
     listedAt,
+    postedOn: listedAt,
+    images: [],
   }
   return { ok: true, listing }
 }

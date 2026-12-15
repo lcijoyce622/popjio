@@ -37,10 +37,12 @@ const SELF_BASE = {
   categories: ['nail'],
   county: 'taipei',
   district: null,
-  permalink: null,
+  permalink: null as string | null,
   fee: null,
   isOrg: false,
   listedAt: '2026-12-11',
+  postedOn: '2026-12-11',
+  images: [] as { src: string; width: number; height: number }[],
 }
 
 type ExtraListing = typeof SELF_BASE & {
@@ -72,16 +74,20 @@ test.describe('UI-01 整理的貼文:嵌入與各欄位(AC-1)', () => {
   test('/p/SAMPLE01', async ({ page }, testInfo) => {
     await mockThreads(page)
     await page.goto('/p/SAMPLE01')
-    await expect(page.locator('.embed-note')).toBeVisible()
-    await expect(page.locator('.embed-note')).toHaveText(
-      '貼文裡的連結會直接離開揪學,聯絡前先看下方的防詐提醒',
-    )
+    // 2026-12-15 起拿掉提醒行,改在貼文上蓋保護層:點貼文先跳離站提醒(使用者決定)
+    await expect(page.locator('.embed-note')).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: '到 Threads 看原貼文', exact: true }),
+    ).toBeVisible()
     await expect(embedFrame(page)).toBeVisible()
     expect(await embedFrame(page).evaluate((el) => (el as HTMLElement).offsetHeight)).toBe(300)
 
     await expect(headBadges(page)).toHaveText(['新', '課程', '美甲', '美睫'])
     await expect(infoTags(page)).toHaveText(['臺北市大安區', '整理自 Threads'])
-    await expect(page.locator('.post-card .ago')).toHaveText('1 天前收錄')
+    // 右下角是發文日(整理的貼文 = 收錄日,範例資料是昨天;使用者決定 2026-12-15)
+    const yesterday = shiftDays(taipeiDate(new Date()), -1).replaceAll('-', '/')
+    await expect(page.locator('.post-card .posted')).toHaveText(yesterday)
+    await expect(page.locator('.post-card')).not.toContainText('天前收錄')
     await expect(page.locator('.post-card .fee')).toHaveText('每堂 1,200 元')
     await page.screenshot({ path: testInfo.outputPath('UI-01.png'), fullPage: true })
   })
@@ -125,21 +131,32 @@ test.describe('UI-03 自助刊登:本人說明、沒有嵌入(AC-2)', () => {
     const self = page.locator('section.self')
     await expect(self).toBeVisible()
     await expect(self).toContainText(excerpt)
-    await expect(self).toContainText('自助刊登')
+    await expect(infoTags(page)).toContainText(['自助刊登'])
     await expect(page.locator('blockquote.text-post-media')).toHaveCount(0)
-    await expect(page.getByRole('link', { name: '到對方的 Threads 聯絡' })).toBeVisible()
-    await expect(page.getByRole('link', { name: '對方的 Threads', exact: true })).toHaveCount(0)
+    // 沒附貼文:沒有按鈕,帳號在卡片底部(使用者決定,2026-12-15)
+    await expect(page.getByRole('link', { name: 'Threads 帳號 self.tester' })).toBeVisible()
+    await expect(contactButtons(page)).toHaveCount(0)
     expect(embedRequests.join(',')).not.toContain('embed.js')
   })
 })
 
-test.describe('UI-04 聯絡區三顆按鈕(AC-1、需求 5)', () => {
+test.describe('UI-04 聯絡:看原貼文按鈕+卡片底部帳號(AC-1、需求 5;2026-12-15 改)', () => {
   test('/p/SAMPLE02', async ({ page }) => {
     await mockThreads(page)
     await page.goto('/p/SAMPLE02')
-    await expect(page.locator('.post-card .account')).toHaveText('@sample.model')
-    await expect(contactButtons(page)).toHaveCount(3)
-    await expect(contactButtons(page)).toHaveText([MAIN_BUTTON, '對方的 Threads', '對方的 IG'])
+    const accounts = page.locator('.card-foot .accounts a')
+    await expect(accounts).toHaveCount(2)
+    await expect(page.getByRole('link', { name: 'Threads 帳號 sample.model' })).toHaveAttribute(
+      'href',
+      'https://www.threads.com/@sample.model',
+    )
+    await expect(page.getByRole('link', { name: 'IG 帳號 sample.model.ig' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/sample.model.ig/',
+    )
+    await expect(accounts.locator('img, svg')).toHaveCount(2)
+    await expect(contactButtons(page)).toHaveCount(1)
+    await expect(contactButtons(page)).toHaveText([MAIN_BUTTON])
   })
 })
 
@@ -247,7 +264,9 @@ test.describe('ACT-02 擋掉 Threads → 8 秒後換備用內容,按重新載入
     )
     await expect(page.getByRole('link', { name: MAIN_BUTTON })).toBeVisible()
     await expect(page.locator('section.warn')).toBeVisible()
-    await expect(page.locator('.embed-note')).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: '到 Threads 看原貼文', exact: true }),
+    ).toHaveCount(0)
 
     // 2、3. 放行、按重新載入
     await threads.set('ok')
@@ -290,6 +309,73 @@ test.describe('ACT-03 今天第一次按「看原貼文」→ 提醒 → 確認�
   })
 })
 
+test.describe('ACT-11 點嵌入的貼文也先跳離站提醒(使用者決定,2026-12-15)', () => {
+  test('SAMPLE01', async ({ page, context }) => {
+    await mockThreads(context)
+    let opened = 0
+    context.on('page', () => opened++)
+    await page.goto('/p/SAMPLE01')
+    await page.evaluate(() => localStorage.clear())
+    await expect(embedFrame(page)).toBeVisible()
+    const cover = page.getByRole('button', { name: '到 Threads 看原貼文', exact: true })
+    const frameBox = (await embedFrame(page).boundingBox())!
+    const coverBox = (await cover.boundingBox())!
+    expect(coverBox.width).toBeGreaterThanOrEqual(frameBox.width - 1)
+    expect(coverBox.height).toBeGreaterThanOrEqual(frameBox.height - 1)
+    // 點貼文正中間:蓋在上面的保護層收到點擊,不是 Threads 的畫面
+    await page.mouse.click(frameBox.x + frameBox.width / 2, frameBox.y + frameBox.height / 2)
+    await expect(page.getByRole('dialog', { name: LEAVE_TITLE })).toBeVisible()
+    expect(opened).toBe(0)
+    const [popup] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('button', { name: '我知道了,前往' }).click(),
+    ])
+    expect(popup.url()).toBe('https://www.threads.com/@sample.nail/post/SAMPLE01')
+  })
+})
+
+test.describe('UI-12 自助刊登 5 張縮圖一排左右滑(使用者決定,2026-12-15)', () => {
+  buildOnly()
+  test('手機 375:一排、可滑、沒有捲軸;電腦拖曳不會誤開放大', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await mockThreads(page)
+    const img = { src: '/images/self/S-20261001-160000-1.jpg', width: 1200, height: 800 }
+    await addListings(page, () => [
+      selfListing({
+        id: 'S-20261212-100000',
+        permalink: 'https://www.threads.com/@self.tester/post/FIVEIMG1',
+        images: [img, img, img, img, img],
+      }),
+    ])
+    await page.goto('/p/S-20261212-100000')
+    const row = page.locator('section.self .thumbs')
+    const thumbs = row.locator('.thumb')
+    await expect(thumbs).toHaveCount(5)
+    const tops = await thumbs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))
+    expect(new Set(tops.map(Math.round)).size).toBe(1)
+    const m = await row.evaluate((el) => ({
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+      offsetH: el.offsetHeight,
+      clientH: el.clientHeight,
+    }))
+    expect(m.scroll).toBeGreaterThan(m.client)
+    expect(m.offsetH).toBe(m.clientH)
+    // 滑鼠按住往左拖:往右捲、放開後不開放大視窗
+    const box = (await row.boundingBox())!
+    await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 40, box.y + box.height / 2, { steps: 8 })
+    await page.mouse.up()
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50)
+    await expect(page.getByRole('dialog', { name: '刊登者附的圖片' })).toBeHidden()
+    // 沒拖曳的單純點擊照樣放大
+    await thumbs.nth(4).click()
+    await expect(page.getByRole('dialog', { name: '刊登者附的圖片' })).toBeVisible()
+    await expect(page.locator('.viewer .gallery-count')).toHaveText('5 / 5')
+  })
+})
+
 test.describe('ACT-04 同一天直接前往、隔天又跳(AC-6)', () => {
   const setConfirmed = (page: Page, value: string) =>
     page.addInitScript((v) => localStorage.setItem('popjio:leave-confirmed-on', v), value)
@@ -300,7 +386,7 @@ test.describe('ACT-04 同一天直接前往、隔天又跳(AC-6)', () => {
     await page.goto('/p/SAMPLE01')
     const [popup] = await Promise.all([
       context.waitForEvent('page'),
-      page.getByRole('link', { name: '對方的 Threads', exact: true }).click(),
+      page.getByRole('link', { name: 'Threads 帳號 sample.nail' }).click(),
     ])
     expect(popup.url()).toBe('https://www.threads.com/@sample.nail')
     await expect(page.getByRole('dialog')).toBeHidden()
@@ -310,18 +396,18 @@ test.describe('ACT-04 同一天直接前往、隔天又跳(AC-6)', () => {
     await mockThreads(context)
     await setConfirmed(page, shiftDays(taipeiDate(new Date()), -1))
     await page.goto('/p/SAMPLE01')
-    await page.getByRole('link', { name: '對方的 Threads', exact: true }).click()
+    await page.getByRole('link', { name: 'Threads 帳號 sample.nail' }).click()
     await expect(page.getByRole('dialog', { name: LEAVE_TITLE })).toBeVisible()
   })
 })
 
 test.describe('ACT-05 Esc 關閉、焦點回按鈕(AC-7)', () => {
-  test('SAMPLE02 的對方的 IG', async ({ page, context }) => {
+  test('SAMPLE02 卡片底部的 IG 帳號', async ({ page, context }) => {
     await mockThreads(context)
     let opened = 0
     context.on('page', () => opened++)
     await page.goto('/p/SAMPLE02')
-    const ig = page.getByRole('link', { name: '對方的 IG' })
+    const ig = page.getByRole('link', { name: 'IG 帳號 sample.model.ig' })
     await ig.click()
     await expect(page.getByRole('dialog', { name: LEAVE_TITLE })).toBeVisible()
     await page.keyboard.press('Escape')
@@ -477,8 +563,8 @@ test.describe('ERR-04 所有外部連結格式(AC-11、規格:安全)', () => {
     await expectLinksValid(page)
     await page.goto('/p/S-20261211-160000')
     await expectLinksValid(page)
-    await expect(contactButtons(page)).toHaveCount(1)
-    await expect(contactButtons(page)).toHaveText('對方的 IG')
+    await expect(contactButtons(page)).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'IG 帳號 only.ig' })).toBeVisible()
   })
 })
 
