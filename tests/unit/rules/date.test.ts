@@ -3,6 +3,7 @@ import {
   addDays,
   daysBetween,
   formatBuiltAt,
+  formatPostedOn,
   formatUpdatedOn,
   parseSheetDate,
   toTaipeiDate,
@@ -54,5 +55,12 @@ describe('UNIT-13 formatUpdatedOn', () => {
     expect(formatUpdatedOn('2026-12-07')).toBe('12/7(一)')
     expect(formatUpdatedOn('2026-12-13')).toBe('12/13(日)')
     expect(formatUpdatedOn(null)).toBeNull()
+  })
+})
+
+describe('UNIT-24 formatPostedOn', () => {
+  it('年/月/日,月日補零', () => {
+    expect(formatPostedOn('2026-12-07')).toBe('2026/12/07')
+    expect(formatPostedOn('2027-01-15')).toBe('2027/01/15')
   })
 })

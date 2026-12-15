@@ -264,26 +264,40 @@ test.describe('UI-04 卡片欄位(AC-11)', () => {
     await scrollToBottom(page)
     await expect(cards(page)).toHaveCount(40)
     const card = (id: string) => cards(page).filter({ has: page.locator(`a[href="/p/${id}"]`) })
-    for (const text of ['新', '課程', '美甲', '臺北市', '今天收錄']) {
+    for (const text of ['新', '課程', '美甲', '臺北市']) {
       await expect(card('LIST001')).toContainText(text)
     }
+    await expect(card('LIST001')).not.toContainText('收錄')
     await expect(card('LIST010')).toContainText('補習班／學校')
     await expect(card('LIST004')).toContainText('地區未提')
-    await expect(card('LIST020')).toContainText('19 天前收錄')
     await expect(card('LIST020').locator('.badge.new')).toHaveCount(0)
-    // 地區與收錄日那行在卡片最上面,比原文高
-    const place = card('LIST001').locator('p.t-tiny')
-    const placeTop = await place.evaluate((el) => el.getBoundingClientRect().top)
-    const snipTop = await card('LIST001')
-      .locator('.snip')
-      .evaluate((el) => el.getBoundingClientRect().top)
-    expect(placeTop).toBeLessThan(snipTop)
-    // 幾天前收錄靠右:右緣貼齊地區那行的右緣
-    const agoRight = await place
-      .getByText('今天收錄')
-      .evaluate((el) => el.getBoundingClientRect().right)
-    const lineRight = await place.evaluate((el) => el.getBoundingClientRect().right)
-    expect(Math.abs(lineRight - agoRight)).toBeLessThan(2)
+    // 帳號在左下、發文日(年/月/日)在右下
+    const foot = card('LIST001').locator('.foot')
+    await expect(foot.locator('.account')).toHaveText('@sample.list001')
+    await expect(foot.locator('.posted')).toHaveText(/^\d{4}\/\d{2}\/\d{2}$/)
+    const box = async (sel: string) =>
+      card('LIST001')
+        .locator(sel)
+        .evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }
+        })
+    const [place, snip, footBox, posted, heart] = await Promise.all([
+      box('.meta'),
+      box('.snip'),
+      box('.foot'),
+      box('.posted'),
+      box('.card-fav'),
+    ])
+    // 地區那行在最上面,帳號與發文日在說明下面
+    expect(place.top).toBeLessThan(snip.top)
+    expect(footBox.top).toBeGreaterThanOrEqual(snip.bottom)
+    // 發文日靠右:右緣貼齊那行右緣
+    expect(Math.abs(footBox.right - posted.right)).toBeLessThan(2)
+    // 愛心在右上:跟地區那行同高
+    expect(Math.abs((heart.top + heart.bottom) / 2 - (place.top + place.bottom) / 2)).toBeLessThan(
+      2,
+    )
   })
 })
 
@@ -314,15 +328,16 @@ test.describe('UI-06 文字只當純文字(規格:安全)', () => {
   })
 })
 
-test.describe('STATE-03 「新」和「幾天前」用畫面打開那天算(規格:顯示)', () => {
-  test('打包後 48 小時打開', async ({ page, request }) => {
+test.describe('STATE-03 「新」用畫面打開那天算(規格:顯示)', () => {
+  test('打包後 7 天打開,當天收錄的不再是新', async ({ page, request }) => {
     const { builtAt } = (await (await request.get('/data/listings.json')).json()) as {
       builtAt: string
     }
-    await page.clock.setFixedTime(new Date(Date.parse(builtAt) + 48 * 3600 * 1000))
+    await page.clock.setFixedTime(new Date(Date.parse(builtAt) + 7 * 24 * 3600 * 1000))
     await page.goto('/course')
     const card = cards(page).filter({ has: page.locator('a[href="/p/LIST001"]') })
-    await expect(card).toContainText('2 天前收錄')
+    await expect(card).toBeVisible()
+    await expect(card.locator('.badge.new')).toHaveCount(0)
   })
 })
 

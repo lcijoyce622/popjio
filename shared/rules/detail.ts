@@ -20,6 +20,6 @@ export function describeDetail(listing: Listing, today: string): DetailText {
     ago: card.ago,
     fee: listing.fee,
     isSelf: card.isSelf,
-    account: listing.threads ?? listing.ig,
+    account: card.account,
   }
 }

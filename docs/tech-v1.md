@@ -199,8 +199,8 @@ function toListingsStatus(input: { pending: boolean; error?: unknown; data?: { i
 
 // shared/rules/listing-card.ts(T-003):卡片要顯示的文字,元件只負責排版
 interface CardBadge { text: string; kind: 'new' | 'type' | 'org' | 'category' }
-interface CardText { badges: CardBadge[]; place: string; ago: string; isSelf: boolean }
-function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」
+interface CardText { badges: CardBadge[]; place: string; ago: string; postedOn: string; account: string | null; isSelf: boolean }
+function describeListing(listing: Listing, today: string): CardText   // place 無縣市時為「地區未提」;ago 為「今天收錄」或「N 天前收錄」(詳情頁用);postedOn 為發文日 YYYY/MM/DD;account 先用 Threads 帳號再用 IG 帳號
 
 // app/composables/(T-003)
 function useListings(scope: ListingsScope): { status: ComputedRef<ListingsStatus>; file: Ref<ListingsFile | undefined>; refresh: () => Promise<void> }  // 讀 /data/listings.json,打包時就只留 scope 要的部分

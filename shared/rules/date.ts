@@ -61,6 +61,11 @@ export function formatUpdatedOn(date: string | null): string | null {
   return `${day.getUTCMonth() + 1}/${day.getUTCDate()}(${WEEKDAYS[day.getUTCDay()]})`
 }
 
+// 發文日顯示用:2026-12-07 → 2026/12/07
+export function formatPostedOn(date: string): string {
+  return date.replaceAll('-', '/')
+}
+
 // 打包時間(ISO)轉成台北時間 MM/DD HH:mm;不合法回 null
 export function formatBuiltAt(iso: string): string | null {
   const built = new Date(iso)
