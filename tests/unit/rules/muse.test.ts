@@ -178,10 +178,10 @@ describe('開頭一小段', () => {
     expect(limitLineBreaks('a\nb\nc\nd\ne')).toBe('a\nb\nc d e')
   })
 
-  it('100 字以內不動;超過就斷在最近的句號或逗號', () => {
+  it('200 字以內不動;超過就斷在最近的句號或逗號', () => {
     expect(makeExcerpt(CONTENT)).toEqual({ ok: true, text: CONTENT })
-    const long = `${'一'.repeat(50)}。${'二'.repeat(30)},${'三'.repeat(40)}`
-    expect(makeExcerpt(long)).toEqual({ ok: true, text: `${'一'.repeat(50)}。${'二'.repeat(30)}` })
+    const long = `${'一'.repeat(100)}。${'二'.repeat(60)},${'三'.repeat(80)}`
+    expect(makeExcerpt(long)).toEqual({ ok: true, text: `${'一'.repeat(100)}。${'二'.repeat(60)}` })
   })
 
   it('含聯絡方式再往前斷;斷完不到 10 字退回', () => {

@@ -11,6 +11,8 @@ const props = defineProps<{
 }>()
 
 const text = computed(() => describeListing(props.listing, props.today, props.focus))
+// 自助刊登附的第一張圖(整理的貼文沒有圖)
+const cover = computed(() => props.listing.images[0] ?? null)
 
 // 點進詳情看過的卡片標「看過」並變淡
 const seen = useSeen()
@@ -28,6 +30,15 @@ const isSeen = computed(() => seen.isSeen(props.listing.id))
       <div class="top">
         <ListingCategoryBlob v-if="text.mainCategory" :code="text.mainCategory" size="md" />
         <ListingBadges class="tags" :badges="text.badges" />
+        <img
+          v-if="cover"
+          class="thumb"
+          :src="cover.src"
+          :width="cover.width"
+          :height="cover.height"
+          alt="刊登者提供的圖片(第 1 張)"
+          loading="lazy"
+        />
       </div>
       <p class="snip t-body">{{ listing.excerpt }}</p>
     </NuxtLink>
@@ -135,6 +146,15 @@ const isSeen = computed(() => seen.isSeen(props.listing.id))
 .tags {
   flex: 1;
   padding-top: 2px;
+}
+
+/* 排法 A:標籤那一列最右邊(愛心左邊)一張小方圖 */
+.thumb {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--r-card);
 }
 
 .snip {

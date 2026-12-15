@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { parseServiceAccountKey, readSheet } from '../../../server/services/sheet-source'
+import { BLOCKLIST_COLUMNS, MAIN_COLUMNS } from '../../../shared/constants/sheet'
+import { addDays, toTaipeiDate } from '../../../shared/rules/date'
+import { mapSheets, parseServiceAccountKey, readSheet } from '../../../server/services/sheet-source'
 
 const NOW = new Date('2026-12-11T04:00:00Z')
 
@@ -39,5 +41,28 @@ describe('ERR-12 金鑰被 Nuxt 轉成物件時照樣讀得到', () => {
     expect(parseServiceAccountKey({ client_email: 'a@b' })).toBeNull()
     expect(parseServiceAccountKey('not json')).toBeNull()
     expect(parseServiceAccountKey(null)).toBeNull()
+  })
+})
+
+describe('T-007 UNIT-24 範例資料有待審清單(AC-1)', () => {
+  it('8 列,通過日期換成實際日期', async () => {
+    const result = await readSheet({ source: 'sample', sheetId: '', credentialsJson: '', now: NOW })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.rows.pending).toHaveLength(8)
+    for (const row of result.rows.pending) {
+      expect(row.values.approvedAt).toBe(addDays(toTaipeiDate(NOW), -20))
+    }
+  })
+})
+
+describe('T-007 ERR-01 待審清單分頁不存在(規格:錯誤)', () => {
+  it('空表 → SHEET_FORMAT「待審清單沒有標題列」', () => {
+    expect(
+      mapSheets([MAIN_COLUMNS.map((c) => c.header)], [BLOCKLIST_COLUMNS.map((c) => c.header)], []),
+    ).toEqual({
+      ok: false,
+      error: { code: 'SHEET_FORMAT', message: '待審清單沒有標題列' },
+    })
   })
 })

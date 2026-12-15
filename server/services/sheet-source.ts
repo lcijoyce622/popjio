@@ -3,6 +3,7 @@ import sample from '../sample/sheet.json'
 import {
   BLOCKLIST_COLUMNS,
   MAIN_COLUMNS,
+  PENDING_COLUMNS,
   SHEET_FETCH_TIMEOUT_MS,
   SHEET_NAMES,
 } from '../../shared/constants/sheet'
@@ -24,13 +25,26 @@ function unreachable(message: string): { ok: false; error: BuildError } {
   return { ok: false, error: { code: 'SHEET_UNREACHABLE', message } }
 }
 
-// 兩個分頁的原始儲存格轉成列;任一分頁格式不對就回那個錯
-function mapBoth(main: string[][], blocklist: string[][]): SheetResult {
+// 三個分頁的原始儲存格轉成列;任一分頁格式不對就回那個錯
+export function mapSheets(
+  main: string[][],
+  blocklist: string[][],
+  pending: string[][],
+): SheetResult {
   const mainResult = mapSheetTable(main, MAIN_COLUMNS, SHEET_NAMES.main)
   if (!mainResult.ok) return mainResult
   const blocklistResult = mapSheetTable(blocklist, BLOCKLIST_COLUMNS, SHEET_NAMES.blocklist)
   if (!blocklistResult.ok) return blocklistResult
-  return { ok: true, rows: { main: mainResult.rows, blocklist: blocklistResult.rows } }
+  const pendingResult = mapSheetTable(pending, PENDING_COLUMNS, SHEET_NAMES.pending)
+  if (!pendingResult.ok) return pendingResult
+  return {
+    ok: true,
+    rows: {
+      main: mainResult.rows,
+      blocklist: blocklistResult.rows,
+      pending: pendingResult.rows,
+    },
+  }
 }
 
 function readSample(now: Date): SheetResult {
@@ -41,7 +55,11 @@ function readSample(now: Date): SheetResult {
         cell.replace(/\{\{today-(\d+)\}\}/g, (_, n: string) => addDays(today, -Number(n))),
       ),
     )
-  return mapBoth(fill(sample[SHEET_NAMES.main]), fill(sample[SHEET_NAMES.blocklist]))
+  return mapSheets(
+    fill(sample[SHEET_NAMES.main]),
+    fill(sample[SHEET_NAMES.blocklist]),
+    fill(sample[SHEET_NAMES.pending]),
+  )
 }
 
 interface ServiceAccountKey {
@@ -75,7 +93,7 @@ async function readGoogle(config: SheetSourceConfig): Promise<SheetResult> {
   try {
     const jwt = new JWT({ email: key.client_email, key: key.private_key, scopes: [SCOPE] })
     const { token } = await jwt.getAccessToken()
-    const ranges = [SHEET_NAMES.main, SHEET_NAMES.blocklist]
+    const ranges = [SHEET_NAMES.main, SHEET_NAMES.blocklist, SHEET_NAMES.pending]
       .map((name) => `ranges=${encodeURIComponent(name)}`)
       .join('&')
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(String(config.sheetId))}/values:batchGet?${ranges}&valueRenderOption=FORMATTED_VALUE`
@@ -88,8 +106,8 @@ async function readGoogle(config: SheetSourceConfig): Promise<SheetResult> {
     }
     // valueRenderOption=FORMATTED_VALUE:每格一律回顯示用的文字,沒有值的分頁不回 values
     const body = (await response.json()) as { valueRanges?: { values?: string[][] }[] }
-    const [main, blocklist] = body.valueRanges ?? []
-    return mapBoth(main?.values ?? [], blocklist?.values ?? [])
+    const [main, blocklist, pending] = body.valueRanges ?? []
+    return mapSheets(main?.values ?? [], blocklist?.values ?? [], pending?.values ?? [])
   } catch (error) {
     // 訊息只放錯誤名稱,不放內容(避免帶出金鑰)
     return unreachable(`讀不到試算表(${error instanceof Error ? error.name : 'Error'})`)

@@ -26,6 +26,11 @@ export function addDays(date: string, days: number): string {
   return formatUtc(new Date(Date.UTC(y, m - 1, d + days)))
 }
 
+// YYYY-MM-DD 轉成畫面上的 YYYY/MM/DD
+export function toSlashDate(date: string): string {
+  return date.replaceAll('-', '/')
+}
+
 // 試算表日期(2026-12-11、2026/1/5)轉成 YYYY-MM-DD;不是合法日期回 null
 export function parseSheetDate(raw: string): string | null {
   const match = DATE_PATTERN.exec(raw.trim())

@@ -35,8 +35,14 @@ if (import.meta.prerender) {
   onServerPrefetch(async () => {
     await loaded
     const items = file.value?.items
-    if (items)
-      nuxtApp.runWithContext(() => prerenderRoutes(items.map((i: Listing) => listingPath(i.id))))
+    if (items) {
+      // 詳情頁與自助刊登的圖片網址一起登記(打包工具只從網頁找要產生的網址)
+      const routes = items.flatMap((i: Listing) => [
+        listingPath(i.id),
+        ...i.images.map((img) => img.src),
+      ])
+      nuxtApp.runWithContext(() => prerenderRoutes(routes))
+    }
   })
 }
 const urlFilters = useListFilters(type)

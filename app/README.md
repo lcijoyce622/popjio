@@ -6,9 +6,10 @@
 
 - `app.vue`:根元件,只放 `<NuxtLayout><NuxtPage /></NuxtLayout>`。
 - `pages/index.vue`:首頁,只組合 `components/home/` 的區塊加上「依類別逛」。
-- `pages/[type]/index.vue`:四個入口共用的列表頁(篩選、搜尋、只看本週新增);打包時順便登記這一類每一則的詳情頁網址。
+- `pages/[type]/index.vue`:四個入口共用的列表頁(篩選、搜尋、只看本週新增);打包時順便登記這一類每一則的詳情頁網址與自助刊登圖片的網址。
 - `pages/favorites.vue`:我的收藏(說明、卡片、下架的收藏自動移除並提示、沒有收藏、分批顯示)。
 - `pages/about.vue`、`pages/disclaimer.vue`:收錄與下架、免責聲明(每段一張 `InfoCard`);下架與自助刊登表單網址來自設定 `formUrlReport`、`formUrlPost`,沒設定就不顯示按鈕。
+- `components/common/BrandIcon.vue`:Threads、IG 官方標誌(prop `kind`、`size`,預設 16px);只用官方檔,不改形狀和顏色,IG 圖檔在 `public/brand/`。
 - `components/info/InfoCard.vue`:說明頁的白色卡片段落,prop `title`。
 - `pages/p/[id].vue`:詳情頁(嵌入或自助說明、欄位、聯絡區、詐騙警語、檢舉入口、離站提醒);下架或打錯編號交給 `error.vue`。
 - `error.vue`:全站錯誤頁,依網址分「這則已下架」(`/p/` 開頭的 404)、「找不到這個頁面」、「資料暫時讀不到」。
@@ -20,8 +21,8 @@
 - `components/layout/AppFooter.vue`:頁尾(免責聲明、收錄與下架)。
 - `components/common/`:`PopjioLoading.vue`(載入中動畫 logo)、`PopjioSad.vue`(出錯時的 logo)、`ListingsState.vue`(讀取中與讀取失敗畫面,含「重新整理」;錯誤頁的「資料暫時讀不到」也用它)、`WarnIcon.vue`(警示三角形,離站提醒與詐騙警語共用)、`EntryIcon.vue`(四個入口的線條圖示,prop `icon`,頁首與首頁泡泡共用)、`Toast.vue`(底部提示條,放在 `layouts/default.vue`)、`ShareButton.vue`(分享按鈕,prop `variant` 為 `icon` 或 `text`)、`PopjioLogo.vue`(logo,prop `play` 為真時頂球一次)、`Splash.vue`(進站全畫面動畫:`<html>` 有 `has-splash` 才顯示,class 由 `nuxt.config.ts` 的 `<head>` 內嵌程式加上;播完或點一下收起)。
 - `components/home/`:`EntryGrid.vue`(四個入口泡泡)、`LatestList.vue`(本週新收錄,四種入口各最新一則;電腦 4 欄、平板 2 欄、手機 1 欄)。
-- `components/listing/`:`CategoryBlob.vue`(類別色塊)、`ListingCard.vue`(刊登卡片)、`ListingBadges.vue`(標籤列,卡片與詳情欄位共用)、`ListingFilters.vue`(列表篩選列)、`FavoriteButton.vue`(愛心收藏按鈕,卡片與詳情共用)、`ConditionBar.vue`(往下滑、篩選列捲出畫面後固定在頂端的目前條件列,有「改條件」按鈕)。
-- `components/detail/`:`DetailEmbed.vue`(Threads 嵌入與載不出來的備用內容)、`DetailSelfPost.vue`(自助刊登說明)、`DetailFields.vue`(標籤與欄位)、`DetailContact.vue`(聯絡按鈕,按鈕組合由 `contactButtons` 決定,點擊後回報要去哪)、`DetailLeaveDialog.vue`(離站提醒,原生 `<dialog>`)、`DetailScamNotice.vue`(詐騙警語)。
+- `components/listing/`:`CategoryBlob.vue`(類別色塊)、`ListingCard.vue`(刊登卡片;自助刊登有圖時,標籤列右邊放第一張的 72×72 小方圖)、`ListingBadges.vue`(標籤列,卡片與詳情欄位共用)、`ListingFilters.vue`(列表篩選列)、`FavoriteButton.vue`(愛心收藏按鈕,卡片與詳情共用)、`ConditionBar.vue`(往下滑、篩選列捲出畫面後固定在頂端的目前條件列,有「改條件」按鈕)。
+- `components/detail/`:`DetailEmbed.vue`(Threads 嵌入與載不出來的備用內容)、`DetailSelfPost.vue`(自助刊登說明,有圖時上方放 `DetailGallery`)、`DetailGallery.vue`(自助刊登的圖,左右滑一次一張,有上一張、下一張與「1 / N」)、`DetailFields.vue`(標籤與欄位)、`DetailContact.vue`(聯絡按鈕,按鈕組合由 `contactButtons` 決定,點擊後回報要去哪)、`DetailLeaveDialog.vue`(離站提醒,原生 `<dialog>`)、`DetailScamNotice.vue`(詐騙警語)。
 - `assets/css/`:`tokens.css`(全站變數,取自設計規範)、`fonts.css`(粉圓體切片)、`base.css`(基本樣式)。
 - `assets/images/popjio-logo.svg`:logo 原檔,複製自 `design/logo/`;網站畫面改用 `components/common/PopjioLogo.vue`(同一份圖,可以播動畫)。
 
