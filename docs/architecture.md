@@ -55,6 +55,7 @@
 
 ## 共用的寫法
 
+- 外部表單網址:要帶預填的表單連結一律用 `shared/rules/links.ts` 的 `reportFormLink()` 組(會重新檢查網址);題目代號與選項文字放 `shared/constants/form.ts`,跟線上表單一起改。
 - 錯誤格式:成功與失敗用 `{ ok: true, ... } | { ok: false, error }` 區分;打包錯誤為 `BuildError`(見 `docs/tech-v1.md`)。
 - 常數和設定:集中在 `shared/constants/`(畫面斷點也放 `shared/constants/layout.ts`);環境變數只在 `nuxt.config` 讀。
 - 狀態:流程用字串聯集表示(例如 `'loading' | 'ready' | 'empty' | 'error'`),不用多個布林值拼。

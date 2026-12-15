@@ -1,6 +1,6 @@
 ---
 ticket: T-017
-status: shipped
+status: done
 size: 大
 mode: 陪跑
 branch: feat/T-017-report-form
