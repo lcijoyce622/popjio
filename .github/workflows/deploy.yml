@@ -38,6 +38,7 @@ jobs:
         env:
           NUXT_SHEET_ID: ${{ secrets.SHEET_ID }}
           NUXT_GOOGLE_SA_READONLY_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}
+          NUXT_PUBLIC_FORM_URL_REPORT: ${{ vars.FORM_URL_REPORT }}
           NUXT_PUBLIC_FORM_URL_POST: ${{ vars.FORM_URL_POST }}
           REVIEW_WRITEBACK_PATH: ${{ runner.temp }}/review-writeback.json
       - name: 測試站不給搜尋引擎收錄

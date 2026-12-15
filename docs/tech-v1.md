@@ -55,10 +55,10 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 規則 | 純函式:列解析與檢查、可上架判斷(狀態、排除名單)、篩選、「新」標記、帳號正規化、連結組裝、日期 | 共用 | `shared/rules/` | 新增 |
 | 常數與型別 | 類型、細項、類別、縣市、上限、逾時、儲存鍵名 | 共用 | `shared/constants/`、`shared/types/` | 新增 |
 | 首頁與列表 | 入口、依類別逛、本週新收錄;篩選、搜尋、只看本週新增、沒結果 | 選入口、篩選 | `app/pages/index.vue`、`app/pages/[type]/index.vue` | 新增 |
-| 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語 | 看內容、聯絡 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
+| 詳情與聯絡 | 詳情頁、Threads 嵌入、聯絡區、警語、右上角「⋯」檢舉與申請下架(T-017,`DetailMoreMenu.vue`、`usePopupMenu.ts`) | 看內容、聯絡、要求下架 | `app/pages/p/[id].vue`、`app/components/detail/` | 新增 |
 | 錯誤頁 | 下架、找不到頁面、讀不到資料三種畫面 | 共用 | `app/error.vue` | 新增 |
 | 打包只讀一次 | 打包期間同一份資料只讀一次試算表 | 共用(打包時) | `server/services/prerender-once.ts` | 新增 |
-| 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次 | 聯絡 | `app/composables/useLeaveConfirm.ts` | 新增 |
+| 離站提醒 | 按聯絡按鈕先跳提醒,同一天只跳第一次;前往 Google 表單前也先跳提示框(每次都跳,T-017) | 聯絡、刊登、要求下架 | `app/composables/useLeaveConfirm.ts`、`useFormLeave.ts`、`app/components/common/ConfirmDialog.vue`、`FormLeaveDialog.vue` | 新增 |
 | 收藏與分享 | 收藏與看過存在瀏覽器;分享目前網址;底部提示條 | 再回來 | `app/composables/useFavorites.ts`、`useSeen.ts`、`useShare.ts`、`useToast.ts`、`useFavoriteListings.ts`、`app/pages/favorites.vue`、`app/components/common/Toast.vue`、`ShareButton.vue`、`app/components/listing/FavoriteButton.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
 | 統計 | cookie 同意提示;同意後才載入 GTM／GA4;送事件 | 看成效 | `app/plugins/analytics.client.ts`、`app/composables/useAnalytics.ts` | 新增 |

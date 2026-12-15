@@ -37,7 +37,10 @@ test.describe('E2E-01 通過的自助刊登出現在網站(AC-2)', () => {
     expect(item.listedAt).toBe(approvedOn)
     await page.goto('/model')
     // 卡片底部:帳號與發文日(送出表單那天,AC-16)
-    await expect(card(page, ID.model)).toContainText('@abc.def')
+    // E2E-19(T-017):帳號前面有官方標誌,不帶 @
+    await expect(card(page, ID.model).locator('.account')).toContainText('abc.def')
+    await expect(card(page, ID.model).locator('.account')).not.toContainText('@')
+    await expect(card(page, ID.model).locator('.account .brand')).not.toHaveCount(0)
     await expect(card(page, ID.model).locator('.posted')).toHaveText('2026/10/01')
     await card(page, ID.model).locator('a[href^="/p/"]').click()
     await expect(page).toHaveURL(`/p/${ID.model}`)

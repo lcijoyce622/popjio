@@ -16,7 +16,6 @@ export interface CardText {
   // 發文日,年/月/日:整理的貼文 = 收錄日(匯入時就是發文日期);自助刊登 = 送出表單那天
   postedOn: string
   // 發文帳號:先用 Threads 帳號,沒有再用 IG 帳號
-  account: string | null
   isSelf: boolean
   mainCategory: CategoryCode | null
 }
@@ -60,7 +59,6 @@ export function describeListing(
     place,
     ago,
     postedOn: formatPostedOn(listing.postedOn),
-    account: listing.threads ?? listing.ig,
     isSelf: listing.source === 'self',
     mainCategory: categories[0] ?? null,
   }

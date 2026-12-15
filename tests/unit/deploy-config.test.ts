@@ -61,3 +61,10 @@ describe('T-016 UNIT-23 寫回只在正式站、部署之後(AC-10)', () => {
     expect(before).toContain("if: github.ref_name == 'main'")
   })
 })
+
+describe('T-017 UNIT-04 部署設定把 FORM_URL_REPORT 接進打包(AC-5)', () => {
+  it('打包步驟帶下架與檢舉表單網址變數', () => {
+    const yml = fs.readFileSync('.github/workflows/deploy.yml', 'utf8')
+    expect(yml).toContain('NUXT_PUBLIC_FORM_URL_REPORT: ${{ vars.FORM_URL_REPORT }}')
+  })
+})

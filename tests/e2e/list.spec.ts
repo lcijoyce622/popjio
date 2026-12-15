@@ -273,7 +273,9 @@ test.describe('UI-04 卡片欄位(AC-11)', () => {
     await expect(card('LIST020').locator('.badge.new')).toHaveCount(0)
     // 帳號在左下、發文日(年/月/日)在右下
     const foot = card('LIST001').locator('.foot')
-    await expect(foot.locator('.account')).toHaveText('@sample.list001')
+    // E2E-19(T-017):帳號前面有官方標誌,不帶 @
+    await expect(foot.locator('.account')).toHaveText('sample.list001')
+    await expect(foot.locator('.account svg.brand')).toHaveCount(1)
     await expect(foot.locator('.posted')).toHaveText(/^\d{4}\/\d{2}\/\d{2}$/)
     const box = async (sel: string) =>
       card('LIST001')

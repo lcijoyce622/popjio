@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { describeListing } from '#shared/rules/listing-card'
-import { listingPath } from '#shared/rules/links'
+import { accountLinks, listingPath } from '#shared/rules/links'
 import type { CategoryCode } from '#shared/constants/listing'
 import type { Listing } from '#shared/types/listing'
 
@@ -13,6 +13,8 @@ const props = defineProps<{
 const text = computed(() => describeListing(props.listing, props.today, props.focus))
 // 自助刊登附的第一張圖(整理的貼文沒有圖)
 const cover = computed(() => props.listing.images[0] ?? null)
+// 左下角帳號:跟詳情頁一樣前面放官方標誌(Threads 在前、IG 在後);卡片整張是連結,這裡只顯示不做連結(T-017)
+const accounts = computed(() => accountLinks(props.listing))
 
 // 點進詳情看過的卡片標「看過」並變淡
 const seen = useSeen()
@@ -46,7 +48,14 @@ const isSeen = computed(() => seen.isSeen(props.listing.id))
         />
       </div>
       <p class="t-tiny foot">
-        <span class="account">{{ text.account ? `@${text.account}` : '自助刊登' }}</span>
+        <span class="account">
+          <template v-if="accounts.length">
+            <span v-for="a in accounts" :key="a.kind" class="acc">
+              <CommonBrandIcon :kind="a.kind" :size="13" />{{ a.name }}
+            </span>
+          </template>
+          <template v-else>自助刊登</template>
+        </span>
         <span class="posted">{{ text.postedOn }}</span>
       </p>
     </NuxtLink>
@@ -218,9 +227,20 @@ const isSeen = computed(() => seen.isSeen(props.listing.id))
 
 .account {
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.acc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .posted {

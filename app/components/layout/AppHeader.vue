@@ -3,6 +3,7 @@
 import { LISTING_TYPES, type ListingType } from '#shared/constants/listing'
 import { sharedQuery } from '#shared/rules/filter'
 import { toListingType } from '#shared/rules/labels'
+import { reportLink } from '#shared/rules/links'
 
 // 在列表頁時,入口連結帶上共同條件(類別、縣市、關鍵字、只看本週新增)
 const route = useRoute()
@@ -23,6 +24,10 @@ const entryLabel = (t: { code: ListingType; label: string }) => {
 // 首頁的頁首 logo 播一次頂球;整頁載入時等全畫面動畫結束才開始(站內回首頁時它早已結束,馬上播)
 const splashDone = useSplashDone()
 const playLogo = computed(() => route.path === '/' && splashDone.value)
+
+// 刊登表單網址由設定提供,只收 https;沒設定或不合格、或在首頁(首頁有自己的刊登一行)就不顯示「我要刊登」
+const postUrl = reportLink(useRuntimeConfig().public.formUrlPost)
+const showPost = computed(() => !!postUrl && route.path !== '/')
 
 // 手機上四個入口那排左右滑;電腦窄視窗也能用滑鼠滾輪與拖曳滑
 const entriesEl = ref<HTMLElement | null>(null)
@@ -51,7 +56,8 @@ useHorizontalScroll(entriesEl)
         }}</span>
       </NuxtLink>
     </nav>
-    <NuxtLink class="btn fav push" to="/favorites" aria-label="我的收藏">
+    <LayoutHeaderPostButton v-if="showPost && postUrl" class="push" :url="postUrl" />
+    <NuxtLink class="btn fav" :class="{ push: !showPost }" to="/favorites" aria-label="我的收藏">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -142,6 +148,10 @@ useHorizontalScroll(entriesEl)
   color: var(--pri);
 }
 
+.fav {
+  margin-left: var(--s2);
+}
+
 .entries a:hover {
   background: rgba(255, 255, 255, 0.6);
   color: var(--ink);
@@ -224,6 +234,7 @@ useHorizontalScroll(entriesEl)
     order: 1;
   }
 
+  .post,
   .fav,
   .menu-wrap {
     order: 2;

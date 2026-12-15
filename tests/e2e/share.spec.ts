@@ -7,7 +7,7 @@ const shareResult = (page: Page) => page.getByRole('button', { name: '分享這�
 
 const clipboardText = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
 
-test.describe('UI-03 詳情卡片右上角的分享與收藏(需求 1、5)', () => {
+test.describe('UI-03 詳情卡片右上角的分享、收藏與更多(需求 1、5;T-017 加「⋯」)', () => {
   test('兩顆按鈕在卡片右上角', async ({ page }) => {
     await mockThreads(page)
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -22,12 +22,19 @@ test.describe('UI-03 詳情卡片右上角的分享與收藏(需求 1、5)', () 
     }
     const share = await boxOf('分享')
     const fav = await boxOf('收藏')
+    // T-017:最右邊是「這則的更多選項」,順序分享、收藏、更多(使用者決定,2026-12-15)
+    const more = await boxOf('這則的更多選項')
     expect(share.y - cardBox.y).toBeLessThanOrEqual(24)
     expect(fav.y - cardBox.y).toBeLessThanOrEqual(24)
-    expect(cardBox.x + cardBox.width - (fav.x + fav.width)).toBeLessThanOrEqual(24)
-    const gap = fav.x - (share.x + share.width)
-    expect(gap).toBeGreaterThanOrEqual(0)
-    expect(gap).toBeLessThanOrEqual(8)
+    expect(cardBox.x + cardBox.width - (more.x + more.width)).toBeLessThanOrEqual(24)
+    for (const [left, right] of [
+      [share, fav],
+      [fav, more],
+    ]) {
+      const gap = right.x - (left.x + left.width)
+      expect(gap).toBeGreaterThanOrEqual(0)
+      expect(gap).toBeLessThanOrEqual(8)
+    }
   })
 })
 

@@ -1,3 +1,4 @@
+import { REPORT_FORM, type ReportKind } from '../constants/form'
 import type { Listing } from '../types/listing'
 import { normalizeAccount } from './account'
 import { parsePermalink, threadsProfileUrl } from './permalink'
@@ -62,4 +63,15 @@ export function accountLinks(listing: Pick<Listing, 'threads' | 'ig'>): AccountL
 export function reportLink(url: string): string | null {
   const trimmed = url.trim()
   return trimmed.startsWith('https://') ? trimmed : null
+}
+
+// 下架與檢舉表單的預填網址:帶入是哪一則與申請類型;表單網址不合格回 null
+export function reportFormLink(base: string, listingUrl: string, kind: ReportKind): string | null {
+  const url = reportLink(base)
+  if (!url) return null
+  const u = new URL(url)
+  u.searchParams.set('usp', 'pp_url')
+  u.searchParams.set(REPORT_FORM.entries.type, REPORT_FORM.types[kind])
+  u.searchParams.set(REPORT_FORM.entries.listing, listingUrl)
+  return u.toString()
 }

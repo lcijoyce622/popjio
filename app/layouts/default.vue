@@ -8,6 +8,7 @@
       </main>
       <LayoutAppFooter />
     </div>
+    <CommonFormLeaveDialog />
     <CommonToast />
   </div>
 </template>

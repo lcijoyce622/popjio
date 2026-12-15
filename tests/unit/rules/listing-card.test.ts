@@ -56,12 +56,6 @@ describe('UNIT-14 describeListing', () => {
     expect(describeListing(self, today).postedOn).toBe('2026/12/08')
   })
 
-  it('帳號:先用 Threads 帳號,沒有再用 IG 帳號,都沒有是 null', () => {
-    expect(describeListing({ ...base, threads: 'a.b', ig: 'c' }, today).account).toBe('a.b')
-    expect(describeListing({ ...base, ig: 'c' }, today).account).toBe('c')
-    expect(describeListing(base, today).account).toBeNull()
-  })
-
   it('收錄日等於今天是「今天收錄」', () => {
     expect(describeListing({ ...base, listedAt: today }, today).ago).toBe('今天收錄')
     expect(describeListing(base, today).ago).toBe('11 天前收錄')

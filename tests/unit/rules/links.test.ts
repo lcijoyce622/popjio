@@ -5,6 +5,7 @@ import {
   contactLinks,
   isListingPath,
   listingPath,
+  reportFormLink,
   reportLink,
 } from '../../../shared/rules/links'
 
@@ -101,5 +102,47 @@ describe('accountLinks 卡片底部的帳號(T-007 2026-12-15)', () => {
       { kind: 'ig', name: 'only.ig', href: 'https://www.instagram.com/only.ig/' },
     ])
     expect(accountLinks({ threads: 'a b', ig: null })).toEqual([])
+  })
+})
+
+describe('T-017 UNIT-01 三種申請類型的預填網址(AC-2、需求 5)', () => {
+  const BASE = 'https://docs.google.com/forms/d/e/X/viewform'
+  const LISTING = 'https://popjio.lcijoyce622.workers.dev/p/ABC'
+  const cases = [
+    ['report', '檢舉不當內容或疑似詐騙'],
+    ['takedown', '下架我的貼文'],
+    ['edit', '修改我的貼文'],
+  ] as const
+  for (const [kind, label] of cases) {
+    it(kind, () => {
+      const url = new URL(reportFormLink(BASE, LISTING, kind)!)
+      expect(url.pathname).toBe('/forms/d/e/X/viewform')
+      expect(url.searchParams.get('usp')).toBe('pp_url')
+      expect(url.searchParams.get('entry.912360268')).toBe(label)
+      expect(url.searchParams.get('entry.1338877597')).toBe(LISTING)
+    })
+  }
+})
+
+describe('T-017 UNIT-02 表單網址沒設定或不是 https → null(規格:錯誤)', () => {
+  it('空字串、http', () => {
+    expect(reportFormLink('', 'https://popjio.com/p/ABC', 'report')).toBeNull()
+    expect(reportFormLink('http://forms.gle/x', 'https://popjio.com/p/ABC', 'report')).toBeNull()
+  })
+})
+
+describe('T-017 UNIT-03 原網址已帶參數時保留', () => {
+  it('?hl=zh-TW 還在,三個預填參數也在', () => {
+    const url = new URL(
+      reportFormLink(
+        'https://docs.google.com/forms/d/e/X/viewform?hl=zh-TW',
+        'https://popjio.com/p/ABC',
+        'edit',
+      )!,
+    )
+    expect(url.searchParams.get('hl')).toBe('zh-TW')
+    expect(url.searchParams.get('usp')).toBe('pp_url')
+    expect(url.searchParams.get('entry.912360268')).toBe('修改我的貼文')
+    expect(url.searchParams.get('entry.1338877597')).toBe('https://popjio.com/p/ABC')
   })
 })

@@ -127,6 +127,18 @@ test.describe('UI-07 頁首選單到得了免責與收錄說明(需求 9)', () =
   }
 })
 
+test.describe('REG-01 頁首選單點頁面空白處關閉', () => {
+  test('寬 1280', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await page.locator('header').getByRole('button', { name: '更多', exact: true }).click()
+    const menu = page.locator('header .menu')
+    await expect(menu).toBeVisible()
+    await page.locator('main').click({ position: { x: 5, y: 5 } })
+    await expect(menu).toBeHidden()
+  })
+})
+
 test.describe('UI-08 頁尾網站最後更新(AC-16)', () => {
   test('等於 builtAt 的台北時間', async ({ page, request }) => {
     const { builtAt } = (await (await request.get('/data/listings.json')).json()) as {
@@ -186,4 +198,96 @@ test.describe('UI-19 頁首入口筆數', () => {
       await expect(nav.getByRole('link', { name }).locator('.count')).toHaveText(expected)
     }
   })
+})
+
+test.describe('E2E-14 列表、詳情、收藏、說明頁頁首有「我要刊登」,首頁沒有(AC-15)', () => {
+  const POST_URL = 'https://docs.google.com/forms/d/e/TEST-POST/viewform'
+  for (const url of ['/course', '/p/SAMPLE01', '/favorites', '/about']) {
+    test(`有:${url}`, async ({ page }) => {
+      await page.goto(url)
+      const post = page.locator('header a[aria-label="我要刊登"]')
+      await expect(post).toHaveCount(1)
+      await expect(post).toHaveAttribute('href', POST_URL)
+    })
+  }
+  test('沒有:/', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('header a[aria-label="我要刊登"]')).toHaveCount(0)
+  })
+})
+
+test.describe('E2E-15 平板、手機版頁首「我要刊登」只留加號、跟收藏同大小同一列(AC-15)', () => {
+  for (const width of [375, 900]) {
+    test(`寬 ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/course')
+      const post = page.locator('header a[aria-label="我要刊登"]')
+      const fav = page.locator('header').getByRole('link', { name: '我的收藏' })
+      const box = (await post.boundingBox())!
+      const favBox = (await fav.boundingBox())!
+      expect(box.width).toBe(42)
+      expect(box.height).toBe(42)
+      await expect(post.locator('.post-text')).toBeHidden()
+      expect(Math.abs(box.y - favBox.y)).toBeLessThanOrEqual(2)
+    })
+  }
+})
+
+test.describe('REG-04 頁首在 375、768、1280 三種寬度不溢出、三顆同一列', () => {
+  for (const width of [375, 768, 1280]) {
+    test(`寬 ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/course')
+      const noOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      )
+      expect(noOverflow).toBe(true)
+      const header = page.locator('header')
+      const tops = await Promise.all(
+        [
+          header.locator('a[aria-label="我要刊登"]'),
+          header.getByRole('link', { name: '我的收藏' }),
+          header.getByRole('button', { name: '更多', exact: true }),
+        ].map(async (el) => (await el.boundingBox())!.y),
+      )
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2)
+    })
+  }
+})
+
+test.describe('E2E-17 刊登入口先跳提示框(AC-19)', () => {
+  const POST_URL = 'https://docs.google.com/forms/d/e/TEST-POST/viewform'
+  for (const [path, locate] of [
+    [
+      '/course',
+      (page: import('@playwright/test').Page) =>
+        page.locator('header').getByRole('link', { name: '我要刊登' }),
+    ],
+    [
+      '/',
+      (page: import('@playwright/test').Page) =>
+        page.locator('.browse').getByRole('link', { name: '免費刊登' }),
+    ],
+  ] as const) {
+    test(`${path} 先不要、再前往`, async ({ page, context }) => {
+      await context.route('https://docs.google.com/**', (route) => route.abort())
+      await page.goto(path)
+      const entry = locate(page)
+      await entry.click()
+      const dialog = page.getByRole('dialog', { name: '要前往刊登表單' })
+      await expect(dialog).toBeVisible()
+      const pagesBefore = context.pages().length
+      await dialog.getByRole('button', { name: '先不要' }).click()
+      await expect(dialog).toBeHidden()
+      expect(context.pages().length).toBe(pagesBefore)
+      await expect(entry).toBeFocused()
+      await entry.click()
+      // 測試裡擋掉 Google,新分頁停在空白頁;改讀它送出的網址
+      const [request] = await Promise.all([
+        context.waitForEvent('request', (r) => r.url().startsWith('https://docs.google.com/')),
+        dialog.getByRole('button', { name: '前往表單' }).click(),
+      ])
+      expect(request.url().startsWith(POST_URL)).toBe(true)
+    })
+  }
 })

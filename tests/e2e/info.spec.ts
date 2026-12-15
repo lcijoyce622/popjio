@@ -13,7 +13,7 @@ const metaContent = (html: string, attr: string, name: string) =>
   html.match(new RegExp(`<meta[^>]*content="([^"]*)"[^>]*${attr}="${name}"`))?.[1]
 
 test.describe('INFO-01 從頁首選單打開收錄與下架(AC-1)', () => {
-  test('六段說明與三天內處理', async ({ page }) => {
+  test('六段說明與盡快處理', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: '更多' }).click()
     await page.getByRole('link', { name: '收錄與下架' }).first().click()
@@ -27,17 +27,16 @@ test.describe('INFO-01 從頁首選單打開收錄與下架(AC-1)', () => {
       '我想自己刊登',
       '看到可疑內容',
     ])
-    await expect(page.getByText(/三天內處理/).first()).toBeVisible()
+    await expect(page.getByText(/盡快處理/).first()).toBeVisible()
   })
 })
 
-test.describe('INFO-02 下架與刊登入口開到設定的表單(AC-3、規格:安全)', () => {
+test.describe('INFO-02 刊登入口開到設定的表單;下架表單不放這頁(AC-3、規格:安全)', () => {
   test('新分頁、網址等於設定', async ({ page }) => {
     await page.goto('/about')
-    const report = page.getByRole('link', { name: '填寫下架／修改申請' })
-    await expect(report).toHaveAttribute('href', REPORT_URL)
-    await expect(report).toHaveAttribute('target', '_blank')
-    await expect(report).toHaveAttribute('rel', /noopener/)
+    // T-017:下架、修改、檢舉只從每則貼文右上角的「⋯」進
+    await expect(page.getByRole('link', { name: '填寫下架／修改申請' })).toHaveCount(0)
+    await expect(page.locator(`a[href^="${REPORT_URL}"]`)).toHaveCount(0)
     const post = page.getByRole('link', { name: '填寫刊登表單' })
     await expect(post).toHaveAttribute('href', POST_URL)
     await expect(post).toHaveAttribute('target', '_blank')
@@ -118,5 +117,54 @@ test.describe('SEO-03 sitemap 與 robots(AC-5)', () => {
     expect(xml).not.toContain('/p/')
     expect(xml).not.toContain('/favorites')
     expect(read('robots.txt')).toContain('Sitemap: https://popjio.com/sitemap.xml')
+  })
+})
+
+test.describe('E2E-08 收錄與下架頁:盡快處理、導到貼文右上角「⋯」、沒有下架表單按鈕(AC-3、AC-8)', () => {
+  test('/about', async ({ page }) => {
+    await page.goto('/about')
+    const mine = page.locator('.info-card', { hasText: '這是我的貼文,我想下架或修改' })
+    await expect(mine).toContainText(
+      '到那則貼文右上角的「⋯」，選「申請下架這則」或「申請修改這則」，我們會盡快處理。',
+    )
+    await expect(mine).toContainText('想下架：我們會直接下架。')
+    await expect(mine).toContainText('自己刊登的想修改：在表單寫要改成什麼，我們幫你改。')
+    await expect(mine).toContainText(
+      '我們整理收錄的貼文想修改：沒辦法直接改，請先申請下架，再用自助刊登表單自己刊登。',
+    )
+    const suspicious = page.locator('.info-card', { hasText: '看到可疑內容' })
+    await expect(suspicious).toContainText(
+      '到那則貼文右上角的「⋯」，選「檢舉這則內容」告訴我們，確認後我們會直接下架。',
+    )
+    await expect(mine.getByRole('link')).toHaveCount(0)
+    await expect(suspicious.getByRole('link')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: '填寫下架／修改申請' })).toHaveCount(0)
+  })
+})
+
+test.describe('E2E-09 免責聲明「五、檢舉與下架」只導到貼文右上角、盡快處理(AC-9、AC-13)', () => {
+  test('/disclaimer', async ({ page }) => {
+    await page.goto('/disclaimer')
+    const card = page.locator('.info-card', { hasText: '五、檢舉與下架' })
+    await expect(card).toContainText('右上角的「⋯」')
+    await expect(card).toContainText('盡快處理')
+    await expect(card).not.toContainText('三天')
+    await expect(card).not.toContainText('填表')
+    await expect(card.getByRole('link')).toHaveCount(0)
+  })
+})
+
+test.describe('E2E-16 收錄與下架頁文案(AC-14、AC-16)', () => {
+  test('/about', async ({ page }) => {
+    await page.goto('/about')
+    const mine = page.locator('.info-card', { hasText: '這是我的貼文,我想下架或修改' })
+    await expect(mine).toContainText('想下架：我們會直接下架。')
+    await expect(mine).toContainText('自己刊登的想修改：')
+    await expect(mine).toContainText('我們整理收錄的貼文想修改：')
+    await expect(mine).not.toContainText('檢舉')
+    const own = page.locator('.info-card', { hasText: '我想自己刊登' })
+    await expect(own).toContainText('通常在每週更新時出現。')
+    await expect(own).toContainText('可以附最多 5 張圖')
+    await expect(page.locator('main')).not.toContainText('下次更新')
   })
 })

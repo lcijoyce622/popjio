@@ -4,6 +4,7 @@
 import { CATEGORIES } from '#shared/constants/listing'
 import { formatUpdatedOn } from '#shared/rules/date'
 import { EMPTY_FILTERS, toListQuery } from '#shared/rules/filter'
+import { reportLink } from '#shared/rules/links'
 
 const meta = useListings('meta')
 const updatedText = computed(() => formatUpdatedOn(meta.file.value?.updatedOn ?? null))
@@ -16,6 +17,9 @@ const categoryTo = (code: (typeof CATEGORIES)[number]['code']) => ({
 // 依類別逛那排在窄畫面左右滑;電腦上也能用滑鼠滾輪與拖曳滑
 const chipsRow = ref<HTMLElement | null>(null)
 useHorizontalScroll(chipsRow)
+
+// 刊登表單網址由設定提供,只收 https;沒設定或不合格就不顯示刊登那一行
+const postUrl = reportLink(useRuntimeConfig().public.formUrlPost)
 
 // 大圖背景的類別圖示磁磚,圖示跟「依類別逛」同一套
 const heroPattern = heroPatternUrl(CATEGORIES.map((c) => CATEGORY_ICON_PATHS[c.code]))
@@ -42,6 +46,7 @@ const heroPattern = heroPatternUrl(CATEGORIES.map((c) => CATEGORY_ICON_PATHS[c.c
             {{ c.label }}
           </NuxtLink>
         </div>
+        <HomePostCta v-if="postUrl" :form-url="postUrl" />
       </section>
     </section>
 
