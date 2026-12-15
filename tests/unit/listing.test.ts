@@ -104,3 +104,18 @@ describe('UNIT-01 常數表顏色與縣市分組', () => {
     expect([...flat].sort()).toEqual(COUNTIES.map((c) => c.code).sort())
   })
 })
+
+describe('T-007 UNIT-01 行政區清單完整', () => {
+  it('22 縣市各自的鄉鎮市區,共 368 個', async () => {
+    const { DISTRICTS } = await import('../../shared/constants/districts')
+    expect(Object.keys(DISTRICTS)).toEqual(COUNTIES.map((c) => c.code))
+    const all = Object.values(DISTRICTS).flat()
+    expect(all).toHaveLength(368)
+    expect(DISTRICTS.taipei).toHaveLength(12)
+    expect(DISTRICTS['new-taipei']).toHaveLength(29)
+    expect(DISTRICTS.lienchiang).toHaveLength(4)
+    for (const list of Object.values(DISTRICTS)) expect(new Set(list).size).toBe(list.length)
+    // 一律用「臺」
+    expect(all.some((d) => d.includes('台'))).toBe(false)
+  })
+})

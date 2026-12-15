@@ -1,12 +1,15 @@
+import { FORM_QUESTIONS, IMAGE_MAX_MB } from './form'
 import {
   CATEGORIES_COUNT,
+  COUNTIES,
   DISTRICT_MAX_LENGTH,
   EXCERPT_LENGTH,
   EXCERPT_MAX_LINE_BREAKS,
+  SELF_EXCERPT_LENGTH,
   FEE_MAX_LENGTH,
 } from './listing'
 
-export const SHEET_NAMES = { main: '總表', blocklist: '排除名單' } as const
+export const SHEET_NAMES = { main: '總表', blocklist: '排除名單', pending: '待審清單' } as const
 
 export interface SheetColumn {
   header: string
@@ -37,6 +40,34 @@ export const BLOCKLIST_COLUMNS = [
   { header: '日期', field: 'date', required: false },
 ] as const satisfies readonly SheetColumn[]
 
+// 待審清單(Google 表單的回應分頁):標題 = 表單題目,見 form.ts;「電子郵件地址」等沒列到的欄一律不讀
+const pending = (header: string, field: string, required = true): SheetColumn => ({
+  header,
+  field,
+  required,
+})
+
+export const PENDING_COLUMNS: readonly SheetColumn[] = [
+  pending(FORM_QUESTIONS.submittedAt, 'submittedAt'),
+  pending(FORM_QUESTIONS.type, 'type'),
+  pending(FORM_QUESTIONS.subtype.course, 'subtype_course'),
+  pending(FORM_QUESTIONS.subtype.seeking, 'subtype_seeking'),
+  pending(FORM_QUESTIONS.subtype.space, 'subtype_space'),
+  pending(FORM_QUESTIONS.categories, 'categories'),
+  pending(FORM_QUESTIONS.county, 'county'),
+  ...COUNTIES.map((c) => pending(FORM_QUESTIONS.district(c.label), `district_${c.code}`)),
+  pending(FORM_QUESTIONS.excerpt, 'excerpt'),
+  pending(FORM_QUESTIONS.threads, 'threads'),
+  pending(FORM_QUESTIONS.ig, 'ig'),
+  // 後加的題目(只有 IG、貼文網址、上傳圖片):欄位不存在時當空白
+  pending(FORM_QUESTIONS.igOnly, 'igOnly', false),
+  pending(FORM_QUESTIONS.post, 'post', false),
+  pending(FORM_QUESTIONS.image, 'image', false),
+  pending(FORM_QUESTIONS.approved, 'approved'),
+  pending(FORM_QUESTIONS.approvedAt, 'approvedAt'),
+  pending(FORM_QUESTIONS.rejectReason, 'rejectReason'),
+]
+
 export const LISTING_STATUS = ['待審', '上架', '退回', '已下架', '失效'] as const
 export const ACTIVE_STATUS = '上架'
 
@@ -65,7 +96,25 @@ export const SKIP_REASONS = {
   ig: 'IG 帳號格式不對',
   fee: `費用最多 ${FEE_MAX_LENGTH} 字,不能有網址、電話、LINE、信箱或角括號`,
   isOrg: '機構只能填「是」「否」或空白',
+  selfExcerptLength: `說明要 ${SELF_EXCERPT_LENGTH.min} 到 ${SELF_EXCERPT_LENGTH.max} 字`,
+  submittedAt: '送出時間格式不對',
+  approvedAt: '通過日期格式不對(要 YYYY-MM-DD)',
+  approvedAtFuture: '通過日期在未來',
+  noAccount: 'Threads 和 IG 帳號至少要填一個',
+  districtNotInCounty: '行政區不在這個縣市',
   duplicate: (firstRow: number) => `id 重複(同第 ${firstRow} 列)`,
+} as const
+
+// 圖片、貼文沒放上網站的原因;摘要裡前面再帶「第 N 張:」或「貼文:」
+export const IMAGE_PROBLEMS = {
+  unreachable: (detail: string) => `圖片讀不到(${detail})`,
+  tooLarge: `圖片超過 ${IMAGE_MAX_MB} MB`,
+  notImage: '圖片不是圖片檔',
+} as const
+
+export const POST_PROBLEMS = {
+  notThreadsPost: '貼文:不是 Threads 貼文網址',
+  notOwner: '貼文:不是這個 Threads 帳號發的',
 } as const
 
 export type SkipReasonKey = Exclude<keyof typeof SKIP_REASONS, 'duplicate'>

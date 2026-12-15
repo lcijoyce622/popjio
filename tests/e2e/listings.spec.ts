@@ -24,5 +24,7 @@ test.describe('E2E-02 資料檔沒有內部欄位', () => {
     expect(text).not.toContain('範例備註-不應出現')
     expect(text).not.toContain('likes')
     expect(text).not.toContain('note')
+    // 圖片檔案代碼(雲端硬碟)不進資料檔
+    for (const code of ['SAMPLEIMG1', 'SAMPLEIMG2', 'BROKENIMG1']) expect(text).not.toContain(code)
   })
 })
