@@ -192,12 +192,21 @@ test.describe('UI-16 首頁泡泡滑過回饋(使用者要求)', () => {
   })
 })
 
-test.describe('UI-22 首頁大圖波點背景(使用者要求)', () => {
-  test('hero 有波點底紋', async ({ page }) => {
+test.describe('UI-22 首頁大圖類別圖示背景(使用者要求)', () => {
+  test('hero 底紋是類別圖示磁磚,手機磁磚較小', async ({ page }) => {
+    const look = () =>
+      page.locator('section.hero').evaluate((el) => {
+        const s = getComputedStyle(el, '::before')
+        return { image: decodeURIComponent(s.backgroundImage), size: s.backgroundSize }
+      })
     await page.goto('/')
-    const bg = await page
-      .locator('section.hero')
-      .evaluate((el) => getComputedStyle(el, '::before').backgroundImage)
-    expect(bg).toContain('radial-gradient')
+    const desktop = await look()
+    expect(desktop.image).toContain('data:image/svg+xml')
+    // 美甲圖示的第一段線條
+    expect(desktop.image).toContain('M20.0 16.2L15.1 11.2')
+    expect(desktop.size).toBe('260px 260px')
+
+    await page.setViewportSize({ width: 375, height: 812 })
+    await expect.poll(async () => (await look()).size).toBe('160px 160px')
   })
 })
