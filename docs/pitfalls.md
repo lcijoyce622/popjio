@@ -7,7 +7,7 @@
 - **TypeScript 7 讓型別檢查失敗**:`vue-tsc` 3.4.1 還不支援 TypeScript 7,升上去 `npm run typecheck` 就壞。→ 固定在 6.x;`dependabot.yml` 已排除 TypeScript 大版本升級,等 `vue-tsc` 支援再手動升。(T-001)
 - **裝完套件沒有 commit 前檢查**:npm 11 預設不執行安裝腳本,`postinstall` 不會跑。→ `npm ci` 之後要再跑 `npm run setup`(產生型別、裝 commit 前檢查)。(T-001)
 - **commit 前檢查報 `Object.groupBy is not a function`**:終端機沒切到 Node 24 就 commit,lint-staged 會用系統的舊版 Node 跑 ESLint。→ commit 前先 `nvm use`(同一個 shell)。(T-002)
-- **Node 版本不夠**:Nuxt 4.7 與 wrangler 需要 Node 22.22 以上。→ 用 `.nvmrc` 的 24;`nvm use` 要在同一個 shell 裡接著跑指令,放進管線(`nvm use | tail`)會在子程序裡切換,後面的指令還是舊版。(T-001)
+- **Node 版本不夠**:Nuxt 4.7 與 wrangler 需要 Node 22.22 以上。→ 用 `.nvmrc` 的 24;`nvm use` 要在同一個 shell 裡接著跑指令,放進管線(`nvm use | tail`)會在子程序裡切換,後面的指令還是舊版。(T-001)用舊版跑打包版 e2e(`npm run test:e2e`)時,測試用的本機伺服器(wrangler)起不來,畫面只看到「Process from config.webServer was not able to start」,沒有任何測試執行。(T-016)
 
 ## 內容安全政策(CSP)
 
@@ -23,6 +23,8 @@
 - **開發模式的 e2e 點太快**:開發模式畫面接上互動(hydration)比打包版慢,測試一開頁就點會點空(按了沒反應、篩選沒套用)。→ spec 一律從 `tests/e2e/helpers/test.ts` 引入 `test`,它在 `goto`、`reload` 後等接上互動。(T-013)
 - **瀏覽器儲存停用時開發站整頁壞掉**:vue-router 開發版會載入 Vue 除錯工具,它一開始就讀 localStorage,儲存停用時丟錯、畫面不會接上互動;上線版沒有這個工具。→ 這類測試標 `buildOnly(STORAGE_BLOCKED_IN_DEV)`,只在打包版跑。(T-013)
 - **打包時每一頁都讀一次試算表**:每個預先產生的頁面在打包時各自呼叫 `/data/listings.json`,伺服器路由每次都重新讀試算表(T-003 時 7 頁讀 7 次)。詳情頁上百頁時會讀太多次、可能被 Google 限流或打包變慢。→ 已改(T-004):`server/services/prerender-once.ts` 讓打包期間同一個 key 只讀一次並重複使用,開發模式照舊每次重讀。(T-003)
+- **待審清單讀到上千列空列**:表單連結的待審清單,「通過」欄預先鋪了一整排勾選框,沒有人送出的列讀出來是「通過＝FALSE、時間戳記空白」(2026-12-15 正本約 990 列)。→ 時間戳記空白又沒勾通過的列當空列跳過(`shared/rules/review-writeback.ts` 的 `isBlank`);寫新的待審清單規則也要先跳過這種列,不要當成格式錯誤或寫狀態。(T-016)
+- **改表單題目後,已處理的舊列少一欄**:「已處理」是從待審清單整列搬過去的,欄位照搬當時的標題。表單新增或改名題目,待審清單會多一欄,已處理裡的舊列那欄是空的。→ 改表單題目時,已處理分頁也要加同名的欄位;打包是照標題名稱讀欄位,兩個分頁的標題要一致。(T-016)
 
 ## 打包設定
 
@@ -45,6 +47,12 @@
 - **手機連本機站測分享只會失敗**:系統分享 `navigator.share` 和剪貼簿 `navigator.clipboard` 只在 https(或 localhost)開放,手機用 `http://<電腦 IP>` 連本機站會拿不到,畫面出現「複製失敗」。→ 真手機測分享用預覽站(https)。(T-005)
 - **擋網路的測試偶爾失敗**:頁面上看得到的站內連結(例如頁首 logo)會先預先下載目標頁的資料;等頁面顯示後才擋網路,預先下載有時已經完成,換頁時就拿到資料,測不到「讀不到資料」。→ 擋網路一律在打開第一個頁面之前就裝好,只擋要測的那一頁的資料。(T-004)
 
+- **打包版全套 e2e 打在真資料上、大量失敗又跑很久**:`playwright.config.ts` 在本機會沿用已開著的 8787(`reuseExistingServer`),如果 8787 是給人看的本機預覽(讀正本試算表),測試就不會自己用範例資料打包,斷言全對不上、每條等到逾時。→ 跑 `npm run test:e2e` 前先 `lsof -nP -iTCP:8787 -sTCP:LISTEN`,有網站就先停掉。(T-017)
+
 ## Threads 嵌入
 
 - **嵌入框的發文時間跟詳情右下角差一天**:Threads 嵌入框顯示的是美西時間(例:台北 11/11 15:14 發的貼文,嵌入框寫「11月10日 下午11:14」)。詳情右下角的發文日是台北日期(整理的貼文用總表收錄日,匯入時就是發文日期),才是對的。→ 不要照嵌入框去改日期;要查實際時間,用貼文代碼換算(代碼轉成數字後右移 23 位,加 1314220021721 就是毫秒時間)。(T-007)
+
+## Google 表單
+
+- **預填網址在預覽頁沒作用**:表單編輯者用的預覽網址(`/forms/d/<編輯 id>/preview`)不吃 `entry.X=值` 預填,看起來像預填壞了。→ 測預填一律用發布後的填寫網址(`/forms/d/e/<填寫 id>/viewform`),也就是 GitHub 變數 `FORM_URL_REPORT`、`FORM_URL_POST` 的值。(T-017)

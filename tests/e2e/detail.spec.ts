@@ -174,20 +174,177 @@ test.describe('UI-05 詐騙警語與免責連結(需求 6)', () => {
   })
 })
 
-test.describe('UI-08 不收錄標記與檢舉入口(AC-10、需求 8)', () => {
-  test('原始碼有 noindex;有設定表單網址就有檢舉入口,新分頁開到該網址', async ({ page }) => {
+test.describe('UI-08 不收錄標記(AC-10)', () => {
+  test('原始碼有 noindex', async ({ page }) => {
     const html = fs.readFileSync(path.join(OUTPUT, 'p/SAMPLE01.html'), 'utf8')
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
     await mockThreads(page)
     await page.goto('/p/SAMPLE01')
     await expect(page.locator('section.warn')).toBeVisible()
-    // T-006 起 e2e 帶測試用表單網址;沒設定時隱藏改由單元測試 reportLink('') 守住
-    const report = page.getByRole('link', { name: '檢舉／這是我的貼文,申請下架' })
-    await expect(report).toHaveAttribute(
-      'href',
-      'https://docs.google.com/forms/d/e/TEST-REPORT/viewform',
-    )
-    await expect(report).toHaveAttribute('target', '_blank')
+  })
+})
+
+// T-017:卡片右上角「⋯」三項,開下架與檢舉表單並預填;e2e 帶測試用表單網址,siteUrl 用預設 https://popjio.com
+const MORE_LABEL = '這則的更多選項'
+const REPORT_BASE = 'https://docs.google.com/forms/d/e/TEST-REPORT/viewform'
+const ENTRY_TYPE = 'entry.912360268'
+const ENTRY_LISTING = 'entry.1338877597'
+const MORE_ITEMS = [
+  ['檢舉這則內容', '檢舉不當內容或疑似詐騙'],
+  ['申請下架這則', '下架我的貼文'],
+  ['申請修改這則', '修改我的貼文'],
+] as const
+const moreButton = (page: Page) =>
+  page.locator('.card-actions').getByRole('button', { name: MORE_LABEL })
+
+async function expectMoreMenu(page: Page, id: string) {
+  await moreButton(page).click()
+  const links = page.locator('#detail-more-menu a')
+  await expect(links).toHaveText(MORE_ITEMS.map(([label]) => label))
+  for (const [i, [, type]] of MORE_ITEMS.entries()) {
+    const link = links.nth(i)
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', /noopener/)
+    const url = new URL((await link.getAttribute('href'))!)
+    expect(`${url.origin}${url.pathname}`).toBe(REPORT_BASE)
+    expect(url.searchParams.get(ENTRY_TYPE)).toBe(type)
+    expect(url.searchParams.get(ENTRY_LISTING)).toBe(`https://popjio.com/p/${id}`)
+  }
+}
+
+test.describe('E2E-01 詳情頁右上角三個點有三項,各自預填(AC-2、AC-5)', () => {
+  test('SAMPLE01', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    await expectMoreMenu(page, 'SAMPLE01')
+  })
+})
+
+test.describe('E2E-02 三顆按鈕的順序是分享、收藏、更多', () => {
+  test('SAMPLE01', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    const labels = await page
+      .locator('.card-actions button')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))
+    expect(labels).toEqual(['分享', '收藏', MORE_LABEL])
+  })
+})
+
+test.describe('E2E-03 詐騙提醒下方的小字連結拿掉(需求 4)', () => {
+  test('SAMPLE01', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    await expect(page.locator('section.warn')).toBeVisible()
+    await expect(page.getByRole('link', { name: '檢舉／這是我的貼文,申請下架' })).toHaveCount(0)
+    await expect(page.locator('.report')).toHaveCount(0)
+  })
+})
+
+test.describe('E2E-04 選單 Esc 關閉、焦點回按鈕;點外面關閉', () => {
+  test('SAMPLE01', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    const button = moreButton(page)
+    const menu = page.locator('#detail-more-menu')
+    await button.click()
+    await expect(menu).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(button).toBeFocused()
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await button.click()
+    await expect(menu).toBeVisible()
+    await page.getByRole('heading', { name: '刊登內容' }).click()
+    await expect(menu).toBeHidden()
+  })
+})
+
+test.describe('E2E-05 點選單裡的項目後選單關閉、先跳提示框', () => {
+  test('申請下架這則', async ({ page, context }) => {
+    await mockThreads(page)
+    await context.route('https://docs.google.com/**', (route) => route.abort())
+    await page.goto('/p/SAMPLE01')
+    await moreButton(page).click()
+    await page.getByRole('link', { name: '申請下架這則' }).click()
+    await expect(page.locator('#detail-more-menu')).toBeHidden()
+    await expect(page.getByRole('dialog', { name: '要前往申請表單' })).toBeVisible()
+  })
+})
+
+test.describe('E2E-18 「⋯」三項先跳提示框,前往後帶入預填(AC-20)', () => {
+  test('檢舉這則內容 → 前往表單', async ({ page, context }) => {
+    await mockThreads(page)
+    await context.route('https://docs.google.com/**', (route) => route.abort())
+    await page.goto('/p/SAMPLE01')
+    await moreButton(page).click()
+    await page.getByRole('link', { name: '檢舉這則內容' }).click()
+    const dialog = page.getByRole('dialog', { name: '要前往申請表單' })
+    await expect(dialog).toBeVisible()
+    // 測試裡擋掉 Google,新分頁停在空白頁;改讀它送出的網址
+    const [request] = await Promise.all([
+      context.waitForEvent('request', (r) => r.url().startsWith('https://docs.google.com/')),
+      dialog.getByRole('button', { name: '前往表單' }).click(),
+    ])
+    const url = new URL(request.url())
+    expect(url.searchParams.get('entry.912360268')).toBe('檢舉不當內容或疑似詐騙')
+    expect(url.searchParams.get('entry.1338877597')).toBe('https://popjio.com/p/SAMPLE01')
+    await expect(dialog).toBeHidden()
+  })
+
+  test('先不要 → 不開新分頁、焦點回到「⋯」', async ({ page, context }) => {
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    await moreButton(page).click()
+    await page.getByRole('link', { name: '申請修改這則' }).click()
+    const dialog = page.getByRole('dialog', { name: '要前往申請表單' })
+    await expect(dialog).toBeVisible()
+    const pagesBefore = context.pages().length
+    await dialog.getByRole('button', { name: '先不要' }).click()
+    await expect(dialog).toBeHidden()
+    expect(context.pages().length).toBe(pagesBefore)
+    await expect(moreButton(page)).toBeFocused()
+  })
+})
+
+test.describe('E2E-06 手機版標籤不被三顆按鈕壓到(AC-12)', () => {
+  test('寬 360,SAMPLE01', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    const actions = (await page.locator('.card-actions').boundingBox())!
+    const tags = page.locator('.fields .tags > *')
+    const count = await tags.count()
+    let sameRow = 0
+    for (let i = 0; i < count; i++) {
+      const box = (await tags.nth(i).boundingBox())!
+      const overlapsRow = box.y < actions.y + actions.height && box.y + box.height > actions.y
+      if (!overlapsRow) continue
+      sameRow++
+      expect(box.x + box.width).toBeLessThanOrEqual(actions.x)
+    }
+    expect(sameRow).toBeGreaterThan(0)
+  })
+})
+
+test.describe('E2E-07 自助刊登那則也有三個點', () => {
+  test('S-20260920-090000', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto('/p/S-20260920-090000')
+    await expectMoreMenu(page, 'S-20260920-090000')
+  })
+})
+
+test.describe('E2E-10 離站提醒的文字指向右上角「⋯」', () => {
+  test('SAMPLE01', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto('/p/SAMPLE01')
+    await page.evaluate(() => localStorage.clear())
+    await page.getByRole('link', { name: MAIN_BUTTON }).click()
+    const dialog = page.getByRole('dialog', { name: LEAVE_TITLE })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('回來按右上角「⋯」檢舉')
+    await expect(dialog).not.toContainText('按「檢舉」')
   })
 })
 
@@ -520,11 +677,14 @@ test.describe('ERR-04 所有外部連結格式(AC-11、規格:安全)', () => {
     /^https:\/\/www\.threads\.com\/@[a-z0-9._]+\/post\/[A-Za-z0-9_-]+$/,
     /^https:\/\/www\.threads\.com\/@[a-z0-9._]+$/,
     /^https:\/\/www\.instagram\.com\/[a-z0-9._]+\/$/,
-    // AC-11:設定提供的表單網址除外(e2e 帶的測試值,見 playwright.config.ts)
-    /^https:\/\/docs\.google\.com\/forms\/d\/e\/TEST-REPORT\/viewform$/,
+    // AC-11:設定提供的表單網址除外(e2e 帶的測試值,見 playwright.config.ts);
+    // 詳情頁右上角「⋯」的三項會預填申請類型與是哪一則(T-017)
+    /^https:\/\/docs\.google\.com\/forms\/d\/e\/TEST-REPORT\/viewform(\?usp=pp_url&entry\.\d+=[^&]+&entry\.\d+=[^&]+)?$/,
   ]
 
   async function expectLinksValid(page: Page) {
+    // 選單裡的連結平常收著,打開後一起檢查
+    await page.getByRole('button', { name: '這則的更多選項' }).click()
     const links = page.locator('main a[href^="http"]')
     await expect(links.first()).toBeVisible()
     const info = await links.evaluateAll((els) =>

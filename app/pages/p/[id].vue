@@ -3,7 +3,13 @@
 <script setup lang="ts">
 import { describeDetail } from '#shared/rules/detail'
 import { typeLabel } from '#shared/rules/labels'
-import { accountLinks, contactLinks, reportLink, type AccountLink } from '#shared/rules/links'
+import {
+  accountLinks,
+  contactLinks,
+  listingPath,
+  reportLink,
+  type AccountLink,
+} from '#shared/rules/links'
 import { absoluteUrl } from '#shared/rules/seo'
 
 const route = useRoute()
@@ -102,6 +108,11 @@ function goBack() {
         <div class="card-actions">
           <CommonShareButton variant="icon" />
           <ListingFavoriteButton :id="listing.id" />
+          <DetailMoreMenu
+            v-if="reportUrl"
+            :form-url="reportUrl"
+            :listing-url="absoluteUrl(siteUrl, listingPath(listing.id))"
+          />
         </div>
         <DetailFields class="fields" :text="text" />
         <DetailSelfPost
@@ -138,12 +149,6 @@ function goBack() {
 
       <DetailContact :links="links" @leave="leave.request" />
       <DetailScamNotice />
-
-      <div v-if="reportUrl" class="report">
-        <a class="linkbtn" :href="reportUrl" target="_blank" rel="noopener noreferrer"
-          >檢舉／這是我的貼文,申請下架</a
-        >
-      </div>
 
       <DetailLeaveDialog
         :open="leave.state.value === 'open'"
@@ -194,12 +199,17 @@ function goBack() {
   top: var(--s2);
   right: var(--s2);
   display: flex;
-  gap: var(--s1);
+  gap: 0;
 }
 
-/* 讓出右上角兩顆按鈕的位置,標籤換行時不壓到按鈕 */
+/* 三顆圖示按鈕靠緊一點(使用者決定,2026-12-15):按鈕寬 34px、不留間距 */
+.card-actions :deep(.iconbtn) {
+  width: 34px;
+}
+
+/* 讓出右上角三顆按鈕的位置,標籤換行時不壓到按鈕 */
 .fields {
-  padding-right: 84px;
+  padding-right: 112px;
 }
 
 /* 卡片底部:左邊對方帳號(官方標誌+帳號,12px、粗體、無底線)、右邊發文日 11px(使用者決定,2026-12-15) */
@@ -233,10 +243,5 @@ function goBack() {
   font-size: 11px;
   color: var(--sub);
   flex: none;
-}
-
-.report {
-  display: flex;
-  justify-content: flex-end;
 }
 </style>

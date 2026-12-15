@@ -1,8 +1,9 @@
 # tests/
 
-- `unit/`:Vitest 單元測試(`npm run test:unit`)。`deploy-config.test.ts` 檢查部署設定:`popjio.com` 只綁在正式站、部署設定不另外寫正式網址。`layout.test.ts` 測斷點常數,`rules/` 下每個檔對應一份規則函式的測試(含 `pending.test.ts`:待審清單一列轉成刊登、送出時間轉 id、圖片格與貼文網址)(含 `labels.test.ts` 代碼查名稱)。`listing.test.ts` 測入口類型、細項、類別、縣市常數與總表欄位對照。
-  - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share`、`seo` 各一個測試檔。
-  - `server/sheet-source.test.ts`:範例資料日期換算、讀不到試算表的錯誤。
+- `unit/`:Vitest 單元測試(`npm run test:unit`)。`deploy-config.test.ts` 檢查部署設定:`popjio.com` 只綁在正式站、部署設定不另外寫正式網址、沒有每天自動更新、審核寫回只在正式站部署之後。`copy.test.ts` 檢查網站文字與產品規劃沒有寫固定天數。`layout.test.ts` 測斷點常數,`rules/` 下每個檔對應一份規則函式的測試(含 `pending.test.ts`:待審清單一列轉成刊登、送出時間轉 id、圖片格與貼文網址)(含 `labels.test.ts` 代碼查名稱)。`listing.test.ts` 測入口類型、細項、類別、縣市常數與總表欄位對照。
+  - `rules/`:`date`、`account`、`text`、`permalink`、`sheet`、`parse`、`publish`、`summary`、`filter`、`listing-card`、`listings-view`、`links`(含 `contactButtons`、`isListingPath`)、`detail`、`leave-confirm`、`id-list`、`favorites`、`share`、`seo`、`review-writeback`(審核寫回:每列該寫的狀態、對試算表要做的操作、清單格式檢查)各一個測試檔;`sheet-merge` 另測 `quoteSheet`、`parseUpdatedRows`。
+  - `server/sheet-source.test.ts`:範例資料日期換算、讀不到試算表的錯誤、缺分頁與找不到「已處理」。
+  - `server/review-writeback-file.test.ts`:有設定路徑才寫審核寫回清單檔。
   - `server/prerender-once.test.ts`:打包期間只跑一次、失敗重用、非打包每次都跑。
   - `server/image-convert.test.ts`:轉檔縮到長邊 1200、拿掉照片資訊、不是圖片的處理。
   - `server/self-images.test.ts`:範例資料的圖片下載、雲端硬碟回錯誤或逾時時進跳過清單。

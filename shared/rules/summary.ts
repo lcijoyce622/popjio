@@ -25,6 +25,7 @@ export function formatSummary(summary: BuildSummary): string {
     `- 讀到 ${summary.read} 列,上架 ${summary.listed} 則`,
     `- 沒放上網站:未上架 ${summary.notActive} 則、排除名單 ${summary.blocked} 則`,
   ]
+  summary.warnings.forEach((w) => lines.push(`- 提醒:${w}`))
   if (summary.skipped.length === 0) {
     lines.push('- 沒有跳過的列')
   } else {

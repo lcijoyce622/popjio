@@ -9,7 +9,12 @@ import {
   FEE_MAX_LENGTH,
 } from './listing'
 
-export const SHEET_NAMES = { main: '總表', blocklist: '排除名單', pending: '待審清單' } as const
+export const SHEET_NAMES = {
+  main: '總表',
+  blocklist: '排除名單',
+  pending: '待審清單',
+  processed: '已處理',
+} as const
 
 export interface SheetColumn {
   header: string
@@ -67,6 +72,35 @@ export const PENDING_COLUMNS: readonly SheetColumn[] = [
   pending(FORM_QUESTIONS.approvedAt, 'approvedAt'),
   pending(FORM_QUESTIONS.rejectReason, 'rejectReason'),
 ]
+
+// 審核狀態寫回(T-016):待審清單、已處理的「狀態」欄由程式寫
+export const REVIEW_STATUS = {
+  waiting: '待審核',
+  listed: '已上架',
+  rejected: '已退回',
+  unlisted: '已下架',
+} as const
+
+export const reviewSkippedStatus = (reason: string): string => `沒上架:${reason}`
+
+// 待審清單多的一欄、已處理多的兩欄(已處理其他欄跟待審清單一樣)
+export const PENDING_STATUS_HEADER = '狀態'
+export const PROCESSED_EXTRA_HEADERS = { status: '狀態', listedOn: '上架日期' } as const
+
+// 打包時讀每列目前的狀態,寫回時比對有沒有變;都選填
+export const REVIEW_STATE_COLUMNS: readonly SheetColumn[] = [
+  { header: PROCESSED_EXTRA_HEADERS.status, field: 'reviewStatus', required: false },
+  { header: PROCESSED_EXTRA_HEADERS.listedOn, field: 'listedOn', required: false },
+]
+
+export const BLOCKED_REASON = '帳號在排除名單'
+export const NOT_LISTED_REASON = '沒放上網站'
+export const PROCESSED_MISSING_WARNING = '找不到「已處理」分頁,這次當成沒有已處理的列'
+export const WRITEBACK_FILE_WARNING = '寫回清單沒寫成,這次不會寫回試算表'
+export const duplicateOfProcessed = (row: number): string => `跟已處理第 ${row} 列重複`
+export const UNIDENTIFIED_REASON = '時間戳記看不懂,無法寫回'
+export const ROW_NOT_FOUND_REASON = '找不到這列'
+export const rowAmbiguousReason = (count: number): string => `同一個時間戳記有 ${count} 列`
 
 export const LISTING_STATUS = ['待審', '上架', '退回', '已下架', '失效'] as const
 export const ACTIVE_STATUS = '上架'

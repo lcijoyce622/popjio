@@ -15,6 +15,8 @@ const ID = {
   blocked: 'S-20261001-140000', // 第 7 列:排除名單
   phone: 'S-20261001-150000', // 第 8 列:說明含電話
   oneImage: 'S-20261001-160000', // 第 9 列:找學生、一張圖
+  processedListed: 'S-20260920-090000', // 已處理 A:勾通過
+  processedOff: 'S-20260921-090000', // 已處理 B:取消勾選
 } as const
 
 const card = (page: Page, id: string) =>
@@ -35,13 +37,27 @@ test.describe('E2E-01 通過的自助刊登出現在網站(AC-2)', () => {
     expect(item.listedAt).toBe(approvedOn)
     await page.goto('/model')
     // 卡片底部:帳號與發文日(送出表單那天,AC-16)
-    await expect(card(page, ID.model)).toContainText('@abc.def')
+    // E2E-19(T-017):帳號前面有官方標誌,不帶 @
+    await expect(card(page, ID.model).locator('.account')).toContainText('abc.def')
+    await expect(card(page, ID.model).locator('.account')).not.toContainText('@')
+    await expect(card(page, ID.model).locator('.account .brand')).not.toHaveCount(0)
     await expect(card(page, ID.model).locator('.posted')).toHaveText('2026/10/01')
     await card(page, ID.model).locator('a[href^="/p/"]').click()
     await expect(page).toHaveURL(`/p/${ID.model}`)
     await expect(page.locator('.post-card .head .badge.info')).toContainText(['自助刊登'])
     // 詳情右下角也是送出表單那天,不是通過日期(AC-16,使用者決定 2026-12-15)
     await expect(page.locator('.post-card .posted')).toHaveText('2026/10/01')
+  })
+})
+
+test.describe('T-016 E2E-01 已處理裡勾通過的有詳情頁、取消勾選的沒有(AC-5、AC-6)', () => {
+  test('/p/<A>、/p/<B>', async ({ page }) => {
+    await mockThreads(page)
+    await page.goto(`/p/${ID.processedListed}`)
+    await expect(page.locator('.post-card')).toContainText('已處理範例:週末美甲小班課')
+    await expect(page.locator('.post-card .head .badge.info')).toContainText(['自助刊登'])
+    await page.goto(`/p/${ID.processedOff}`)
+    await expect(page.getByText('這則已下架', { exact: true })).toBeVisible()
   })
 })
 

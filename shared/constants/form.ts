@@ -65,6 +65,51 @@ export const IMAGE_MAX_MB = IMAGE_LIMITS.maxBytes / 1024 / 1024
 
 // 待審清單「通過」勾選框打勾時讀到的文字
 export const APPROVED_VALUE = 'TRUE'
+export const UNAPPROVED_VALUE = 'FALSE'
+
+// 待審清單「退回原因」下拉的四個選項(寫回搬到已處理時照設下拉)
+export const SELF_REJECT_REASONS = [
+  '帳號查不到',
+  '帳號太新或沒有內容',
+  '內容不符',
+  '疑似詐騙',
+] as const
 
 // 自助刊登圖片在網站上的路徑開頭
 export const SELF_IMAGE_PREFIX = '/images/self/'
+
+// 下架與檢舉表單:題目代號與選項文字要跟線上表單一致(換表單時代號會變,見 docs/operations.md 第 13 段)
+export const REPORT_FORM = {
+  entries: { type: 'entry.912360268', listing: 'entry.1338877597' },
+  types: { report: '檢舉不當內容或疑似詐騙', takedown: '下架我的貼文', edit: '修改我的貼文' },
+  menu: [
+    { kind: 'report', label: '檢舉這則內容' },
+    { kind: 'takedown', label: '申請下架這則' },
+    { kind: 'edit', label: '申請修改這則' },
+  ],
+} as const
+export type ReportKind = keyof typeof REPORT_FORM.types
+
+// 前往 Google 表單前的提示框文字(T-017);每次點都跳
+export const FORM_LEAVE = {
+  post: {
+    title: '要前往刊登表單',
+    items: [
+      '會開新分頁到 Google 表單，要登入 Google 才能填。',
+      '填類型、類別、地區和一段說明，留下你的 Threads 或 IG 帳號。',
+      '我們看過才會上架，通常在每週更新時出現。',
+    ],
+  },
+  report: {
+    title: '要前往申請表單',
+    items: [
+      '會開新分頁到 Google 表單，要登入 Google 才能填。',
+      '「是哪一則」和申請類型已經幫你填好。',
+      '我們會盡快處理。',
+    ],
+  },
+  note: '網站上不會顯示你的 Google 信箱。',
+  cancel: '先不要',
+  go: '前往表單',
+} as const
+export type FormLeaveKind = 'post' | 'report'

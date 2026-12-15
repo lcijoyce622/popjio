@@ -4,8 +4,6 @@ on:
   push:
     branches: [main, dev]
   workflow_dispatch:
-  schedule:
-    - cron: '10 16 * * *'
 
 concurrency:
   group: deploy-${{ github.ref_name }}
@@ -40,7 +38,9 @@ jobs:
         env:
           NUXT_SHEET_ID: ${{ secrets.SHEET_ID }}
           NUXT_GOOGLE_SA_READONLY_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}
+          NUXT_PUBLIC_FORM_URL_REPORT: ${{ vars.FORM_URL_REPORT }}
           NUXT_PUBLIC_FORM_URL_POST: ${{ vars.FORM_URL_POST }}
+          REVIEW_WRITEBACK_PATH: ${{ runner.temp }}/review-writeback.json
       - name: 測試站不給搜尋引擎收錄
         if: github.ref_name == 'dev'
         run: |
@@ -52,6 +52,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # 部署成功才跑(前一步失敗時這步不會執行);照打包時算好的清單寫回試算表狀態
+      - name: 寫回審核狀態(正式站)
+        if: github.ref_name == 'main'
+        run: npx tsx tools/ops/review-writeback.ts --plan "$RUNNER_TEMP/review-writeback.json"
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_READONLY_JSON }}
       - name: 部署到 Cloudflare(預覽站)
         if: github.ref_name != 'main'
         run: npx wrangler deploy --env "" --name popjio-dev

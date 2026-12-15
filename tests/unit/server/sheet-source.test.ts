@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { BLOCKLIST_COLUMNS, MAIN_COLUMNS } from '../../../shared/constants/sheet'
+import { BLOCKLIST_COLUMNS, MAIN_COLUMNS, PENDING_COLUMNS } from '../../../shared/constants/sheet'
 import { addDays, toTaipeiDate } from '../../../shared/rules/date'
-import { mapSheets, parseServiceAccountKey, readSheet } from '../../../server/services/sheet-source'
+import {
+  mapSheets,
+  parseServiceAccountKey,
+  pickSheetRanges,
+  readSheet,
+} from '../../../server/services/sheet-source'
 
 const NOW = new Date('2026-12-11T04:00:00Z')
 
@@ -59,10 +64,55 @@ describe('T-007 UNIT-24 範例資料有待審清單(AC-1)', () => {
 describe('T-007 ERR-01 待審清單分頁不存在(規格:錯誤)', () => {
   it('空表 → SHEET_FORMAT「待審清單沒有標題列」', () => {
     expect(
-      mapSheets([MAIN_COLUMNS.map((c) => c.header)], [BLOCKLIST_COLUMNS.map((c) => c.header)], []),
+      mapSheets(
+        [MAIN_COLUMNS.map((c) => c.header)],
+        [BLOCKLIST_COLUMNS.map((c) => c.header)],
+        [],
+        null,
+      ),
     ).toEqual({
       ok: false,
       error: { code: 'SHEET_FORMAT', message: '待審清單沒有標題列' },
+    })
+  })
+})
+
+// T-016:已處理分頁
+const mainTable = [MAIN_COLUMNS.map((c) => c.header)]
+const blocklistTable = [BLOCKLIST_COLUMNS.map((c) => c.header)]
+const pendingHeader = PENDING_COLUMNS.map((c) => c.header)
+const pendingTable = [pendingHeader]
+
+describe('T-016 UNIT-09 打包讀到已處理分頁(AC-5)', () => {
+  it('標題列加一列資料 → rows.processed 一列、沒有提醒', () => {
+    const row = pendingHeader.map((h) => (h === '時間戳記' ? '2026/12/08 上午 10:00:00' : ''))
+    const processed = [
+      [...pendingHeader, '狀態', '上架日期'],
+      [...row, '已上架', '2026-12-08'],
+    ]
+    const result = mapSheets(mainTable, blocklistTable, pendingTable, processed)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.rows.processed).toHaveLength(1)
+    expect(result.warnings).toEqual([])
+  })
+})
+
+describe('T-016 UNIT-10 已處理分頁不存在 → 照常、提醒一行(AC-7)', () => {
+  it('processed 是 null', () => {
+    const result = mapSheets(mainTable, blocklistTable, pendingTable, null)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.rows.processed).toEqual([])
+    expect(result.warnings).toEqual(['找不到「已處理」分頁,這次當成沒有已處理的列'])
+  })
+})
+
+describe('T-016 ERR-01 必要分頁缺 → 打包失敗、說缺哪個(規格:錯誤)', () => {
+  it('缺待審清單', () => {
+    expect(pickSheetRanges(['總表', '排除名單'])).toEqual({
+      ok: false,
+      error: { code: 'SHEET_FORMAT', message: '找不到分頁「待審清單」' },
     })
   })
 })

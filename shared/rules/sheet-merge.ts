@@ -162,3 +162,16 @@ export function columnLetter(index: number): string {
   }
   return letters
 }
+
+// 分頁名放進 A1 範圍時加單引號,名稱裡的單引號重複一次
+export function quoteSheet(sheet: string): string {
+  return `'${sheet.replace(/'/g, "''")}'`
+}
+
+// 試算表 append 回應的 updatedRange(例如 '已處理'!A12:AN14)取起訖列號;看不懂回 null
+export function parseUpdatedRows(range: string): [number, number] | null {
+  const match = /!([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(range)
+  if (!match) return null
+  const start = Number(match[2])
+  return [start, match[4] ? Number(match[4]) : start]
+}

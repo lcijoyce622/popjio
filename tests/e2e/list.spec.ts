@@ -106,13 +106,13 @@ test.describe('ACT-06 沒結果與清除篩選(AC-7)', () => {
 })
 
 test.describe('ACT-07 一次 20 則、滑到底再 20 則(AC-9)', () => {
-  test('20 → 40 → 50', async ({ page }) => {
+  test('20 → 40 → 51', async ({ page }) => {
     await page.goto('/course')
     await expect(cards(page)).toHaveCount(20)
     await scrollToBottom(page)
     await expect(cards(page)).toHaveCount(40)
     await scrollToBottom(page)
-    await expect(cards(page)).toHaveCount(50)
+    await expect(cards(page)).toHaveCount(51)
   })
 })
 
@@ -273,7 +273,9 @@ test.describe('UI-04 卡片欄位(AC-11)', () => {
     await expect(card('LIST020').locator('.badge.new')).toHaveCount(0)
     // 帳號在左下、發文日(年/月/日)在右下
     const foot = card('LIST001').locator('.foot')
-    await expect(foot.locator('.account')).toHaveText('@sample.list001')
+    // E2E-19(T-017):帳號前面有官方標誌,不帶 @
+    await expect(foot.locator('.account')).toHaveText('sample.list001')
+    await expect(foot.locator('.account svg.brand')).toHaveCount(1)
     await expect(foot.locator('.posted')).toHaveText(/^\d{4}\/\d{2}\/\d{2}$/)
     const box = async (sel: string) =>
       card('LIST001')

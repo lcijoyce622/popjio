@@ -1,5 +1,12 @@
 import { APPROVED_VALUE } from '../constants/form'
-import { ACTIVE_STATUS, LISTING_STATUS, SHEET_NAMES, SKIP_REASONS } from '../constants/sheet'
+import {
+  ACTIVE_STATUS,
+  BLOCKED_REASON,
+  LISTING_STATUS,
+  SHEET_NAMES,
+  SKIP_REASONS,
+  duplicateOfProcessed,
+} from '../constants/sheet'
 import type {
   BuildSummary,
   ImageRequest,
@@ -12,7 +19,7 @@ import type {
 import { normalizeAccount } from './account'
 import { toTaipeiDate } from './date'
 import { parseMainRow } from './parse'
-import { parsePendingRow, selfImagePath } from './pending'
+import { parsePendingRow, parseSubmittedAt, selfImagePath, selfListingId } from './pending'
 import { parsePermalink } from './permalink'
 
 function blockedAccounts(rows: SheetRecord[]): Set<string> {
@@ -31,7 +38,7 @@ function isBlocked(listing: Listing, blocked: Set<string>): boolean {
 }
 
 // 只放「上架、格式合格、id 不重複、帳號不在排除名單」的列;內容不到期
-// 總表之後處理待審清單(勾通過、沒填退回原因的列);兩邊 id 前綴不同,不會撞
+// 總表之後處理已處理、待審清單(勾通過、沒填退回原因的列);總表跟表單兩邊 id 前綴不同,不會撞
 export function buildListingsFile(input: { rows: SheetRows; now: Date }): {
   file: ListingsFile
   summary: BuildSummary
@@ -51,6 +58,8 @@ export function buildListingsFile(input: { rows: SheetRows; now: Date }): {
     blocked: 0,
     skipped,
     partialSkipped,
+    blockedRows: [],
+    warnings: [],
   }
 
   // id 重複、排除名單、放進資料檔:兩個分頁同一套;回 true 表示放進去了
@@ -63,6 +72,7 @@ export function buildListingsFile(input: { rows: SheetRows; now: Date }): {
     firstRowById.set(listing.id, row)
     if (isBlocked(listing, blocked)) {
       summary.blocked += 1
+      summary.blockedRows.push({ sheet, row, id: listing.id, reason: BLOCKED_REASON })
       return false
     }
     items.push(listing)
@@ -91,37 +101,62 @@ export function buildListingsFile(input: { rows: SheetRows; now: Date }): {
     accept(result.listing, mainSheet, record.row)
   }
 
-  const pendingSheet = SHEET_NAMES.pending
-  for (const record of input.rows.pending) {
-    const approved = (record.values.approved ?? '').trim() === APPROVED_VALUE
-    // 腳本預先放了勾選框的空列:時間戳記空白、沒勾通過,不算讀到
-    if ((record.values.submittedAt ?? '').trim() === '' && !approved) continue
-    summary.read += 1
-    if (!approved || (record.values.rejectReason ?? '').trim() !== '') {
-      summary.notActive += 1
-      continue
-    }
+  const idOf = (record: SheetRecord): string | null => {
+    const parsed = parseSubmittedAt(record.values.submittedAt ?? '')
+    return parsed ? selfListingId(parsed) : null
+  }
+  // 已處理裡每個 id 在第幾列(不管有沒有勾通過):待審清單有同一筆時,網站只認已處理那份
+  const processedRowById = new Map<string, number>()
+  for (const record of input.rows.processed) {
+    const id = idOf(record)
+    if (id !== null && !processedRowById.has(id)) processedRowById.set(id, record.row)
+  }
 
-    const result = parsePendingRow(record, pendingSheet, today)
-    if (!result.ok) {
-      skipped.push(result.skipped)
-      continue
-    }
-    const { listing } = result
-    if (!accept(listing, pendingSheet, record.row)) continue
+  // 已處理、待審清單同一套:勾通過、沒填退回原因的列才放進資料檔
+  function publishFormRows(records: SheetRecord[], sheet: string) {
+    for (const record of records) {
+      const approved = (record.values.approved ?? '').trim() === APPROVED_VALUE
+      // 腳本預先放了勾選框的空列:時間戳記空白、沒勾通過,不算讀到
+      if ((record.values.submittedAt ?? '').trim() === '' && !approved) continue
+      summary.read += 1
+      if (sheet === SHEET_NAMES.pending) {
+        const id = idOf(record)
+        const twinRow = id === null ? undefined : processedRowById.get(id)
+        if (twinRow !== undefined) {
+          skipped.push({ sheet, row: record.row, id, reason: duplicateOfProcessed(twinRow) })
+          continue
+        }
+      }
+      if (!approved || (record.values.rejectReason ?? '').trim() !== '') {
+        summary.notActive += 1
+        continue
+      }
 
-    if (result.postProblem !== null) {
-      partialSkipped.push({
-        sheet: pendingSheet,
-        row: record.row,
-        id: listing.id,
-        reason: result.postProblem,
+      const result = parsePendingRow(record, sheet, today)
+      if (!result.ok) {
+        skipped.push(result.skipped)
+        continue
+      }
+      const { listing } = result
+      if (!accept(listing, sheet, record.row)) continue
+
+      if (result.postProblem !== null) {
+        partialSkipped.push({
+          sheet,
+          row: record.row,
+          id: listing.id,
+          reason: result.postProblem,
+        })
+      }
+      result.imageFileIds.forEach((fileId, i) => {
+        imageRequests.push({ id: listing.id, index: i + 1, fileId, row: record.row, sheet })
       })
     }
-    result.imageFileIds.forEach((fileId, i) => {
-      imageRequests.push({ id: listing.id, index: i + 1, fileId, row: record.row })
-    })
   }
+
+  // 已處理先、待審清單後:同一個 id 以已處理為準
+  publishFormRows(input.rows.processed, SHEET_NAMES.processed)
+  publishFormRows(input.rows.pending, SHEET_NAMES.pending)
 
   const updatedOn = items.reduce<string | null>(
     (latest, item) => (latest === null || item.listedAt > latest ? item.listedAt : latest),

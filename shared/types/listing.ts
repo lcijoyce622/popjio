@@ -57,6 +57,8 @@ export interface ImageRequest {
   index: number
   fileId: string
   row: number
+  // 這列在哪個分頁(待審清單或已處理),摘要寫跳過原因用
+  sheet: string
 }
 
 export interface BuildError {
@@ -74,9 +76,34 @@ export interface SheetRows {
   main: SheetRecord[]
   blocklist: SheetRecord[]
   pending: SheetRecord[]
+  // 已處理(審完搬過來的自助刊登);分頁不存在時是空陣列
+  processed: SheetRecord[]
+  // 待審清單、已處理每列目前的「狀態」「上架日期」(欄位名 reviewStatus、listedOn),寫回時比對有沒有變
+  reviewState: { pending: SheetRecord[]; processed: SheetRecord[] }
 }
 
-export type SheetResult = { ok: true; rows: SheetRows } | { ok: false; error: BuildError }
+// warnings:不擋打包、但要寫進摘要的提醒(例如找不到「已處理」分頁)
+export type SheetResult =
+  { ok: true; rows: SheetRows; warnings: string[] } | { ok: false; error: BuildError }
+
+export type ReviewSheet = 'pending' | 'processed'
+
+// 寫回清單一筆:status = 只寫狀態;move = 搬到已處理;dropLeftover = 上次搬到一半留下的,刪掉待審清單那列
+export interface ReviewWritebackEntry {
+  sheet: ReviewSheet
+  id: string
+  row: number
+  action: 'status' | 'move' | 'dropLeftover'
+  status: string
+  listedOn: string | null
+}
+
+// 打包時算好、正式站部署成功後照著寫回試算表;只放分頁、列號、id、狀態、日期
+export interface ReviewWritebackPlan {
+  builtOn: string
+  entries: ReviewWritebackEntry[]
+  unidentified: { sheet: ReviewSheet; row: number; reason: string }[]
+}
 
 export interface BuildSummary {
   read: number
@@ -86,6 +113,10 @@ export interface BuildSummary {
   skipped: SkippedRow[]
   // 那則上架了、但圖片或貼文沒放上網站的(原因前面帶「第 N 張:」或「貼文:」)
   partialSkipped: SkippedRow[]
+  // 排除名單擋下的列(寫回時當成沒上架的原因)
+  blockedRows: SkippedRow[]
+  // 不擋打包的提醒,摘要每則一行
+  warnings: string[]
 }
 
 export interface ListFilters {

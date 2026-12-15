@@ -29,11 +29,7 @@ usePageSeo({ title: '免責聲明', description: DISCLAIMER_DESCRIPTION })
 
     <InfoCard title="五、檢舉與下架">
       <p>
-        發現不實、冒用或不當內容,或你是原貼文作者想下架,可在每則刊登下方申請,也可以到「<NuxtLink
-          class="linkbtn"
-          to="/about"
-          >收錄與下架</NuxtLink
-        >」填表,平台會在三天內處理。
+        發現不實、冒用或不當內容，或你是原貼文作者想下架，可到那則刊登右上角的「⋯」申請，平台會盡快處理。
       </p>
     </InfoCard>
 
