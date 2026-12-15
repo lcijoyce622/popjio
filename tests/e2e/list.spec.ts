@@ -106,13 +106,13 @@ test.describe('ACT-06 沒結果與清除篩選(AC-7)', () => {
 })
 
 test.describe('ACT-07 一次 20 則、滑到底再 20 則(AC-9)', () => {
-  test('20 → 40 → 50', async ({ page }) => {
+  test('20 → 40 → 51', async ({ page }) => {
     await page.goto('/course')
     await expect(cards(page)).toHaveCount(20)
     await scrollToBottom(page)
     await expect(cards(page)).toHaveCount(40)
     await scrollToBottom(page)
-    await expect(cards(page)).toHaveCount(50)
+    await expect(cards(page)).toHaveCount(51)
   })
 })
 

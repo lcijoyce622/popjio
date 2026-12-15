@@ -13,8 +13,8 @@ vi.mock('google-auth-library', () => ({
 describe('T-007 UNIT-23 範例資料的圖片下載(AC-10)', () => {
   it('第 1 張進 Map,第 2 張讀不到進跳過', async () => {
     const { images, skipped } = await loadSelfImages({ source: 'sample', credentialsJson: '' }, [
-      { id: 'S-1', index: 1, fileId: 'SAMPLEIMG1', row: 2 },
-      { id: 'S-1', index: 2, fileId: 'NOPEIMG000', row: 2 },
+      { id: 'S-1', index: 1, fileId: 'SAMPLEIMG1', row: 2, sheet: '待審清單' },
+      { id: 'S-1', index: 2, fileId: 'NOPEIMG000', row: 2, sheet: '待審清單' },
     ])
     expect(images.has('/images/self/S-1-1.jpg')).toBe(true)
     expect(skipped).toEqual([
@@ -44,9 +44,9 @@ describe('T-007 ERR-03 雲端硬碟回錯誤或逾時(規格:錯誤)', () => {
         }),
       },
       [
-        { id: 'S-1', index: 1, fileId: 'FILE403XXX', row: 2 },
-        { id: 'S-1', index: 2, fileId: 'FILEBIGXXX', row: 2 },
-        { id: 'S-1', index: 3, fileId: 'FILETIMEXX', row: 2 },
+        { id: 'S-1', index: 1, fileId: 'FILE403XXX', row: 2, sheet: '待審清單' },
+        { id: 'S-1', index: 2, fileId: 'FILEBIGXXX', row: 2, sheet: '待審清單' },
+        { id: 'S-1', index: 3, fileId: 'FILETIMEXX', row: 2, sheet: '待審清單' },
       ],
       fakeFetch,
     )

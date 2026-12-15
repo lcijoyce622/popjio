@@ -47,6 +47,7 @@
 | 詳情頁要打包哪些網址 | 由列表頁 `app/pages/[type]/index.vue` 在打包時登記;列表頁改名或不打包,詳情頁會整批消失而不報錯,由 `tests/e2e/detail.spec.ts` 的 STATE-02「每一則都有產生頁面」守住 | — |
 | 打包用的範例資料 | `server/sample/` | 小寫檔名 |
 | 營運指令 | `tools/ops/` | 指令名 |
+| 打包後寫回試算表(正式站部署成功後執行) | `tools/ops/`;要寫什麼由打包時用 `shared/rules/` 算好、`server/services/` 寫成檔案交過去 | 指令名 |
 | 打包產生的圖片(自助刊登的圖) | `server/routes/images/`;圖片網址由列表頁 `app/pages/[type]/index.vue` 一起登記,因為打包工具只從網頁讀要產生的網址 | 輸出的路徑 |
 
 ## 共用的寫法

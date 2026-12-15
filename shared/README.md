@@ -20,7 +20,8 @@
 - `rules/sheet.ts`:`mapSheetTable`(試算表儲存格依標題轉成列)。
 - `rules/parse.ts`:`parseMainRow`(總表一列轉成刊登)。
 - `rules/pending.ts`:待審清單(表單回應)一列轉成刊登:`parseSubmittedAt`(送出時間)、`selfListingId`(`S-` 加送出時間)、`parseDriveFileIds`(圖片格取雲端硬碟檔案代碼,最多 5 個)、`parsePendingRow`(逐欄檢查,貼文網址要跟 Threads 帳號同一人);另有 `selfImagePath`、`isSelfImageFile`(圖片網址與檔名格式)。
-- `rules/publish.ts`:`buildListingsFile`(狀態、排除名單、id 重複,讀總表與待審清單,產生資料檔、摘要與要下載的圖 `imageRequests`)、`attachImages`(把下載好的圖放進對應那則)。
+- `rules/publish.ts`:`buildListingsFile`(狀態、排除名單、id 重複,讀總表、已處理與待審清單,產生資料檔、摘要與要下載的圖 `imageRequests`)、`attachImages`(把下載好的圖放進對應那則)。
+- `rules/review-writeback.ts`:審核寫回(T-016):`computeReviewWriteback`(打包時算每列該寫的狀態、要不要搬到已處理)、`planSheetOps`(寫回當下依目前分頁內容,算出要補的標題、要寫的格、要加到已處理的列、要刪的列號)。
 - `rules/summary.ts`:`formatSummary`、`formatBuildError`(執行摘要文字)。
 - `rules/filter.ts`:列表篩選與排序(`filterListings`、`sortListings`、`latestPerType`:四種入口各取最新一則)、網址參數與篩選條件互轉(`parseListQuery`、`toListQuery`、`sharedQuery`)、`isNew`(是否本週新增)、`filterSubtypes`(各入口可選的細項,只有找空間有)。
 - `rules/labels.ts`:代碼查中文名稱(`typeLabel`、`subtypeLabel`、`categoryLabel`、`countyLabel`)、`toListingType`(網址參數轉入口代碼,不合法回 null)。

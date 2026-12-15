@@ -31,7 +31,16 @@ function post(account: string, code: string): string {
 }
 
 function build(main: SheetRecord[], blocklist: SheetRecord[] = [], now = NOW) {
-  return buildListingsFile({ rows: { main, blocklist, pending: [] }, now })
+  return buildListingsFile({
+    rows: {
+      main,
+      blocklist,
+      pending: [],
+      processed: [],
+      reviewState: { pending: [], processed: [] },
+    },
+    now,
+  })
 }
 
 const LISTING_KEYS = [
@@ -217,7 +226,16 @@ function pendingRow(n: number, overrides: Record<string, string> = {}): SheetRec
 }
 
 function buildPending(pending: SheetRecord[], blocklist: SheetRecord[] = []) {
-  return buildListingsFile({ rows: { main: [], blocklist, pending }, now: NOW })
+  return buildListingsFile({
+    rows: {
+      main: [],
+      blocklist,
+      pending,
+      processed: [],
+      reviewState: { pending: [], processed: [] },
+    },
+    now: NOW,
+  })
 }
 
 describe('T-007 待審清單', () => {
@@ -289,9 +307,9 @@ describe('T-007 待審清單', () => {
     ])
     const id = 'S-20261211-153045'
     const requests = [
-      { id, index: 1, fileId: 'AAAAAAAAA1', row: 2 },
-      { id, index: 2, fileId: 'AAAAAAAAA2', row: 2 },
-      { id, index: 3, fileId: 'AAAAAAAAA3', row: 2 },
+      { id, index: 1, fileId: 'AAAAAAAAA1', row: 2, sheet: '待審清單' },
+      { id, index: 2, fileId: 'AAAAAAAAA2', row: 2, sheet: '待審清單' },
+      { id, index: 3, fileId: 'AAAAAAAAA3', row: 2, sheet: '待審清單' },
     ]
     const images = new Map([
       [`/images/self/${id}-1.jpg`, { width: 1200, height: 900 }],
@@ -308,5 +326,75 @@ describe('T-007 待審清單', () => {
     expect(result.items[1]?.images).toEqual([])
     expect(result.items[1]).toEqual(file.items[1])
     expect(file.items[0]?.images).toEqual([])
+  })
+})
+
+// T-016 已處理分頁
+function buildBoth(
+  processed: SheetRecord[],
+  pending: SheetRecord[] = [],
+  blocklist: SheetRecord[] = [],
+) {
+  return buildListingsFile({
+    rows: { main: [], blocklist, pending, processed, reviewState: { pending: [], processed: [] } },
+    now: NOW,
+  })
+}
+
+describe('T-016 已處理分頁', () => {
+  it('UNIT-11 已處理裡勾通過的列照常上架、id 不變(AC-5)', () => {
+    const { file } = buildBoth([pendingRow(2, { submittedAt: '2026/12/08 上午 10:00:00' })])
+    const item = file.items.find((i) => i.id === 'S-20261208-100000')
+    expect(item).toBeDefined()
+    expect(item?.source).toBe('self')
+  })
+
+  it('UNIT-12 同 id 在兩個分頁只上架一次、以已處理為準(AC-8)', () => {
+    const same = { submittedAt: '2026/12/08 上午 10:00:00' }
+    const { file, summary } = buildBoth([pendingRow(2, same)], [pendingRow(2, same)])
+    expect(file.items.filter((i) => i.id === 'S-20261208-100000').length).toBe(1)
+    expect(summary.skipped).toContainEqual({
+      sheet: '待審清單',
+      row: 2,
+      id: 'S-20261208-100000',
+      reason: '跟已處理第 2 列重複',
+    })
+  })
+
+  it('UNIT-12 已處理那份取消勾選、待審清單副本勾通過 → 不上架、摘要提醒(AC-8,改動審查)', () => {
+    const same = { submittedAt: '2026/12/08 上午 10:00:00' }
+    const { file, summary } = buildBoth(
+      [pendingRow(2, { ...same, approved: '' })],
+      [pendingRow(5, same)],
+    )
+    expect(file.items.filter((i) => i.id === 'S-20261208-100000').length).toBe(0)
+    expect(summary.skipped).toContainEqual({
+      sheet: '待審清單',
+      row: 5,
+      id: 'S-20261208-100000',
+      reason: '跟已處理第 2 列重複',
+    })
+  })
+
+  it('UNIT-13 排除名單擋下的列記進 blockedRows(AC-4)', () => {
+    const { summary } = buildBoth(
+      [],
+      [pendingRow(2, { threads: 'bad.acc' })],
+      [{ row: 2, values: { account: 'bad.acc', reason: '', date: '' } }],
+    )
+    expect(summary.blocked).toBe(1)
+    expect(summary.blockedRows).toEqual([
+      { sheet: '待審清單', row: 2, id: 'S-20261210-101500', reason: '帳號在排除名單' },
+    ])
+  })
+
+  it('UNIT-14 已處理那則的圖片請求帶 sheet: 已處理', () => {
+    const { imageRequests } = buildBoth([
+      pendingRow(2, {
+        submittedAt: '2026/12/08 上午 10:00:00',
+        image: 'https://drive.google.com/open?id=AAAAAAAAA1',
+      }),
+    ])
+    expect(imageRequests[0]?.sheet).toBe('已處理')
   })
 })

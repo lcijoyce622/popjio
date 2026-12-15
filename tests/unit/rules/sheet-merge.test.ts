@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { IMPORT_HEADERS, type ConvertedRow, type ImportHeader } from '../../../shared/rules/muse'
 import { formatImportReport } from '../../../shared/rules/muse-report'
-import { columnLetter, planMerge } from '../../../shared/rules/sheet-merge'
+import {
+  columnLetter,
+  parseUpdatedRows,
+  planMerge,
+  quoteSheet,
+} from '../../../shared/rules/sheet-merge'
 
 const HEADER = [
   '貼文網址',
@@ -180,5 +185,18 @@ describe('formatImportReport 貼文已刪除', () => {
 describe('columnLetter', () => {
   it('欄號轉字母', () => {
     expect([0, 25, 26, 27, 701].map(columnLetter)).toEqual(['A', 'Z', 'AA', 'AB', 'ZZ'])
+  })
+})
+
+describe('quoteSheet、parseUpdatedRows(T-016)', () => {
+  it('分頁名加單引號,裡面的單引號重複一次', () => {
+    expect(quoteSheet('已處理')).toBe("'已處理'")
+    expect(quoteSheet("O'Neil")).toBe("'O''Neil'")
+  })
+
+  it('append 回應的範圍取起訖列號:範圍與單格', () => {
+    expect(parseUpdatedRows("'已處理'!A12:AN14")).toEqual([12, 14])
+    expect(parseUpdatedRows("'已處理'!A7")).toEqual([7, 7])
+    expect(parseUpdatedRows('亂寫')).toBeNull()
   })
 })

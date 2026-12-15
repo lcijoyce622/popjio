@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { JWT } from 'google-auth-library'
 import { IMAGE_LIMITS } from '../../shared/constants/form'
-import { IMAGE_PROBLEMS, SHEET_FETCH_TIMEOUT_MS, SHEET_NAMES } from '../../shared/constants/sheet'
+import { IMAGE_PROBLEMS, SHEET_FETCH_TIMEOUT_MS } from '../../shared/constants/sheet'
 import { selfImagePath } from '../../shared/rules/pending'
 import type { ImageRequest, SkippedRow } from '../../shared/types/listing'
 import { convertImage } from './image-convert'
@@ -80,7 +80,7 @@ export async function loadSelfImages(
   const skipped: SkippedRow[] = []
   const skip = (request: ImageRequest, reason: string) =>
     skipped.push({
-      sheet: SHEET_NAMES.pending,
+      sheet: request.sheet,
       row: request.row,
       id: request.id,
       reason: `第 ${request.index} 張:${reason}`,

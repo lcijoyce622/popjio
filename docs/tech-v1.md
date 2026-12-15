@@ -4,7 +4,7 @@
 
 ## 總覽
 
-Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打包時讀試算表、篩出可以上架的內容、產生每一頁和一份資料檔。打包由 GitHub Actions 執行,三種時機會觸發:推程式、營運者按「更新網站」(電腦或 GitHub 手機 App)、每天固定一次。網站本身不存資料、不寫資料。營運者的日常操作(每週寫入、下架、檢查失效連結)由本機的營運工具代為改試算表並觸發更新;營運者也可以自己在手機上改試算表、按「更新網站」。自助刊登用 Google 表單。
+Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打包時讀試算表、篩出可以上架的內容、產生每一頁和一份資料檔。打包由 GitHub Actions 執行,兩種時機會觸發:推程式、營運者按「更新網站」(電腦或 GitHub 手機 App)。網站本身不存資料、不寫資料;正式站部署成功後,由營運指令把自助刊登的審核狀態寫回試算表(T-016)。營運者的日常操作(每週寫入、下架、檢查失效連結)由本機的營運工具代為改試算表並觸發更新;營運者也可以自己在手機上改試算表、按「更新網站」。自助刊登用 Google 表單。
 
 ## 品質屬性
 
@@ -62,11 +62,12 @@ Nuxt 產生靜態網站,放在 Cloudflare。資料在 Google 試算表:每次打
 | 收藏與分享 | 收藏與看過存在瀏覽器;分享目前網址;底部提示條 | 再回來 | `app/composables/useFavorites.ts`、`useSeen.ts`、`useShare.ts`、`useToast.ts`、`useFavoriteListings.ts`、`app/pages/favorites.vue`、`app/components/common/Toast.vue`、`ShareButton.vue`、`app/components/listing/FavoriteButton.vue` | 新增 |
 | 說明頁 | 收錄與下架、免責聲明、表單入口 | 發現被收錄、要求下架 | `app/pages/about.vue`、`app/pages/disclaimer.vue` | 新增 |
 | 統計 | cookie 同意提示;同意後才載入 GTM／GA4;送事件 | 看成效 | `app/plugins/analytics.client.ts`、`app/composables/useAnalytics.ts` | 新增 |
-| 打包與部署 | GitHub Actions:推程式、手動「更新網站」、每天一次 → 打包 → 部署到 Cloudflare;正式站用 `wrangler.jsonc` 的 `env.production`(接上 `popjio.com`),預覽站 `--env "" --name popjio-dev`(不帶網域,打包時 `NUXT_PUBLIC_SITE_URL` 換成預覽站網址)(T-006) | 上線 | `.github/workflows/deploy.yml`、`wrangler.jsonc` | 新增 |
+| 打包與部署 | GitHub Actions:推程式、手動「更新網站」→ 打包 → 部署到 Cloudflare → 正式站寫回審核狀態(T-016);正式站用 `wrangler.jsonc` 的 `env.production`(接上 `popjio.com`),預覽站 `--env "" --name popjio-dev`(不帶網域,打包時 `NUXT_PUBLIC_SITE_URL` 換成預覽站網址)(T-006) | 上線 | `.github/workflows/deploy.yml`、`wrangler.jsonc` | 新增 |
 | 營運工具 | 本機指令:寫入每週資料、下架、檢查失效連結、觸發更新網站 | 審核整理、處理申請 | `tools/ops/` | 新增 |
 | 自助刊登圖片 | 打包時下載刊登者上傳的圖、轉成網頁用的 JPEG,由網站自己提供 `/images/self/<id>-<第幾張>.jpg` | 填表、看內容 | `server/services/image-convert.ts`、`self-images.ts`、`listings-build.ts`、`server/routes/images/self/[file].ts` | 新增(T-007) |
 | 收資料工具 | 呼叫 Threads 關鍵字搜尋 API,輸出待整理清單 | 收資料 | `tools/collect/` | 新增 |
-| 試算表與表單 | 總表、排除名單、Google 表單與待審清單;操作說明 | 審核整理、填表、等審核 | 不在程式裡;操作說明 `docs/operations.md` | 新增 |
+| 審核寫回 | 打包時算寫回清單;正式站部署成功後寫待審清單的狀態、把處理完的列搬到「已處理」 | 自助刊登 | `shared/rules/review-writeback.ts`、`server/services/review-writeback-file.ts`、`tools/ops/review-writeback.ts`、`tools/ops/sheets-api.ts` | 新增(T-016) |
+| 試算表與表單 | 總表、排除名單、Google 表單與待審清單、已處理;操作說明 | 審核整理、填表、等審核 | 不在程式裡;操作說明 `docs/operations.md` | 新增 |
 
 營運工具、收資料工具只在本機跑,不被網站引用;它們和網站共用 `shared/`。
 
@@ -80,13 +81,16 @@ flowchart LR
   X[排除名單]
   M --> B[打包 讀取+規則]
   P --> B
+  D[已處理] --> B
   X --> B
   B --> J[listings.json 與各頁 HTML] --> V[瀏覽器畫面]
+  B -. 正式站部署成功後寫回 .-> P
+  P -. 處理完的列搬過去 .-> D
   V --> GA[GA4 同意後]
 ```
 
 - 網站畫面只讀打包產生的資料檔,不讀試算表、不寫試算表。
-- 營運工具只寫總表與觸發更新,不讀網站。
+- 營運工具只寫總表與觸發更新,不讀網站;寫回審核狀態的指令只寫待審清單與已處理(T-016)。
 
 ## 共用接口
 
@@ -131,7 +135,7 @@ interface ListingsFile {
 }
 
 type SheetResult =
-  | { ok: true; rows: SheetRows }
+  | { ok: true; rows: SheetRows; warnings: string[] }   // T-016 起多 warnings:不擋打包、寫進摘要的提醒
   | { ok: false; error: BuildError }
 
 type RowResult =
@@ -160,7 +164,7 @@ function buildListingsFile(input: { rows: SheetRows; now: Date }): { file: Listi
 function attachImages(file: ListingsFile, requests: readonly ImageRequest[], images: ReadonlyMap<string, { width: number; height: number }>): ListingsFile
 
 // T-007 shared/types/listing.ts
-interface ImageRequest { id: string; index: number; fileId: string; row: number }   // 第 index 張(從 1 起算)、雲端硬碟檔案代碼、待審清單列號
+interface ImageRequest { id: string; index: number; fileId: string; row: number; sheet: string }   // 第 index 張(從 1 起算)、雲端硬碟檔案代碼、列號、哪個分頁(sheet 為 T-016 加)
 type PendingRowResult =
   | { ok: true; listing: Listing; imageFileIds: string[]; postProblem: string | null }   // postProblem 有值表示貼文網址沒放(那則照常上架)
   | { ok: false; skipped: SkippedRow }
@@ -184,6 +188,33 @@ function convertImage(input: Buffer): Promise<{ ok: true; jpeg: Buffer; width: n
 // T-007 server/services/self-images.ts:一張一張依序下載(雲端硬碟唯讀範圍,每張 10 MB 以下)並轉檔;source 為 'sample' 讀 server/sample/images/<檔案代碼>.jpg;失敗的進 skipped,不丟例外,訊息不含金鑰
 function loadSelfImages(config: { source: string; credentialsJson: unknown }, requests: readonly ImageRequest[], fetchImpl?: typeof fetch):
   Promise<{ images: Map<string, { jpeg: Buffer; width: number; height: number }>; skipped: SkippedRow[] }>   // Map 的鍵是 /images/self/<id>-<第幾張>.jpg
+
+// T-016 shared/types/listing.ts
+// SheetRows 多 processed: SheetRecord[](已處理;分頁不存在時是空陣列)、reviewState: { pending: SheetRecord[]; processed: SheetRecord[] }(每列目前的「狀態」「上架日期」)
+// BuildSummary 多 blockedRows: SkippedRow[](排除名單擋下的列)、warnings: string[]
+type ReviewSheet = 'pending' | 'processed'
+interface ReviewWritebackEntry { sheet: ReviewSheet; id: string; row: number; action: 'status' | 'move' | 'dropLeftover'; status: string; listedOn: string | null }
+interface ReviewWritebackPlan { builtOn: string; entries: ReviewWritebackEntry[]; unidentified: { sheet: ReviewSheet; row: number; reason: string }[] }
+
+// T-016 server/services/sheet-source.ts:先讀分頁名稱;總表、排除名單、待審清單缺一個回 SHEET_FORMAT「找不到分頁「X」」;已處理可以沒有
+function pickSheetRanges(titles: string[]): { ok: true; ranges: string[]; hasProcessed: boolean } | { ok: false; error: BuildError }
+
+// T-016 shared/rules/publish.ts:總表 → 已處理 → 待審清單;已處理有同一個 id 時,待審清單那份不上架、跳過原因「跟已處理第 N 列重複」
+
+// T-016 shared/rules/review-writeback.ts:打包時算每列該寫什麼(只放分頁、列號、id、狀態、日期)
+function computeReviewWriteback(input: { rows: SheetRows; listedIds: ReadonlySet<string>; skipped: readonly SkippedRow[]; blockedRows: readonly SkippedRow[]; today: string }): ReviewWritebackPlan
+// 寫回當下依目前兩個分頁內容算操作:依 id 重新找列、要補的標題格、要加到已處理的整列(依已處理欄序)、通過的勾選值、要寫的狀態格、要刪的列號(由大到小)、找不到的列
+function planSheetOps(input: { pendingTable: string[][]; processedTable: string[][] | null; plan: ReviewWritebackPlan }): SheetOps
+function isReviewWritebackPlan(value: unknown): value is ReviewWritebackPlan
+
+// T-016 shared/rules/sheet-merge.ts:試算表位置小工具
+function quoteSheet(sheet: string): string                            // 分頁名加單引號
+function parseUpdatedRows(range: string): [number, number] | null     // append 回應的 updatedRange 取起訖列號
+
+// T-016 server/services/review-writeback-file.ts:path(runtimeConfig.reviewWritebackPath)空白時不寫;打包時寫失敗不擋打包,摘要提醒
+function writeReviewWriteback(plan: ReviewWritebackPlan, path: string): Promise<void>
+
+// T-016 tools/ops/review-writeback.ts:正式站部署成功後執行;--plan <路徑> [--dry-run];只有 API 失敗以結束碼 1 結束
 
 // T-007 server/services/listings-build.ts:打包時整份流程(讀試算表 → 檢查 → 下載轉檔圖片 → 寫執行摘要);資料檔與圖片路由共用同一份結果,包在 prerenderOnce 與 devCache 裡
 function loadListingsBuild(): Promise<{ file: ListingsFile; images: Map<string, SelfImage> }>
@@ -452,3 +483,4 @@ T-010 的權限送審要等,可以跟 T-001 同時開始申請。
 - 2026-12-12:打包與營運工具共用一個服務帳號,試算表權限改成編輯者,金鑰放 GitHub 祕密 `GOOGLE_SA_READONLY_JSON`(名稱沿用);打包程式維持只要唯讀範圍,「匯入 Muse CSV」寫入時才要寫入範圍(專案負責人決定)。不採用:另建只放本機的編輯服務帳號(匯入要在 GitHub Actions 執行)。代價:這把金鑰外流時對方能改試算表。
 - 2026-12-12(T-002 試做 1):打包與部署維持由 GitHub Actions 執行。實測手機按「更新網站」38 秒、推程式自動部署 46 秒跑完,遠低於 5 分鐘。不採用:改用 Cloudflare 自己的打包與部署網址(備案,不需要)。
 - 2026-12-13(T-004 試做 2):Threads 嵌入用官方嵌入程式,站內換頁後呼叫 `window.instgrm.Embeds.process()` 重新掃描;顯示與否看程式插入的小視窗高度是否大於 0,8 秒內沒有就算失敗。不採用:直接放貼文的嵌入頁當小視窗(高度要自己猜,長貼文會被切掉或留白)。
+- 2026-12-15(T-016):拿掉每天自動更新,官網只在推程式、營運者按「更新網站」時更新(使用者決定)。審核狀態在正式站部署成功後,照打包時算好的寫回清單寫回待審清單,上架或退回的列搬到「已處理」;寫回由 `tools/ops/` 的指令做,打包本身仍只要唯讀範圍。不採用:部署後重讀試算表重算(營運者在更新那幾分鐘改了試算表,寫回會跟網站實際內容不一致)、打包當下直接寫回(部署失敗時列已被搬走、標成已上架)。

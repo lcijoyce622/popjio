@@ -65,6 +65,15 @@ export const IMAGE_MAX_MB = IMAGE_LIMITS.maxBytes / 1024 / 1024
 
 // 待審清單「通過」勾選框打勾時讀到的文字
 export const APPROVED_VALUE = 'TRUE'
+export const UNAPPROVED_VALUE = 'FALSE'
+
+// 待審清單「退回原因」下拉的四個選項(寫回搬到已處理時照設下拉)
+export const SELF_REJECT_REASONS = [
+  '帳號查不到',
+  '帳號太新或沒有內容',
+  '內容不符',
+  '疑似詐騙',
+] as const
 
 // 自助刊登圖片在網站上的路徑開頭
 export const SELF_IMAGE_PREFIX = '/images/self/'
