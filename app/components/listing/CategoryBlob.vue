@@ -49,6 +49,16 @@ const colors = computed(
   height: 24px;
 }
 
+.blob.md {
+  width: 40px;
+  height: 40px;
+}
+
+.blob.md svg {
+  width: 21px;
+  height: 21px;
+}
+
 .blob.sm {
   width: 30px;
   height: 30px;

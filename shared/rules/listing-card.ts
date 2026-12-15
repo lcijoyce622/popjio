@@ -1,6 +1,6 @@
 import { CATEGORIES, type CategoryCode } from '../constants/listing'
 import type { Listing } from '../types/listing'
-import { daysBetween } from './date'
+import { daysBetween, formatPostedOn } from './date'
 import { isNew } from './filter'
 import { countyLabel, subtypeLabel, typeLabel } from './labels'
 
@@ -13,6 +13,10 @@ export interface CardText {
   badges: CardBadge[]
   place: string
   ago: string
+  // 發文日(收錄日欄填的就是發文日期),年/月/日
+  postedOn: string
+  // 發文帳號:先用 Threads 帳號,沒有再用 IG 帳號
+  account: string | null
   isSelf: boolean
   mainCategory: CategoryCode | null
 }
@@ -55,6 +59,8 @@ export function describeListing(
     badges,
     place,
     ago,
+    postedOn: formatPostedOn(listing.listedAt),
+    account: listing.threads ?? listing.ig,
     isSelf: listing.source === 'self',
     mainCategory: categories[0] ?? null,
   }
